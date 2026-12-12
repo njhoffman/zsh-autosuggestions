@@ -8,6 +8,12 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Changed
+- Specs for behavior the README documents that none covered: cycling with `HISTORY_IGNORE`, `CASE_INSENSITIVE` and
+  `EXISTING_PATHS`, while disabled and on a leading-space line; `EXISTING_PATHS` with a custom strategy and `~`
+  paths; `EMPTY_BUFFER` with `BUFFER_MIN_SIZE` and `(completion history)`; `autosuggest-fetch` past the size limit;
+  command strategies with two names and an unknown one; `ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME`.
+
 ## [0.17.7] - 2026-12-12
 
 ### Added

@@ -181,7 +181,7 @@ neighbouring plugins.
     defaults live in `src/config.zsh`, but `ZSH_AUTOSUGGEST_USE_ASYNC` is set in `src/start.zsh`; the existing-paths
     fallback says "200 most recent", which for match_prev_cmd is `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS`;
     `histdb_top_recent`'s 100-character limit isn't mentioned; a FAQ note on zsh-vi-mode `A` (fixed in zvm #434).
-- [ ] **Spec gaps.** (p3) [test] (added 2026-12-12) Cycling with HISTORY_IGNORE, CASE_INSENSITIVE and EXISTING_PATHS (the README
+- [x] **Spec gaps.** (p3) [test] (added 2026-12-12) (done 2026-12-12 09:56) histdb with CASE_INSENSITIVE was already covered; completion's exemption from EXISTING_PATHS is left untested (it would need a completer naming a missing path). Cycling with HISTORY_IGNORE, CASE_INSENSITIVE and EXISTING_PATHS (the README
     claims all three), while disabled, and on a leading-space line; existing paths: a custom strategy gives way to the
     next, completion is exempt, `~`/`~/x`; empty buffer with BUFFER_MIN_SIZE and `(completion history)`;
     `autosuggest-fetch` ignoring the size limits; command strategies with two strategies and an unknown name;
