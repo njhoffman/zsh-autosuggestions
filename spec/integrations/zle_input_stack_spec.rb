@@ -9,8 +9,9 @@ describe 'using `zle -U`' do
 
   let(:options) { ['unset ZSH_AUTOSUGGEST_USE_ASYNC', 'ZSH_AUTOSUGGEST_STRATEGY=test'] }
 
-  # TODO: This is only possible with the $KEYS_QUEUED_COUNT widget parameter, coming soon...
-  xit 'does not fetch a suggestion for every inserted character' do
+  # Each fetch takes a second, so fetching for all ten characters would not
+  # finish within the wait
+  it 'does not fetch a suggestion for every inserted character' do
     session.send_keys('C-b')
     wait_for { session.content }.to eq('echo hello')
   end
