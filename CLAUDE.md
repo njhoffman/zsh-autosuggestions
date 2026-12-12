@@ -23,7 +23,11 @@ Personal fork of [zsh-users/zsh-autosuggestions](https://github.com/zsh-users/zs
   is already set). Bundler 4 no longer falls back to the user gem dir when the system one is
   read-only, so a plain `bundle install` outside make fails here. Ruby 3.3.
 - One file: `make test TESTS=spec/strategies/history_spec.rb`. Another zsh: `TEST_ZSH_BIN=/path/zsh`.
-- Full suite: run through `~/.shell/scripts/test-progress -C . --pane` under Monitor.
+- `just` lists the tasks: `build`, `test` (through test-progress when installed, else `make test`),
+  `test-zsh VERSION` (Docker image with that zsh built from source), `check-built` and `lint`
+  (`zsh -n` on every zsh file plus `check-built`; CI runs it).
+- Full suite: `TEST_PROGRESS_MODE=pane just test` under Monitor. The suite passes in full on zsh 5.9;
+  a failure is a regression.
 - Test shells must not touch real history or pick up the vi keymap: `spec/terminal_session.rb`
   starts them with `HISTFILE= SHELL_HISTORY=off EDITOR= VISUAL=`. Keep it that way.
 

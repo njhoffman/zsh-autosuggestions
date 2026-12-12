@@ -21,13 +21,13 @@ Categories: bug feature refactor docs test chore perf compat
     Today the suite runs only against a scratch bundle (see CLAUDE.md). Fix: `bundle lock --update`
     on Ruby 3.3, drop `pry-byebug` (only `require 'pry'` is used: keep `pry`), move the Dockerfile to a
     current ruby-alpine, and check that rspec-wait 1.x keeps `wait_for` semantics (baseline passes with it).
-- [ ] **Add a justfile with test and lint recipes.** (p2) [chore] (added 2026-12-11) One entry point that `test-progress` and CI share.
+- [x] **Add a justfile with test and lint recipes.** (p2) [chore] (added 2026-12-11) (done 2026-12-12 00:05) One entry point that `test-progress` and CI share.
     `just build` (make), `just test` (rspec through `test-progress run`), `just test-zsh VERSION` (Docker image for
     one zsh from `ZSH_VERSIONS`), `just lint` (`zsh -n` on src, rubocop on spec).
-- [ ] **Update GitHub Actions.** (p2) [chore] (added 2026-12-11) `actions/checkout@v3` and `actions/cache@v3` run on deprecated Node versions.
+- [x] **Update GitHub Actions.** (p2) [chore] (added 2026-12-11) (done 2026-12-12 00:05) `actions/checkout@v3` and `actions/cache@v3` run on deprecated Node versions.
     `.github/workflows/integration.yml`: move to `@v4`, and decide whether the fork runs the full 12-version matrix
     (each zsh is built from source in Docker; cached, but slow on a cold cache).
-- [ ] **CI check that the built file matches src.** (p2) [chore] (added 2026-12-11) Run `make` and fail on a diff in `zsh-autosuggestions.zsh` (#444).
+- [x] **CI check that the built file matches src.** (p2) [chore] (added 2026-12-11) (done 2026-12-12 00:05) Run `make` and fail on a diff in `zsh-autosuggestions.zsh` (#444).
     Every upstream PR that edited only the built file (#832, #725, #757, #724) shows how easy drift is.
 - [x] **Point URL and README at the fork.** (p3) [docs] (added 2026-12-11) (done 2026-12-11 22:39) `URL` (copied into the built file's header) and the install docs still name zsh-users.
     Decide whether the fork is installed from njhoffman/zsh-autosuggestions; if so update `URL`, README install

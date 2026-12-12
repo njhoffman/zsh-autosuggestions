@@ -8,6 +8,19 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Added
+- A `justfile`: `just build`, `just test`, `just test-zsh VERSION` (the specs on one zsh built in
+  Docker), `just check-built` and `just lint`.
+- CI runs `just lint`, which fails when the committed `zsh-autosuggestions.zsh` does not match
+  `src/` (#444).
+
+### Changed
+- CI uses `actions/checkout@v4` and `actions/cache@v4`.
+
+### Fixed
+- The Docker test image for zsh 5.8.1 builds again: GCC 14 broke zsh's configure checks before
+  5.9, so those versions are compiled with `-fpermissive`.
+
 ## [0.12.0] - 2026-12-11
 
 ### Changed
