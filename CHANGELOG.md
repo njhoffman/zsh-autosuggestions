@@ -11,6 +11,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 ### Fixed
 - A wrapped widget that fails reports its failure while suggestions are disabled (`autosuggest-disable`);
   before, it always reported success.
+- A widget whose name contains `$` (`x$y`) was counted under another name when wrapped.
+  Non-ASCII names, spaces and brackets are covered by a spec on zsh 5.8.1 and 5.9 (#585, #653).
 
 ## [0.12.1] - 2026-12-12
 

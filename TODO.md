@@ -119,7 +119,7 @@ Categories: bug feature refactor docs test chore perf compat
     Moving them to CLEAR breaks them: they take the command from the widget name and run `.run-help`. Give them a
     wrapper that clears POSTDISPLAY and calls the original under its own name (`zle -A`), or clear in a
     `add-zle-hook-widget line-finish` hook. PR #864 was judged too fragile.
-- [ ] **Non-ASCII widget names rebind forever.** (p3) [bug] (added 2026-12-11) `(q)` quotes the generated name differently from the `case` pattern; `.foo is protected` errors (#585, #653; PRs #725, #757).
+- [x] **Non-ASCII widget names rebind forever.** (p3) [bug] (added 2026-12-11) (done 2026-12-12 00:41) Non-ASCII names bind once on 5.8.1 and 5.9; the real bug left was a `$` in the name expanded in the bind count. `(q)` quotes the generated name differently from the `case` pattern; `.foo is protected` errors (#585, #653; PRs #725, #757).
     Iterate `${(k)widgets}` instead of parsing `zle -la`, filter `.*` explicitly, and build function names without
     `(q)` (or through a lookup table).
 - [ ] **Keep $WIDGETSTYLE for completion widgets.** (p3) [compat] (added 2026-12-11) `_oldlist`/`_list_files` and zsh-autocomplete need it (PR #724, marlonrichert fork).

@@ -3,8 +3,10 @@
 # Widget Helpers                                                     #
 #--------------------------------------------------------------------#
 
+# Read the count outside arithmetic, which would expand the widget name
+# in the subscript a second time (a widget named x$y would count as x)
 _zsh_autosuggest_incr_bind_count() {
-	typeset -gi bind_count=$((_ZSH_AUTOSUGGEST_BIND_COUNTS[$1]+1))
+	typeset -gi bind_count=$(( ${_ZSH_AUTOSUGGEST_BIND_COUNTS[$1]:-0} + 1 ))
 	_ZSH_AUTOSUGGEST_BIND_COUNTS[$1]=$bind_count
 }
 
@@ -22,7 +24,7 @@ _zsh_autosuggest_bind_widget() {
 	case $widgets[$widget] in
 		# Already bound
 		user:_zsh_autosuggest_(bound|orig)_*)
-			bind_count=$((_ZSH_AUTOSUGGEST_BIND_COUNTS[$widget]))
+			bind_count=${_ZSH_AUTOSUGGEST_BIND_COUNTS[$widget]:-0}
 			;;
 
 		# User-defined widget
