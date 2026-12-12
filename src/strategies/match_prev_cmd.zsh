@@ -46,15 +46,17 @@ _zsh_autosuggest_strategy_match_prev_cmd() {
 	local histkey="${history_match_keys[1]}"
 
 	# Get the previously executed command
-	local prev_cmd="$(_zsh_autosuggest_escape_command "${history[$((HISTCMD-1))]}")"
+	local prev_cmd="${history[$((HISTCMD-1))]}"
 
 	# Iterate up to the first 200 history event numbers that match $prefix
+	local key
 	for key in "${(@)history_match_keys[1,200]}"; do
 		# Stop if we ran out of history
 		[[ $key -gt 1 ]] || break
 
-		# See if the history entry preceding the suggestion matches the
-		# previous command, and use it if it does
+		# See if the history entry preceding the suggestion is the previous
+		# command (quoted: compared literally, not as a pattern), and use it
+		# if it is
 		if [[ "${history[$((key - 1))]}" == "$prev_cmd" ]]; then
 			histkey="$key"
 			break

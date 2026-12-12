@@ -12,6 +12,9 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 - Consecutive kills append to one cut buffer entry in async mode too. zle ends a kill sequence when
   an async suggestion is delivered, so in async mode widgets in `ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS`
   no longer fetch one; the suggestion comes back with the next widget that is not a kill.
+- The `match_prev_cmd` strategy matches a previous command that contains glob characters or
+  quotes (`ls *.txt`, `print "a b"`); it was escaped and then compared literally, so it never
+  matched. It no longer forks a subshell per fetch or leaves a global `key` behind.
 - The completion strategy sends only a tab to its capture shell, without a newline that could run
   a widget bound to `^J` there (#814).
 - With `ZSH_AUTOSUGGEST_STRATEGY=(completion history)`, the history strategy is tried when
@@ -28,6 +31,9 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
   and forgets the request once answered, so long sessions no longer run out of descriptors and a
   stale process id is never signalled (#815, #800; upstream PR #753 and its unmerged
   `fixes/romkatv-async-fixes` branch).
+
+### Removed
+- The internal `_zsh_autosuggest_escape_command` function (and `src/util.zsh`).
 
 ## [0.10.0] - 2026-12-11
 

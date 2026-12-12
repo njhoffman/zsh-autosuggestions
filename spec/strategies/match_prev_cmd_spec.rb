@@ -30,5 +30,23 @@ describe 'the `match_prev_cmd` strategy' do
     end
   end
 
+  context 'when the previous command contains glob characters' do
+    it 'matches it literally' do
+      with_history('ls *.txt', 'echo one', 'pwd', 'echo two', 'ls *.txt') do
+        session.send_string('echo')
+        wait_for { session.content }.to eq('echo one')
+      end
+    end
+  end
+
+  context 'when the previous command contains quotes' do
+    it 'matches it literally' do
+      with_history('print "a b"', 'echo one', 'pwd', 'echo two', 'print "a b"') do
+        session.send_string('echo')
+        wait_for { session.content }.to eq('echo one')
+      end
+    end
+  end
+
   include_examples 'special characters'
 end

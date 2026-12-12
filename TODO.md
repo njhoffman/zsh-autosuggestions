@@ -141,11 +141,11 @@ Categories: bug feature refactor docs test chore perf compat
 
 ## 5. Strategies
 
-- [ ] **match_prev_cmd never matches commands with glob characters.** (p2) [bug] (added 2026-12-11) The previous command is escaped, then compared quoted, so `ls *.txt` is compared with `ls \*.txt`.
+- [x] **match_prev_cmd never matches commands with glob characters.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 23:30) Upstream's revert was about the (b) flag on old zsh, not this. The previous command is escaped, then compared quoted, so `ls *.txt` is compared with `ls \*.txt`.
     `src/strategies/match_prev_cmd.zsh`: drop `_zsh_autosuggest_escape_command` and compare literally (upstream tried
     in 7f8ff28 and reverted in a1babef; find out why first). Verified by the PR review. Specs with `*` and `"` in the
     previous command.
-- [ ] **match_prev_cmd leaks a global and forks per fetch.** (p3) [bug] (added 2026-12-11) The loop variable `key` is not declared local, and `$(_zsh_autosuggest_escape_command ...)` forks on every keystroke.
+- [x] **match_prev_cmd leaks a global and forks per fetch.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 23:30) The loop variable `key` is not declared local, and `$(_zsh_autosuggest_escape_command ...)` forks on every keystroke.
     Declare `local key`; with the escaping removed (item above) the fork goes away. If escaping stays, return it in
     `REPLY` instead of a command substitution. `_zsh_autosuggest_escape_command` would then be unused: remove it.
 - [ ] **match_prev_cmd: configurable depth.** (p3) [feature] (added 2026-12-11) Replace the hard-coded 200 and match several previous commands (PR #621).
