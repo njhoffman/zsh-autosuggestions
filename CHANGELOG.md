@@ -18,6 +18,9 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
   (#698, #688, #820, #559, #789; idea from upstream PR #850).
 - A custom partial-accept widget that calls a wrapped widget (for example `zle forward-word`) no
   longer inserts the accepted word twice (#483, #158; from upstream PR #507).
+- Arguments given to a wrapped built-in widget reach it, so `zle insert-last-word -- -1 1` and
+  select-word-style kills (`zle copy-region-as-kill -- WORD`) work again; empty arguments are kept
+  too (#857, #748; from upstream PR #866).
 - Suggestions work with `setopt POSIX_IDENTIFIERS` (#838, #679; upstream PR #870).
 
 ## [0.9.0] - 2026-12-11

@@ -93,7 +93,7 @@ Categories: bug feature refactor docs test chore perf compat
 
 ## 4. Widget wrapping and binding
 
-- [ ] **Builtin widget shim drops its arguments.** (p1) [bug] (added 2026-12-11) `zle .$widget` without `-- "$@"` breaks select-word-style kills and `insert-last-word -- -1 1` (#857, #748; PR #866).
+- [x] **Builtin widget shim drops its arguments.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 23:03) `zle .$widget` without `-- "$@"` breaks select-word-style kills and `insert-last-word -- -1 1` (#857, #748; PR #866).
     `src/bind.zsh`: `eval "_zsh_autosuggest_orig_${(q)widget}() { zle .${(q)widget} -- \"\$@\" }"`. Also quote
     `$@` in `_zsh_autosuggest_invoke_original_widget` so empty arguments survive. Cherry-pick #866 as is.
 - [ ] **replace-string loses the command buffer.** (p2) [bug] (added 2026-12-11) The wrapper treats read-from-minibuffer's `zle undo N` as an edit (#848; PR #867).
