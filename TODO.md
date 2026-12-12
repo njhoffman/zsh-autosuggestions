@@ -128,7 +128,7 @@ Categories: bug feature refactor docs test chore perf compat
     In `src/start.zsh`: if zle is active or precmd has run, call `_zsh_autosuggest_start` directly (about 6 lines).
 - [x] **Work without function_argzero.** (p2) [compat] (added 2026-12-11) (done 2026-12-11 23:24) `zsh-autosuggestions.plugin.zsh` relies on `$0` (PR #759, by the maintainer).
     Add `0=${(%):-%N}` before the `source`. Cherry-pick as is.
-- [ ] **zsh-autocomplete and menu-select interplay.** (p3) [compat] (added 2026-12-11) The completion strategy finds its widget via `widgets[(r)completion:.complete-word:_main_complete]`, empty under zsh-autocomplete (#751, #726, #201, #747, #816, #649, #664).
+- [x] **zsh-autocomplete and menu-select interplay.** (p3) [compat] (added 2026-12-11) (done 2026-12-12 06:32) Fixed in the pty with zle -C; spec pins zsh-autocomplete. Menu select: the suggestion hides in the menu and returns after a selection (spec); no bug found. The completion strategy finds its widget via `widgets[(r)completion:.complete-word:_main_complete]`, empty under zsh-autocomplete (#751, #726, #201, #747, #816, #649, #664).
     In the pty, create a private `zle -C autosuggest-complete .complete-word _main_complete`. The rest (menu-select
     highlighting, suggestion after a menu selection) needs repros.
 - [x] **zsh-syntax-highlighting interop.** (p3) [compat] (added 2026-12-11) (done 2026-12-12 06:23) Retested on zsh 5.9 and 5.8.1: no change needed; the redraw hook of #529 is not needed (z-sy-h uses its own on 5.9). The spec fails #483 on the v0.8.0 build. Stale highlighting after accept; #529 asks for `add-zle-hook-widget zle-line-pre-redraw` (#483, #158, #529, #673).

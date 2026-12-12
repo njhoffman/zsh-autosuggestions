@@ -33,28 +33,31 @@ clean:
 	rm $(PLUGIN_TARGET)
 
 .PHONY: deps
-deps: highlighters
+deps: plugins
 	@bundle check >/dev/null 2>&1 || bundle install
 
-# Syntax highlighters for spec/integrations/syntax_highlighting_spec.rb,
-# pinned; the spec is skipped for one that is missing
-HIGHLIGHTERS_DIR := vendor/highlighters
+# Other plugins for the interop specs in spec/integrations (syntax
+# highlighters, zsh-autocomplete), pinned; a spec is skipped for one that is
+# missing
+PLUGINS_DIR := vendor/plugins
 ZSH_SYNTAX_HIGHLIGHTING_REV := 0c549153c86faeac6078497c9c34a4abb11da001
 FAST_SYNTAX_HIGHLIGHTING_REV := 3d574ccf48804b10dca52625df13da5edae7f553
+ZSH_AUTOCOMPLETE_REV := 750cf53b56a2484ae2a3ab8892098d29b2755174
 
-define fetch_highlighter
-	@test "$$(git -C $(HIGHLIGHTERS_DIR)/$(1) rev-parse HEAD 2>/dev/null)" = "$(3)" || { \
-		rm -rf $(HIGHLIGHTERS_DIR)/$(1) && mkdir -p $(HIGHLIGHTERS_DIR)/$(1) && \
-		git -C $(HIGHLIGHTERS_DIR)/$(1) init -q && \
-		git -C $(HIGHLIGHTERS_DIR)/$(1) fetch -q --depth 1 https://github.com/$(2) $(3) && \
-		git -C $(HIGHLIGHTERS_DIR)/$(1) checkout -q FETCH_HEAD; } || \
+define fetch_plugin
+	@test "$$(git -C $(PLUGINS_DIR)/$(1) rev-parse HEAD 2>/dev/null)" = "$(3)" || { \
+		rm -rf $(PLUGINS_DIR)/$(1) && mkdir -p $(PLUGINS_DIR)/$(1) && \
+		git -C $(PLUGINS_DIR)/$(1) init -q && \
+		git -C $(PLUGINS_DIR)/$(1) fetch -q --depth 1 https://github.com/$(2) $(3) && \
+		git -C $(PLUGINS_DIR)/$(1) checkout -q FETCH_HEAD; } || \
 		echo "warning: could not fetch $(2); its specs will be skipped"
 endef
 
-.PHONY: highlighters
-highlighters:
-	$(call fetch_highlighter,zsh-syntax-highlighting,zsh-users/zsh-syntax-highlighting,$(ZSH_SYNTAX_HIGHLIGHTING_REV))
-	$(call fetch_highlighter,fast-syntax-highlighting,zdharma-continuum/fast-syntax-highlighting,$(FAST_SYNTAX_HIGHLIGHTING_REV))
+.PHONY: plugins
+plugins:
+	$(call fetch_plugin,zsh-syntax-highlighting,zsh-users/zsh-syntax-highlighting,$(ZSH_SYNTAX_HIGHLIGHTING_REV))
+	$(call fetch_plugin,fast-syntax-highlighting,zdharma-continuum/fast-syntax-highlighting,$(FAST_SYNTAX_HIGHLIGHTING_REV))
+	$(call fetch_plugin,zsh-autocomplete,marlonrichert/zsh-autocomplete,$(ZSH_AUTOCOMPLETE_REV))
 
 .PHONY: test
 test: all deps

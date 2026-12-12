@@ -176,6 +176,8 @@ If you have a problem, please search through the issues of [this fork](https://g
 
 **Does it work with zsh-syntax-highlighting or fast-syntax-highlighting?** Yes, sourced before or after this plugin, in either mode; the specs check both (pinned versions, fetched by `make deps`). Older reports of a duplicated word after partial accepts (#483) or stale colors after accepting (#158) are fixed.
 
+**Does the `completion` strategy work with zsh-autocomplete?** Yes: it completes with a widget of its own, so zsh-autocomplete replacing `complete-word` doesn't stop it (#751, #726). The suggestion also hides while a `menu select` menu is open and comes back after the selection.
+
 **How do I accept one character at a time?** Move `forward-char` from the accept widgets to the partial-accept widgets:
 
 ```sh

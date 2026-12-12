@@ -1,12 +1,12 @@
 # Interop with syntax highlighters (#483, #158, #529, #673), pinned in the
 # Makefile and fetched by `make deps`; skipped for one that is missing.
-HIGHLIGHTERS_DIR = File.expand_path('../../vendor/highlighters', __dir__)
+PLUGINS_DIR = File.expand_path('../../vendor/plugins', __dir__) unless defined?(PLUGINS_DIR)
 
 {
   'zsh-syntax-highlighting' => 'zsh-syntax-highlighting.zsh',
   'fast-syntax-highlighting' => 'fast-syntax-highlighting.plugin.zsh'
 }.each do |name, file|
-  path = File.join(HIGHLIGHTERS_DIR, name, file)
+  path = File.join(PLUGINS_DIR, name, file)
 
   describe "with #{name}", skip: (File.exist?(path) ? false : "#{path} missing (make deps)") do
     let(:term_opts) { { width: 100 } }

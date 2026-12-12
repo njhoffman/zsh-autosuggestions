@@ -764,10 +764,9 @@ _zsh_autosuggest_capture_completion_widget() {
 	# Only capture completions at the end of the buffer
 	CURSOR=${#BUFFER}
 
-	# Run the original widget wrapping `.complete-word` so we don't
-	# recursively try to fetch suggestions, since our pty is forked
-	# after autosuggestions is initialized.
-	zle -- ${(k)widgets[(r)completion:.complete-word:_main_complete]}
+	# Complete with a widget of our own (see _zsh_autosuggest_capture_setup):
+	# not wrapped by this plugin, so it doesn't recursively fetch suggestions
+	zle _zsh_autosuggest_complete_word
 
 	# The completion has been added, print the buffer as the suggestion.
 	# Quoted with (q+), it holds no raw newline or other control character
@@ -782,6 +781,11 @@ _zsh_autosuggest_capture_setup() {
 	zstyle ':completion:*' matcher-list ''
 	zstyle ':completion:*' path-completion false
 	zstyle ':completion:*' max-errors 0 not-numeric
+
+	# Our own completion widget. The one compinit makes
+	# (completion:.complete-word:_main_complete) is gone when a plugin such as
+	# zsh-autocomplete redefines complete-word, and that one may list or menu.
+	zle -C _zsh_autosuggest_complete_word .complete-word _main_complete
 
 	bindkey '^I' autosuggest-capture-completion
 }
