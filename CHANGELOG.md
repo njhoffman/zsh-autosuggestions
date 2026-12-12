@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-12
+
 ### Added
 - The `pipe` strategy (#784): after a `|`, suggests the rest of a pipeline that followed the typed command in history
   (`ZSH_AUTOSUGGEST_STRATEGY=(history pipe)`).
@@ -579,7 +581,8 @@ documentation changes).
 ### Changed
 - Start of changelog.
 
-[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.19.0...HEAD
+[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.9...v0.18.0
 [0.17.9]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.8...v0.17.9
