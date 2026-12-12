@@ -1,0 +1,47 @@
+describe 'ZSH_AUTOSUGGEST_EXISTING_PATHS' do
+  let(:history) { ['cd /tmp', 'cat /tmp/zas-no-such-dir/file', 'echo a/b'] }
+
+  context 'when unset' do
+    it 'suggests a command naming a missing path' do
+      with_history(*history) do
+        session.send_string('cat ')
+        wait_for { session.content }.to eq('cat /tmp/zas-no-such-dir/file')
+      end
+    end
+  end
+
+  %w[history match_prev_cmd].each do |strategy|
+    context "when set, with the #{strategy} strategy" do
+      let(:options) { ['ZSH_AUTOSUGGEST_EXISTING_PATHS=1', "ZSH_AUTOSUGGEST_STRATEGY=#{strategy}"] }
+
+      it 'skips a command whose last word is a missing path' do
+        with_history('cat /etc/hostname', *history) do
+          session.send_string('cat ')
+          wait_for { session.content }.to eq('cat /etc/hostname')
+        end
+      end
+
+      it 'suggests nothing when no match names an existing path' do
+        with_history('cd /zas-gone', 'cd ~/zas-gone-too') do
+          session.send_string('cd ')
+          sleep 1
+          expect(session.content).to eq('cd')
+        end
+      end
+
+      it 'keeps a cd to an existing directory' do
+        with_history('cd /tmp', 'cd /zas-gone') do
+          session.send_string('cd ')
+          wait_for { session.content }.to eq('cd /tmp')
+        end
+      end
+
+      it 'keeps commands whose last word is not a path' do
+        with_history('echo hello') do
+          session.send_string('echo ')
+          wait_for { session.content }.to eq('echo hello')
+        end
+      end
+    end
+  end
+end

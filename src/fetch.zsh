@@ -36,6 +36,26 @@ _zsh_autosuggest_starts_with() {
 	fi
 }
 
+# False if ZSH_AUTOSUGGEST_EXISTING_PATHS is set and the last word of the
+# command line $1 looks like a path (it holds a slash, starts with ~ or .,
+# or follows cd or pushd) that does not exist, relative to $PWD
+_zsh_autosuggest_paths_exist() {
+	(( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} )) || return 0
+
+	emulate -L zsh
+
+	local -a words
+	words=(${(z)1})
+	(( $#words > 1 )) || return 0
+
+	local word=${(Q)words[-1]}
+	[[ $word == */* || $word == [~.]* || $words[1] == (cd|pushd) ]] || return 0
+
+	# Expand ~ and ~/..., not ~user
+	[[ $word == \~ || $word == \~/* ]] && word=$HOME${word#\~}
+	[[ -e $word ]]
+}
+
 # Sets suggestion, and suggestion_strategy to the strategy that gave it
 _zsh_autosuggest_fetch_suggestion() {
 	typeset -g suggestion suggestion_strategy=
@@ -64,6 +84,10 @@ _zsh_autosuggest_fetch_suggestion() {
 
 		# Ensure the suggestion matches the prefix
 		_zsh_autosuggest_starts_with "$suggestion" "$1" || suggestion=
+
+		# Drop one naming a missing path (ZSH_AUTOSUGGEST_EXISTING_PATHS);
+		# completion offers only what exists
+		[[ $strategy != completion ]] && ! _zsh_autosuggest_paths_exist "$suggestion" && suggestion=
 
 		# Break once we've found a valid suggestion
 		if [[ -n "$suggestion" ]]; then

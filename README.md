@@ -116,6 +116,10 @@ Suggestions are fetched asynchronously by default. To disable asynchronous sugge
 
 Widgets are re-bound at a prompt only when a widget or one of the widget lists has changed since the last time. Set `ZSH_AUTOSUGGEST_MANUAL_REBIND` (it can be set to anything) to disable automatic widget re-binding entirely. This saves the check at each prompt, but you'll need to handle re-binding yourself if any of the widget lists change or if you or another plugin wrap any of the autosuggest widgets. To re-bind widgets, run `_zsh_autosuggest_bind_widgets`.
 
+### Suggesting only paths that exist
+
+Set `ZSH_AUTOSUGGEST_EXISTING_PATHS` (to any value) to skip suggestions whose last word is a path that no longer exists, relative to the current directory. A word counts as a path when it holds a `/`, starts with `~` or `.`, or is the argument of `cd` or `pushd`. `history` and `match_prev_cmd` then fall back to an older match (among the 200 most recent); other strategies give way to the next one. `completion` is not checked.
+
 ### Ignoring history suggestions that match a pattern
 
 Set `ZSH_AUTOSUGGEST_HISTORY_IGNORE` to a [glob pattern](http://zsh.sourceforge.net/Doc/Release/Expansion.html#Glob-Operators) to prevent offering suggestions for history entries that match the pattern. For example, set it to `"cd *"` to never suggest any `cd` commands from history. Or set to `"?(#c50,)"` to never suggest anything 50 characters or longer.

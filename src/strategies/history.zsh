@@ -27,4 +27,17 @@ _zsh_autosuggest_strategy_history() {
 	# Give the first history item matching the pattern as the suggestion
 	# - (r) subscript flag makes the pattern match on values
 	typeset -g suggestion="${history[(r)$pattern]}"
+
+	# With ZSH_AUTOSUGGEST_EXISTING_PATHS, the first of the 200 most recent
+	# matches whose path exists
+	if (( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} )) && ! _zsh_autosuggest_paths_exist "$suggestion"; then
+		suggestion=
+		local candidate
+		for candidate in "${(@)${(@v)history[(R)$pattern]}[1,200]}"; do
+			if _zsh_autosuggest_paths_exist "$candidate"; then
+				suggestion=$candidate
+				break
+			fi
+		done
+	fi
 }

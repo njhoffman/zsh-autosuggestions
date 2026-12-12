@@ -947,6 +947,19 @@ _zsh_autosuggest_strategy_history() {
 	# Give the first history item matching the pattern as the suggestion
 	# - (r) subscript flag makes the pattern match on values
 	typeset -g suggestion="${history[(r)$pattern]}"
+
+	# With ZSH_AUTOSUGGEST_EXISTING_PATHS, the first of the 200 most recent
+	# matches whose path exists
+	if (( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} )) && ! _zsh_autosuggest_paths_exist "$suggestion"; then
+		suggestion=
+		local candidate
+		for candidate in "${(@)${(@v)history[(R)$pattern]}[1,200]}"; do
+			if _zsh_autosuggest_paths_exist "$candidate"; then
+				suggestion=$candidate
+				break
+			fi
+		done
+	fi
 }
 
 #--------------------------------------------------------------------#
@@ -1005,6 +1018,17 @@ _zsh_autosuggest_strategy_match_prev_cmd() {
 	[[ $ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS == (-|)<-> ]] && max=$ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS
 	(( max < 0 )) && max=${#history_match_keys}
 
+	# With ZSH_AUTOSUGGEST_EXISTING_PATHS, keep only entries whose path exists
+	if (( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} )); then
+		local -a existing
+		local k
+		for k in "${(@)history_match_keys[1,max]}"; do
+			_zsh_autosuggest_paths_exist "${history[$k]}" && existing+=($k)
+		done
+		history_match_keys=($existing)
+		histkey=${history_match_keys[1]}
+	fi
+
 	# Iterate over those history event numbers that match $prefix
 	local key
 	for key in "${(@)history_match_keys[1,max]}"; do
@@ -1061,6 +1085,26 @@ _zsh_autosuggest_starts_with() {
 	fi
 }
 
+# False if ZSH_AUTOSUGGEST_EXISTING_PATHS is set and the last word of the
+# command line $1 looks like a path (it holds a slash, starts with ~ or .,
+# or follows cd or pushd) that does not exist, relative to $PWD
+_zsh_autosuggest_paths_exist() {
+	(( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} )) || return 0
+
+	emulate -L zsh
+
+	local -a words
+	words=(${(z)1})
+	(( $#words > 1 )) || return 0
+
+	local word=${(Q)words[-1]}
+	[[ $word == */* || $word == [~.]* || $words[1] == (cd|pushd) ]] || return 0
+
+	# Expand ~ and ~/..., not ~user
+	[[ $word == \~ || $word == \~/* ]] && word=$HOME${word#\~}
+	[[ -e $word ]]
+}
+
 # Sets suggestion, and suggestion_strategy to the strategy that gave it
 _zsh_autosuggest_fetch_suggestion() {
 	typeset -g suggestion suggestion_strategy=
@@ -1089,6 +1133,10 @@ _zsh_autosuggest_fetch_suggestion() {
 
 		# Ensure the suggestion matches the prefix
 		_zsh_autosuggest_starts_with "$suggestion" "$1" || suggestion=
+
+		# Drop one naming a missing path (ZSH_AUTOSUGGEST_EXISTING_PATHS);
+		# completion offers only what exists
+		[[ $strategy != completion ]] && ! _zsh_autosuggest_paths_exist "$suggestion" && suggestion=
 
 		# Break once we've found a valid suggestion
 		if [[ -n "$suggestion" ]]; then

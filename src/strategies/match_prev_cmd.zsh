@@ -55,6 +55,17 @@ _zsh_autosuggest_strategy_match_prev_cmd() {
 	[[ $ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS == (-|)<-> ]] && max=$ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS
 	(( max < 0 )) && max=${#history_match_keys}
 
+	# With ZSH_AUTOSUGGEST_EXISTING_PATHS, keep only entries whose path exists
+	if (( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} )); then
+		local -a existing
+		local k
+		for k in "${(@)history_match_keys[1,max]}"; do
+			_zsh_autosuggest_paths_exist "${history[$k]}" && existing+=($k)
+		done
+		history_match_keys=($existing)
+		histkey=${history_match_keys[1]}
+	fi
+
 	# Iterate over those history event numbers that match $prefix
 	local key
 	for key in "${(@)history_match_keys[1,max]}"; do
