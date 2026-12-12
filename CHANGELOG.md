@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-12
+
 ### Added
 - The `directory` strategy: the most recent match run in the current directory, else below it (#697, #844, #812).
 - A low-overhead command recorder (directory and exit status per command), used by the `directory` strategy and
