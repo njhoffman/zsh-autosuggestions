@@ -8,7 +8,7 @@ PLUGINS_DIR = File.expand_path('../../vendor/plugins', __dir__) unless defined?(
 }.each do |name, file|
   path = File.join(PLUGINS_DIR, name, file)
 
-  describe "with #{name}", skip: plugin_missing(path) do
+  describe "with #{name}", plugin: path, skip: plugin_missing(path) do
     let(:term_opts) { { width: 100 } }
     # A slash ends a word, as in #483
     let(:source_highlighter) { "source #{path}; WORDCHARS=${WORDCHARS:s./.}" }

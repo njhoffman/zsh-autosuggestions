@@ -8,7 +8,7 @@ PLUGINS_DIR = File.expand_path('../../vendor/plugins', __dir__) unless defined?(
 autocomplete = File.join(PLUGINS_DIR, 'zsh-autocomplete', 'zsh-autocomplete.plugin.zsh')
 
 describe 'the completion strategy with zsh-autocomplete',
-         skip: plugin_missing(autocomplete) do
+         plugin: autocomplete, skip: plugin_missing(autocomplete) do
   let(:term_opts) { { width: 100 } }
 
   # Made when the session starts (the shared context's around hook runs first)

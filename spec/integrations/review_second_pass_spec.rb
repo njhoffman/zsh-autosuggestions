@@ -84,3 +84,10 @@ describe 'a suggestion that arrives while a widget reads keys (isearch)' do
     end
   end
 end
+
+describe 'the spec harness' do
+  it 'sends single quotes as typed' do
+    session.run_command("print -r -- 'it'\"'\"'s here'")
+    wait_for { session.content }.to end_with("\nit's here")
+  end
+end

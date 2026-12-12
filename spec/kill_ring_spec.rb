@@ -64,3 +64,23 @@ describe 'consecutive kills' do
     it_behaves_like 'appending to the cut buffer'
   end
 end
+
+describe 'a custom kill widget in ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS' do
+  let(:options) do
+    ['my-kill() { zle .backward-kill-word }', 'zle -N my-kill', 'bindkey "^T" my-kill',
+     'ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS+=(my-kill)']
+  end
+
+  it 'appends consecutive kills to one cut buffer entry' do
+    session.send_string('echo foo bar baz')
+    sleep 0.3
+    session.send_keys('C-t')
+    sleep 0.3
+    session.send_keys('C-t')
+    wait_for { session.content }.to eq('echo foo')
+    sleep 0.3
+
+    session.send_keys('C-y')
+    wait_for { session.content }.to eq('echo foo bar baz')
+  end
+end

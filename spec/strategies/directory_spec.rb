@@ -53,6 +53,24 @@ describe 'the command recorder' do
       session.send_string('echo f')
       wait_for { session.content }.to eq('echo from-elsewhere')
     end
+
+    context 'with ZSH_AUTOSUGGEST_HISTORY_IGNORE' do
+      let(:options) { recording + ['ZSH_AUTOSUGGEST_STRATEGY=(directory)', 'ZSH_AUTOSUGGEST_HISTORY_IGNORE="echo in-a"'] }
+
+      it 'skips matching commands, here and below' do
+        session.send_string('echo i')
+        wait_for { session.content }.to eq('echo in-sub')
+      end
+    end
+
+    context 'with ZSH_AUTOSUGGEST_CASE_INSENSITIVE' do
+      let(:options) { recording + ['ZSH_AUTOSUGGEST_STRATEGY=(directory)', 'ZSH_AUTOSUGGEST_CASE_INSENSITIVE=1'] }
+
+      it 'matches the prefix in any case' do
+        session.send_string('ECHO I')
+        wait_for { session.content }.to eq('ECHO In-a')
+      end
+    end
   end
 
   describe 'ZSH_AUTOSUGGEST_SKIP_FAILED' do

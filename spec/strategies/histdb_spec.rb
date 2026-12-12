@@ -19,7 +19,7 @@ describe 'the histdb strategies' do
   let(:db) { File.join(tmp, 'history.db') }
 
   before do
-    skip 'sqlite3 is not installed' unless system('command -v sqlite3 >/dev/null 2>&1')
+    require_tool('sqlite3')
     sql(SCHEMA)
   end
 
