@@ -8,6 +8,11 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Added
+- Sourcing the plugin while zle is active (deferred loaders such as zsh-defer or zinit turbo mode)
+  binds the widgets at once, so the current command line gets suggestions; before, they started at
+  the next prompt (#481).
+
 ### Fixed
 - A wrapped widget that fails reports its failure while suggestions are disabled (`autosuggest-disable`);
   before, it always reported success.

@@ -971,5 +971,10 @@ autoload -Uz add-zsh-hook
 # Fetch suggestions asynchronously by default
 typeset -g ZSH_AUTOSUGGEST_USE_ASYNC=
 
-# Start the autosuggestion widgets on the next precmd
+# Start the autosuggestion widgets on the next precmd, and at once when
+# sourced while zle is active (deferred loaders such as zsh-defer), so the
+# current command line gets suggestions too
 add-zsh-hook precmd _zsh_autosuggest_start
+if zle; then
+	_zsh_autosuggest_start
+fi

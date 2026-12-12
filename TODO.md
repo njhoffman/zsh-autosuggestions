@@ -130,7 +130,7 @@ Categories: bug feature refactor docs test chore perf compat
     so `-w` breaks `zle -C foo complete-word _generic` styles. No `_oldlist` difference was visible in a menu test.
     Keeping both needs another wrapping scheme for completion widgets (e.g. no user-widget wrapper; react in
     `zle-line-pre-redraw` instead).
-- [ ] **Bind at once when sourced after the first prompt.** (p3) [feature] (added 2026-12-11) zsh-defer and zinit turbo loaders get no suggestions until the next precmd (#481; PR #506).
+- [x] **Bind at once when sourced after the first prompt.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 00:44) zsh-defer and zinit turbo loaders get no suggestions until the next precmd (#481; PR #506).
     In `src/start.zsh`: if zle is active or precmd has run, call `_zsh_autosuggest_start` directly (about 6 lines).
 - [x] **Work without function_argzero.** (p2) [compat] (added 2026-12-11) (done 2026-12-11 23:24) `zsh-autosuggestions.plugin.zsh` relies on `$0` (PR #759, by the maintainer).
     Add `0=${(%):-%N}` before the `source`. Cherry-pick as is.
