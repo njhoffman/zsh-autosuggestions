@@ -96,6 +96,11 @@ _zsh_autosuggest_modify() {
 
 	emulate -L zsh +o xtrace
 
+	# A suggestion showing now arrived while the widget read keys (zle runs
+	# zle -F handlers during isearch, quoted-insert and the like): it was
+	# fetched for an earlier buffer, so drop it before anything can accept it
+	_zsh_autosuggest_showing && _zsh_autosuggest_hide
+
 	# Don't fetch a new suggestion if there's more input to be read immediately
 	if (( $PENDING > 0 || $KEYS_QUEUED_COUNT > 0 )); then
 		# Keep the old suggestion only while the buffer is still a prefix of

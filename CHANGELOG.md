@@ -8,6 +8,17 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Changed
+- `ZSH_AUTOSUGGEST_SKIP_FAILED` looks a command up in a map from command to last status instead of scanning every
+  record: 0.03 ms instead of 3 to 12 ms per check at 10k to 20k records.
+- The command recorder reads only the lines added since the last prompt, by this shell or another, instead of the
+  whole file after another shell wrote to it (0.15 ms instead of 28 to 36 ms at 20k lines); a line another shell
+  appends at the same moment is no longer missed. The trim writes a new file and moves it into place.
+
+### Fixed
+- A suggestion that arrived during isearch, `quoted-insert` or another widget reading keys could be accepted onto a
+  different line (`ls /tmpit status`); it is now dropped when the widget returns.
+
 ## [0.17.4] - 2026-12-12
 
 ### Fixed

@@ -120,4 +120,37 @@ describe 'the command recorder' do
       expect(File.read(records)).to include("\techo shown")
     end
   end
+
+  context 'with another shell writing to the file' do
+    let(:options) { recording + ['ZSH_AUTOSUGGEST_STRATEGY=(directory)', 'ZSH_AUTOSUGGEST_SKIP_FAILED=1'] }
+
+    it 'reads its commands and their statuses at the next prompt' do
+      run_and_wait("cd #{dir}/a", 'echo mine')
+      File.open(records, 'a') do |f|
+        f.write("0\t#{dir}/a\techo from-other\n")
+        f.write("1\t#{dir}/b\techo mine\n")
+      end
+      run_and_wait('true')
+      session.send_string('echo f')
+      wait_for { session.content }.to eq('echo from-other')
+      session.send_keys('C-u')
+      session.send_string('echo m')
+      sleep 1
+      expect(session.content).to eq('echo m')
+    end
+  end
+
+  context 'with ZSH_AUTOSUGGEST_RECORDER_SIZE' do
+    let(:options) { recording + ['ZSH_AUTOSUGGEST_STRATEGY=(directory)', 'ZSH_AUTOSUGGEST_RECORDER_SIZE=3'] }
+
+    it 'trims the file to the newest commands once it holds twice as many' do
+      run_and_wait("cd #{dir}/a", *(1..6).map { |i| "echo n#{i}" })
+      lines = File.readlines(records)
+      expect(lines.size).to be_between(3, 6)
+      expect(lines.last).to end_with("\tprint -r -- done-marker\n")
+      expect(lines.join).not_to include('echo n1')
+      session.send_string('echo n')
+      wait_for { session.content }.to eq('echo n6')
+    end
+  end
 end

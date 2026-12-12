@@ -203,18 +203,18 @@ neighbouring plugins.
 - [x] **`set -x` floods the screen.** (p2) [bug] (added 2026-12-12) (done 2026-12-12 08:49) #817: every keystroke prints dozens of trace lines
     (`is-at-least`, the response handler, bind_widgets at precmd). `setopt localoptions noxtrace` in the entry
     points; compute the `is-at-least 5.9` check in the response handler once at load.
-- [ ] **A suggestion that arrives inside a nested key loop goes stale.** (p2) [bug] (added 2026-12-12) zle runs `zle -F`
+- [x] **A suggestion that arrives inside a nested key loop goes stale.** (p2) [bug] (added 2026-12-12) (done 2026-12-12 09:02) zle runs `zle -F`
     handlers during isearch, quoted-insert and execute-named-cmd; with a strategy slower than the keystrokes, the
     suggestion arriving there survives the widget and can be accepted onto another line (`ls /tmpit status`).
     Hide again after the original widget returns, or refuse to accept a suggestion that doesn't extend `$BUFFER`.
-- [ ] **SKIP_FAILED scans every record twice per keystroke.** (p2) [perf] (added 2026-12-12) `_failed` walks all records for a
+- [x] **SKIP_FAILED scans every record twice per keystroke.** (p2) [perf] (added 2026-12-12) (done 2026-12-12 09:07) `_failed` walks all records for a
     command never recorded (5 ms at 10k, 12 ms at 20k), and fetch checks the strategy's hit again. Keep a command to
     last-status associative array, built at load and updated at precmd; skip the re-check for strategies that filter.
-- [ ] **The recorder reloads the whole file after another shell writes.** (p2) [perf] (added 2026-12-12) 28 to 36 ms at 20k
+- [x] **The recorder reloads the whole file after another shell writes.** (p2) [perf] (added 2026-12-12) (done 2026-12-12 09:07) 28 to 36 ms at 20k
     lines on every prompt while other shells are busy. Read only the appended bytes (sysseek, sysread) when the file
     grew; reload fully when it shrank. Also: a trim rewrites with `>|` (not atomic), and an append by another shell
     between the mtime check and our own append is never loaded; write the trim to a temp file and mv it.
-- [ ] **match_prev_cmd scans all of history per keystroke.** (p3) [perf] (added 2026-12-12) `${(k)history[(R)...]}` costs 11 to 17 ms
+- [~] **match_prev_cmd scans all of history per keystroke.** (p3) [perf] (added 2026-12-12) `${(k)history[(R)...]}` costs 11 to 17 ms
     at 50k entries (31 ms with EXISTING_PATHS). Walk event numbers down from HISTCMD and stop after the limit.
     `MATCH_PREV_MAX_CMDS=0` with a filter suggests nothing, without one the newest match: reject 0 or treat it as 1.
 - [ ] **EXISTING_PATHS misjudges ordinary words.** (p3) [bug] (added 2026-12-12) Brace expansions (`ls real/{a,b}`) count as

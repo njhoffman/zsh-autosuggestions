@@ -62,3 +62,25 @@ describe 'with set -x' do
     end
   end
 end
+
+describe 'a suggestion that arrives while a widget reads keys (isearch)' do
+  let(:options) do
+    ['_zsh_autosuggest_strategy_slowhist() { sleep 1; _zsh_autosuggest_strategy_history "$1" }',
+     'ZSH_AUTOSUGGEST_STRATEGY=(slowhist)']
+  end
+
+  it 'is not accepted onto the line isearch found' do
+    with_history('ls /tmp', 'git status') do
+      session.send_string('g')
+      session.send_keys('C-r')
+      sleep 1.5
+      session.send_string('tmp')
+      session.send_keys('C-e', 'C-e')
+      sleep 1.5
+      session.send_keys('C-a')
+      session.send_string('print -r -- ')
+      session.send_keys('enter')
+      wait_for { session.content }.to end_with("\nls /tmp")
+    end
+  end
+end
