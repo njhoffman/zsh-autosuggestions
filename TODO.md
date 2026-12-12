@@ -6,36 +6,9 @@ closed pull requests (44 + 60) and 69 active forks. `#N` refers to zsh-users/zsh
 To apply an upstream PR, take only `src/` and `spec/`:
 `gh pr diff N -R zsh-users/zsh-autosuggestions | git apply -3 --exclude=zsh-autosuggestions.zsh`, then `make`.
 
-Reviewed: 2026-12-11
+Reviewed: 2026-12-12
 
-Categories: bug feature refactor docs test chore perf compat
-
-## 1. Fork setup and tooling
-
-- [x] **Fork versioning, changelog and Claude notes.** (p1) [chore] (added 2026-12-11) (done 2026-12-11 22:31) Start at v0.8.0, Keep a Changelog, CLAUDE.md, this file.
-- [x] **Pin the test shell environment.** (p1) [test] (added 2026-12-11) (done 2026-12-11 22:31) `HISTFILE= SHELL_HISTORY=off EDITOR= VISUAL=` in `spec/terminal_session.rb`.
-    Test shells could write to an inherited `HISTFILE`, and `EDITOR=nvim` put `zsh -f` in vi mode, failing
-    4 specs (kill ring, bracketed paste, 2 wrapped-widget specs).
-- [x] **Refresh the Ruby test toolchain.** (p1) [chore] (added 2026-12-11) (done 2026-12-11 22:56) `Gemfile.lock` (2016: rspec 3.5, byebug 9, bundler 1.13) does not install on Ruby 3.3.
-    Also `.ruby-version` 2.5.3, `Dockerfile` `ruby:2.5.3-alpine`, `.rubocop.yml` TargetRubyVersion 2.3.
-    Today the suite runs only against a scratch bundle (see CLAUDE.md). Fix: `bundle lock --update`
-    on Ruby 3.3, drop `pry-byebug` (only `require 'pry'` is used: keep `pry`), move the Dockerfile to a
-    current ruby-alpine, and check that rspec-wait 1.x keeps `wait_for` semantics (baseline passes with it).
-- [x] **Add a justfile with test and lint recipes.** (p2) [chore] (added 2026-12-11) (done 2026-12-12 00:05) One entry point that `test-progress` and CI share.
-    `just build` (make), `just test` (rspec through `test-progress run`), `just test-zsh VERSION` (Docker image for
-    one zsh from `ZSH_VERSIONS`), `just lint` (`zsh -n` on src, rubocop on spec).
-- [x] **Update GitHub Actions.** (p2) [chore] (added 2026-12-11) (done 2026-12-12 00:05) `actions/checkout@v3` and `actions/cache@v3` run on deprecated Node versions.
-    `.github/workflows/integration.yml`: move to `@v4`, and decide whether the fork runs the full 12-version matrix
-    (each zsh is built from source in Docker; cached, but slow on a cold cache).
-- [x] **CI check that the built file matches src.** (p2) [chore] (added 2026-12-11) (done 2026-12-12 00:05) Run `make` and fail on a diff in `zsh-autosuggestions.zsh` (#444).
-    Every upstream PR that edited only the built file (#832, #725, #757, #724) shows how easy drift is.
-- [x] **Point URL and README at the fork.** (p3) [docs] (added 2026-12-11) (done 2026-12-11 22:39) `URL` (copied into the built file's header) and the install docs still name zsh-users.
-    Decide whether the fork is installed from njhoffman/zsh-autosuggestions; if so update `URL`, README install
-    snippets and INSTALL.md clone URLs, and keep the upstream credit.
-- [x] **Decide the minimum zsh version.** (p3) [refactor] (added 2026-12-11) (done 2026-12-11 22:39) Raised to 5.8. `ZSH_VERSIONS` starts at 4.3.11; most workarounds in src exist for zsh < 5.4.
-    Raising the floor to 5.0.8 allows the `(b)` flag (TODOs in `src/strategies/history.zsh:19`,
-    `match_prev_cmd.zsh:30`); to 5.4 drops the zpty `zshexit` hack and the `KEYS_QUEUED_COUNT` fallback; to 5.8
-    drops the `command true` fork in `src/async.zsh`. Fewer versions also make CI cheaper.
+Categories: bug feature refactor docs test chore perf compat ci cleanup improvement
 
 ## 2. Suggestion correctness
 
@@ -64,12 +37,182 @@ Categories: bug feature refactor docs test chore perf compat
 - [x] **Leading whitespace suggests odd history.** (p3) [bug] (added 2026-12-11) (done 2026-12-12 04:59) A leading space matches entries that start with a space (#558, #480, #553).
     Options: no suggestion while the buffer is only whitespace, and an opt-in to match ignoring leading spaces
     (HIST_IGNORE_SPACE users).
-- [~] **Holding Enter prints blank lines.** (p3) [bug] (added 2026-12-11) Probably the `zle -R` the clear wrapper issues after accept-line under key repeat (#821).
+- [ ] **Holding Enter prints blank lines.** (p3) [bug] (added 2026-12-11) Probably the `zle -R` the clear wrapper issues after accept-line under key repeat (#821).
     Check whether skipping `zle -R` for accept-line fixes it.
     Not reproduced (2026-12-12): zsh 5.9 in tmux, 40 Enters in a burst and at 10 and 30 ms intervals print the
     same prompts with and without the plugin. Likely terminal-specific (the report is NixOS 25.05); check in a real terminal.
 
-## 3. Async mode
+## 7. Features
+
+- [x] **histdb-backed strategy.** (p2) [feature] (added 2026-12-11) (done 2026-12-12 05:05) Moved in from the shell config's histdb.zsh, names kept; ranking by directory, host, exit status, count and recency. Rank history by cwd, parent dir, decayed frequency, recency and exit status from zsh-histdb (ytret fork, `histdb_fish_like`).
+    Fits this setup (histdb is in use). Caveats from the fork review: its SQL `LIKE` does not escape `%`/`_`, and it
+    starts sqlite on every keystroke, so it needs async mode. Port with escaping, a fallback to `history`, and specs.
+- [ ] **Directory-aware history strategy.** (p2) [feature] (added 2026-12-11) Suggest commands last run in `$PWD` first (#697, #844, #812; adamatom fork).
+    `$history` has no cwd: needs a recorder (zshaddhistory/precmd hook writing `pwd<TAB>status<TAB>cmd` under
+    `$XDG_STATE_HOME`) or the histdb strategy above. Decide one source of context first.
+    With zsh-histdb, `histdb_top_recent` and `histdb_recent_here` do this (2026-12-12); still open for plain history,
+    which records no directory.
+- [x] **Case-insensitive suggestions.** (p2) [feature] (added 2026-12-11) (done 2026-12-12 05:31) Opt-in `ZSH_AUTOSUGGEST_CASE_INSENSITIVE` (#239, #542, #596; Zarainia fork, PR #818).
+    History strategies use `(#i)`; the completion strategy keeps the user's matcher-list. Accepting must take the
+    suggestion's case for the typed part, since `_zsh_autosuggest_suggest` strips `${suggestion#$BUFFER}`. Do not
+    take #818 as is: it breaks multi-line suggestions by changing the async framing.
+- [x] **Cycle through alternative suggestions.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:47) Over $history directly (500 most recent matches, deduplicated); no default key binding. `autosuggest-next`/`autosuggest-previous` widgets (#781, #675, #652; m-lima fork, closed PR #839).
+    Offset into `${(k)history[(R)$pattern]}` with dedupe, reset on modify. #839 used `$(fc -ln)`, which lists only the
+    last 16 events; m-lima's version loses whitespace in async mode.
+- [ ] **Skip failed commands.** (p3) [feature] (added 2026-12-11) Needs exit status per history entry (#855, #546).
+    Comes for free with the histdb strategy or the directory recorder. `histdb_top_recent` already skips failed
+    commands (2026-12-12); still open for plain history.
+- [x] **Minimum buffer size.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:28) `ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` (PR #741).
+    Reimplement: #741 drops the empty-buffer guard, forks a subshell per key, and its negative specs pass vacuously.
+- [x] **Suggest on an empty buffer.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:45) Opt-in so a custom strategy can suggest at the prompt (#798).
+    Needs a zle-line-init fetch and lifting the `$#BUFFER > 0` checks.
+- [x] **Per-strategy highlight style.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:38) An associative array keyed by strategy, not one variable per strategy. `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE_<strategy>` (#600).
+    `_zsh_autosuggest_fetch_suggestion` records the strategy that won.
+- [x] **Command-specific strategies.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:38) An associative array keyed by command name: names such as docker-compose aren't valid parameter names. `ZSH_AUTOSUGGEST_STRATEGY_<cmd>` chosen from the first word (#690).
+- [x] **Only suggest paths that exist.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:39) Opt-in `[[ -e ]]` check on the last word of a history suggestion (#426).
+
+## 9. Review 2026-12-12: correctness
+
+Found by a source review, live probing in private shells and a docs audit (four reviewers); each item reproduced
+unless marked unverified.
+
+- [ ] **Per-strategy style lost after typing into a suggestion.** (p2) [bug] (added 2026-12-12) `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES`
+    falls back to `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE` after typing the next suggested character, after a partial accept
+    and in modify's PENDING branch: `_zsh_autosuggest_hide` clears `_ZSH_AUTOSUGGEST_SHOWN_STRATEGY` and those paths
+    re-show without restoring it (`src/widgets.zsh`). Let only suggest and hide touch it, or save and restore.
+    Spec: one typed character and `M-f` keep the style.
+- [ ] **autosuggest-next skips the newest match when nothing is showing.** (p2) [bug] (added 2026-12-12) With no suggestion
+    shown (cleared, strategies found nothing, or `^N` before the async response) the list has only history matches and
+    the index starts at 0, so the first step shows the second match. Start at -1 when the list was not seeded.
+- [ ] **ZSH_AUTOSUGGEST_EXISTING_PATHS drops valid suggestions.** (p2) [bug] (added 2026-12-12) `_zsh_autosuggest_paths_exist`
+    tests literally: `cd -`, `pushd +1`, `cd ~root`, `ls $HOME/x`, `ls sub/*.zsh`, `curl https://...`,
+    `git checkout origin/main`, and `cd /tmp && ls` (checks `ls` because the first word is cd) all count as missing.
+    Check only the last command segment; count a word that can't be checked (`$`, globs, `://`, `-`/`+N`, `~user`)
+    as existing, or expand `~user`; consider CDPATH for cd. Update the README rule.
+- [ ] **EMPTY_BUFFER line-init errors under NO_UNSET.** (p2) [bug] (added 2026-12-12) `_zsh_autosuggest_line_init` runs with
+    the user's options and reads `$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` bare: every prompt prints `parameter not set` and
+    nothing is suggested. Add `emulate -L zsh`; add NO_UNSET with EMPTY_BUFFER to the user-options spec.
+- [ ] **completion strategy aborts the fetch under NO_UNSET.** (p3) [bug] (added 2026-12-12) When it adds nothing it does
+    `unset suggestion`; `_zsh_autosuggest_fetch_suggestion` then expands `$suggestion` with the user's options, so
+    `(completion history)` never reaches history. Use `suggestion=`. (A reviewer also flagged
+    `${(t)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES}` under NO_UNSET; not reproduced on 5.9, guard it with `${+...}` anyway
+    and check 5.8.)
+- [ ] **Pending async request survives early returns.** (p3) [bug] (added 2026-12-12) `_zsh_autosuggest_modify` returns
+    without cancelling below `ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` and on the async kill path, so a response for the
+    longer buffer still lands (`git` then backspace shows a suggestion for `gi` below the minimum); likewise
+    `autosuggest-disable` doesn't cancel and `_zsh_autosuggest_suggest` doesn't check `_ZSH_AUTOSUGGEST_DISABLED`.
+    Unverified (reasoned).
+- [ ] **vi accept does nothing on an empty buffer.** (p3) [bug] (added 2026-12-12) With `ZSH_AUTOSUGGEST_EMPTY_BUFFER`, `l`,
+    `$` and `A` in vicmd on an empty line don't accept: `_zsh_autosuggest_accept` computes `max_cursor_pos` as -1.
+- [ ] **histdb error text can become the suggestion.** (p3) [bug] (added 2026-12-12) `_histdb_query` prints `error in <SQL>`
+    on stdout when sqlite3 fails (lock timeout, schema); typing `e`/`er`... offers it. Reject that output, or call
+    sqlite3 directly. Unverified (reasoned). Also: SQLite `lower()` folds only ASCII.
+- [ ] **autosuggest-capture-completion is wrapped.** (p3) [bug] (added 2026-12-12) Inherited: the widget's name doesn't start
+    with `_`, so binding wraps it as a modify widget (`user:_zsh_autosuggest_bound_1_autosuggest-capture-completion`),
+    which can start a fetch inside the completion pty in sync mode. Rename it `_zsh_autosuggest_capture_completion`.
+- [ ] **Cycling relabels a suggestion as history.** (p3) [bug] (added 2026-12-12) When `autosuggest-next` wraps back to the
+    first entry, a suggestion that came from completion or histdb is shown with the history style. Keep each entry's
+    strategy in the list.
+- [ ] **Unknown names in COMMAND_STRATEGIES are not warned about.** (p3) [improvement] (added 2026-12-12)
+    `_zsh_autosuggest_warn_unknown_strategies` walks only `ZSH_AUTOSUGGEST_STRATEGY`; a typo for `git` silently gives
+    no suggestion on every git line.
+- [ ] **Small cleanups from the review.** (p3) [cleanup] (added 2026-12-12) Clear `_ZSH_AUTOSUGGEST_FULL` in hide; drop the
+    always-true `zmodload zsh/parameter || return` (completion.zsh); `src/strategies/histdb.zsh` header still says
+    "case matters".
+- [ ] **No suggestion for a line restored by push-line.** (p3) [bug] (added 2026-12-12) After `M-q`, the pushed line comes
+    back at the next prompt without a suggestion. Related cosmetic: Ctrl-C leaves the grey suggestion on the abandoned
+    line; with EMPTY_BUFFER, `Down` back to an empty line shows none (a clear widget). Check upstream behavior first.
+
+## 10. Upstream, zsh and compatibility
+
+From a scan of upstream issues and PRs not in the 2026-12-11 triage, 30-odd recently pushed forks, zsh NEWS and
+neighbouring plugins.
+
+- [ ] **Test zsh 5.9.2 and master in CI.** (p2) [ci] (added 2026-12-12) 5.9.1 and 5.9.2 are out; `ZSH_VERSIONS` has 5.8.1
+    and 5.9. Master (5.10) changes what we touch: `read -d ''` NUL handling (the async response), region_highlight
+    `layer=`/`faint` (a layer could keep highlighters from overriding the suggestion; `faint` as a default style,
+    guarded), terminal queries at ZLE start waiting up to `.term.querywait` (check the completion pty doesn't pay
+    it), and vi cursor shapes (`zle_cursorform`, see #823).
+- [ ] **Completion strategy runs the user's zle hooks in the pty.** (p3) [compat] (added 2026-12-12) #823: with completion,
+    pasting in vi normal mode changes the cursor to the insert shape. Remove `zle-line-init`/`zle-keymap-select`/
+    `zle-line-finish` hooks in `_zsh_autosuggest_capture_setup`. Needs a repro.
+- [ ] **WARN_CREATE_GLOBAL warnings.** (p3) [compat] (added 2026-12-12) rwe fork (3f3f2a4, d168f25) fixes warnings, also when
+    sourced inside a function. Add WARN_CREATE_GLOBAL to `spec/options/user_options_spec.rb` to see whether the
+    fork has them.
+- [ ] **Retest crash and widget-name reports.** (p3) [compat] (added 2026-12-12) #745 `free(): invalid pointer` after
+    backspaces (likely zsh; retest 5.9.2/master); #775 zsh-manydots-magic "No such widget ...orig.backward-delete-char";
+    fast-syntax-highlighting #65 "maximum nested function level" in highlight_reset (the rebind fingerprint may
+    already prevent it); #809 CJK input with a suggestion shown.
+
+## 11. Performance
+
+- [ ] **Take the samhvw8 perf branch.** (p2) [perf] (added 2026-12-12) Measured upstream-fork patches: skip the history search
+    when a shorter prefix already missed (d881bc10b0; 1.2 to 0.09 ms a key at 10k entries), check the 128 most recent
+    entries before the full `(r)` scan (ceb043ee19; 2.97 to 0.16 ms at 50k), and read the async pipe with `sysread`
+    (e3f447739e: `read` inside zle waits for the terminal to drain). Adapt to the strategy line in the async
+    response and to case-insensitive/existing-paths; skip 20b5a6335e (inline history fetch, conflicts with the
+    kill handling).
+
+## 12. Features (review 2026-12-12)
+
+- [ ] **Unambiguous-only completion.** (p3) [feature] (added 2026-12-12) #512: an opt-in that uses `compstate[unambiguous]`
+    instead of inserting the first match.
+- [ ] **Less specific suggestions.** (p3) [feature] (added 2026-12-12) #705: suggest only to the end of the next word, or the
+    common prefix of the matches.
+- [ ] **Suggest within a pipeline.** (p3) [feature] (added 2026-12-12) #784: after `|`, match against earlier pipe segments.
+- [ ] **Command strategies see through prefixes.** (p3) [feature] (added 2026-12-12) `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES` keys
+    on the first word: `FOO=1 git`, `sudo git` and aliases (`g` for git) don't match. Skip assignments and
+    precommand modifiers; resolve aliases.
+- [ ] **Skip entries whose command is gone.** (p3) [feature] (added 2026-12-12) taquangtrung fork ef5996c: drop history
+    entries whose first word is no longer a command (`whence`); an opt-in beside `ZSH_AUTOSUGGEST_EXISTING_PATHS`.
+
+## 13. Tests, docs and CI (review 2026-12-12)
+
+- [ ] **check-built misses drift on a fresh checkout.** (p2) [ci] (added 2026-12-12) Git writes the built file after `src/`,
+    so `make` in the `check-built` recipe does nothing and the lint job passes a stale built file. Use `make -B`.
+- [ ] **Interop specs skip silently in CI.** (p3) [ci] (added 2026-12-12) When `make plugins` can't fetch a plugin (or
+    zsh-autocomplete can't clone zsh-async at run time), the specs skip and CI stays green. Fail instead when
+    `REQUIRE_PLUGINS=1`, set in CI.
+- [ ] **README gaps.** (p3) [docs] (added 2026-12-12) `ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX` is undocumented; the README says
+    defaults live in `src/config.zsh`, but `ZSH_AUTOSUGGEST_USE_ASYNC` is set in `src/start.zsh`; the existing-paths
+    fallback says "200 most recent", which for match_prev_cmd is `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS`;
+    `histdb_top_recent`'s 100-character limit isn't mentioned; a FAQ note on zsh-vi-mode `A` (fixed in zvm #434).
+- [ ] **Spec gaps.** (p3) [test] (added 2026-12-12) Cycling with HISTORY_IGNORE, CASE_INSENSITIVE and EXISTING_PATHS (the README
+    claims all three), while disabled, and on a leading-space line; existing paths: a custom strategy gives way to the
+    next, completion is exempt, `~`/`~/x`; empty buffer with BUFFER_MIN_SIZE and `(completion history)`;
+    `autosuggest-fetch` ignoring the size limits; command strategies with two strategies and an unknown name;
+    `ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME`; histdb with CASE_INSENSITIVE.
+
+## Completed
+
+### Fork setup and tooling (completed 2026-12-12)
+
+- [x] **Fork versioning, changelog and Claude notes.** (p1) [chore] (added 2026-12-11) (done 2026-12-11 22:31) Start at v0.8.0, Keep a Changelog, CLAUDE.md, this file.
+- [x] **Pin the test shell environment.** (p1) [test] (added 2026-12-11) (done 2026-12-11 22:31) `HISTFILE= SHELL_HISTORY=off EDITOR= VISUAL=` in `spec/terminal_session.rb`.
+    Test shells could write to an inherited `HISTFILE`, and `EDITOR=nvim` put `zsh -f` in vi mode, failing
+    4 specs (kill ring, bracketed paste, 2 wrapped-widget specs).
+- [x] **Refresh the Ruby test toolchain.** (p1) [chore] (added 2026-12-11) (done 2026-12-11 22:56) `Gemfile.lock` (2016: rspec 3.5, byebug 9, bundler 1.13) does not install on Ruby 3.3.
+    Also `.ruby-version` 2.5.3, `Dockerfile` `ruby:2.5.3-alpine`, `.rubocop.yml` TargetRubyVersion 2.3.
+    Today the suite runs only against a scratch bundle (see CLAUDE.md). Fix: `bundle lock --update`
+    on Ruby 3.3, drop `pry-byebug` (only `require 'pry'` is used: keep `pry`), move the Dockerfile to a
+    current ruby-alpine, and check that rspec-wait 1.x keeps `wait_for` semantics (baseline passes with it).
+- [x] **Add a justfile with test and lint recipes.** (p2) [chore] (added 2026-12-11) (done 2026-12-12 00:05) One entry point that `test-progress` and CI share.
+    `just build` (make), `just test` (rspec through `test-progress run`), `just test-zsh VERSION` (Docker image for
+    one zsh from `ZSH_VERSIONS`), `just lint` (`zsh -n` on src, rubocop on spec).
+- [x] **Update GitHub Actions.** (p2) [chore] (added 2026-12-11) (done 2026-12-12 00:05) `actions/checkout@v3` and `actions/cache@v3` run on deprecated Node versions.
+    `.github/workflows/integration.yml`: move to `@v4`, and decide whether the fork runs the full 12-version matrix
+    (each zsh is built from source in Docker; cached, but slow on a cold cache).
+- [x] **CI check that the built file matches src.** (p2) [chore] (added 2026-12-11) (done 2026-12-12 00:05) Run `make` and fail on a diff in `zsh-autosuggestions.zsh` (#444).
+    Every upstream PR that edited only the built file (#832, #725, #757, #724) shows how easy drift is.
+- [x] **Point URL and README at the fork.** (p3) [docs] (added 2026-12-11) (done 2026-12-11 22:39) `URL` (copied into the built file's header) and the install docs still name zsh-users.
+    Decide whether the fork is installed from njhoffman/zsh-autosuggestions; if so update `URL`, README install
+    snippets and INSTALL.md clone URLs, and keep the upstream credit.
+- [x] **Decide the minimum zsh version.** (p3) [refactor] (added 2026-12-11) (done 2026-12-11 22:39) Raised to 5.8. `ZSH_VERSIONS` starts at 4.3.11; most workarounds in src exist for zsh < 5.4.
+    Raising the floor to 5.0.8 allows the `(b)` flag (TODOs in `src/strategies/history.zsh:19`,
+    `match_prev_cmd.zsh:30`); to 5.4 drops the zpty `zshexit` hack and the `KEYS_QUEUED_COUNT` fallback; to 5.8
+    drops the `command true` fork in `src/async.zsh`. Fewer versions also make CI cheaper.
+
+### Async mode (completed 2026-12-12)
 
 - [x] **Async delivery overwrites $LASTWIDGET.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 23:08) Breaks consecutive kills, `copy-earlier-word` and `up-line-or-beginning-search` with async on, the default (#696, #363, #526; PR #858).
     The `zle -F` handler runs `zle autosuggest-suggest`, which becomes LASTWIDGET. #858 calls it with `-f nolast` on
@@ -100,7 +243,7 @@ Categories: bug feature refactor docs test chore perf compat
 - [x] **Ctrl-C sometimes keeps the line on zsh < 5.8.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 22:39) Moot: zsh 5.8 is the minimum. The `is-at-least 5.8 || command true` workaround races with the terminal (#861).
     Only RHEL 8-era zsh. Moot if the minimum zsh is raised to 5.8; otherwise skip (PR #868 was judged no gain on 5.9).
 
-## 4. Widget wrapping and binding
+### Widget wrapping and binding (completed 2026-12-12)
 
 - [x] **Builtin widget shim drops its arguments.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 23:03) `zle .$widget` without `-- "$@"` breaks select-word-style kills and `insert-last-word -- -1 1` (#857, #748; PR #866).
     `src/bind.zsh`: `eval "_zsh_autosuggest_orig_${(q)widget}() { zle .${(q)widget} -- \"\$@\" }"`. Also quote
@@ -138,7 +281,7 @@ Categories: bug feature refactor docs test chore perf compat
     Check the vicmd cursor handling in `_zsh_autosuggest_accept`/`_zsh_autosuggest_partial_accept` after the stale
     suggestion fix.
 
-## 5. Strategies
+### Strategies (completed 2026-12-12)
 
 - [x] **match_prev_cmd never matches commands with glob characters.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 23:30) Upstream's revert was about the (b) flag on old zsh, not this. The previous command is escaped, then compared quoted, so `ls *.txt` is compared with `ls \*.txt`.
     `src/strategies/match_prev_cmd.zsh`: drop `_zsh_autosuggest_escape_command` and compare literally (upstream tried
@@ -164,7 +307,7 @@ Categories: bug feature refactor docs test chore perf compat
     Document `'(pacman -S*|git *)'`. Possible additions: skip on slow or remote paths, after an unquoted `#`, and an
     ignore pattern matched against the suggestion.
 
-## 6. Performance
+### Performance (completed 2026-12-12)
 
 - [x] **Re-binding every widget on every prompt.** (p2) [perf] (added 2026-12-11) (done 2026-12-11 23:43) 9.6 ms to 0.8 ms per prompt with 598 widgets. 20-200 ms per prompt; 70% of prompt time in one zprof (#544, #548, #470).
     `_zsh_autosuggest_start` re-evals about 200 wrappers each precmd, and re-sourcing .zshrc stacks
@@ -176,35 +319,7 @@ Categories: bug feature refactor docs test chore perf compat
     Measured (2026-12-12): fork plus the pid read cost 1.4 ms a keystroke under a full config (the read 0.4 ms of it);
     well under key repeat, so no debounce. Slow strategies already run in the child, off the line editor.
 
-## 7. Features
-
-- [x] **histdb-backed strategy.** (p2) [feature] (added 2026-12-11) (done 2026-12-12 05:05) Moved in from the shell config's histdb.zsh, names kept; ranking by directory, host, exit status, count and recency. Rank history by cwd, parent dir, decayed frequency, recency and exit status from zsh-histdb (ytret fork, `histdb_fish_like`).
-    Fits this setup (histdb is in use). Caveats from the fork review: its SQL `LIKE` does not escape `%`/`_`, and it
-    starts sqlite on every keystroke, so it needs async mode. Port with escaping, a fallback to `history`, and specs.
-- [~] **Directory-aware history strategy.** (p2) [feature] (added 2026-12-11) Suggest commands last run in `$PWD` first (#697, #844, #812; adamatom fork).
-    `$history` has no cwd: needs a recorder (zshaddhistory/precmd hook writing `pwd<TAB>status<TAB>cmd` under
-    `$XDG_STATE_HOME`) or the histdb strategy above. Decide one source of context first.
-    With zsh-histdb, `histdb_top_recent` and `histdb_recent_here` do this (2026-12-12); still open for plain history,
-    which records no directory.
-- [x] **Case-insensitive suggestions.** (p2) [feature] (added 2026-12-11) (done 2026-12-12 05:31) Opt-in `ZSH_AUTOSUGGEST_CASE_INSENSITIVE` (#239, #542, #596; Zarainia fork, PR #818).
-    History strategies use `(#i)`; the completion strategy keeps the user's matcher-list. Accepting must take the
-    suggestion's case for the typed part, since `_zsh_autosuggest_suggest` strips `${suggestion#$BUFFER}`. Do not
-    take #818 as is: it breaks multi-line suggestions by changing the async framing.
-- [x] **Cycle through alternative suggestions.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:47) Over $history directly (500 most recent matches, deduplicated); no default key binding. `autosuggest-next`/`autosuggest-previous` widgets (#781, #675, #652; m-lima fork, closed PR #839).
-    Offset into `${(k)history[(R)$pattern]}` with dedupe, reset on modify. #839 used `$(fc -ln)`, which lists only the
-    last 16 events; m-lima's version loses whitespace in async mode.
-- [~] **Skip failed commands.** (p3) [feature] (added 2026-12-11) Needs exit status per history entry (#855, #546).
-    Comes for free with the histdb strategy or the directory recorder.
-- [x] **Minimum buffer size.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:28) `ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` (PR #741).
-    Reimplement: #741 drops the empty-buffer guard, forks a subshell per key, and its negative specs pass vacuously.
-- [x] **Suggest on an empty buffer.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:45) Opt-in so a custom strategy can suggest at the prompt (#798).
-    Needs a zle-line-init fetch and lifting the `$#BUFFER > 0` checks.
-- [x] **Per-strategy highlight style.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:38) An associative array keyed by strategy, not one variable per strategy. `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE_<strategy>` (#600).
-    `_zsh_autosuggest_fetch_suggestion` records the strategy that won.
-- [x] **Command-specific strategies.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:38) An associative array keyed by command name: names such as docker-compose aren't valid parameter names. `ZSH_AUTOSUGGEST_STRATEGY_<cmd>` chosen from the first word (#690).
-- [x] **Only suggest paths that exist.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:39) Opt-in `[[ -e ]]` check on the last word of a history suggestion (#426).
-
-## 8. Tests and docs
+### Tests and docs (completed 2026-12-12)
 
 - [x] **Implement the pending specs.** (p3) [test] (added 2026-12-11) (done 2026-12-12 00:46) 5 pending: buffer max size, two highlight style specs, original widget prefix, `zle -U` input stack.
     Closed PR #762 implements the buffer-max-size and input-stack ones (sleep, then expect); write the highlight
