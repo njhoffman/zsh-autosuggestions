@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-12
+
 ### Added
 - `ZSH_AUTOSUGGEST_EXISTING_COMMANDS`: skip suggestions that run a command that no longer exists (each command of a
   list or pipeline, past assignments and wrappers), falling back to an older match.
@@ -573,7 +575,8 @@ documentation changes).
 ### Changed
 - Start of changelog.
 
-[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.9...v0.18.0
 [0.17.9]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.8...v0.17.9
 [0.17.8]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.7...v0.17.8
