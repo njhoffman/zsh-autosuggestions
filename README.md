@@ -162,6 +162,10 @@ It is a single pattern, not an array: to skip several cases, join them with `|` 
 
 **Note:** This only affects the `completion` suggestion strategy.
 
+### Suggesting only unambiguous completions
+
+The `completion` strategy suggests the first completion. Set `ZSH_AUTOSUGGEST_COMPLETION_UNAMBIGUOUS` (to any value) to have it suggest, when there are several, only what they all share (#512): with `Desktop` and `Downloads`, `cd D` gets no suggestion and `cd De` gets `cd Desktop/`.
+
 ### Completion pseudo-terminal name
 
 The `completion` strategy runs the completion system in a `zpty` pseudo-terminal named `zsh_autosuggest_completion_pty`. Set `ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME` to another name only if that name clashes with a `zpty` of your own.

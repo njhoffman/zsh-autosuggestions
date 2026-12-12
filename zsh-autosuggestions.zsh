@@ -971,8 +971,13 @@ _zsh_autosuggest_recorder_failed() {
 #
 
 _zsh_autosuggest_capture_postcompletion() {
-	# Always insert the first completion into the buffer
-	compstate[insert]=1
+	# Insert the first completion into the buffer; with
+	# ZSH_AUTOSUGGEST_COMPLETION_UNAMBIGUOUS and several, only what they share
+	if (( ${+ZSH_AUTOSUGGEST_COMPLETION_UNAMBIGUOUS} && compstate[nmatches] > 1 )); then
+		compstate[insert]=unambiguous
+	else
+		compstate[insert]=1
+	fi
 
 	# Don't list completions
 	unset 'compstate[list]'

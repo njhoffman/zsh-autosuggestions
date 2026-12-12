@@ -8,6 +8,10 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Added
+- `ZSH_AUTOSUGGEST_COMPLETION_UNAMBIGUOUS` (#512): with several completions, the `completion` strategy suggests only
+  what they share, not the first of them.
+
 ### Fixed
 - Holding Enter no longer prints blank lines between prompts (#821). Fixed since 0.12.0, which re-binds widgets only
   when they change: the re-bind at every prompt caused it, as a test in xterm confirmed.

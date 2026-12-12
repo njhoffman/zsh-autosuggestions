@@ -27,6 +27,31 @@ describe 'the `completion` suggestion strategy' do
     end
   end
 
+  [['unset ZSH_AUTOSUGGEST_USE_ASYNC'], []].each do |async|
+    context("with ZSH_AUTOSUGGEST_COMPLETION_UNAMBIGUOUS, #{async.empty? ? 'asynchronously' : 'synchronously'}") do
+      let(:options) do
+        async + ['ZSH_AUTOSUGGEST_STRATEGY=completion', 'ZSH_AUTOSUGGEST_COMPLETION_UNAMBIGUOUS=1',
+                 '_dirs3() { compadd Desktop Downloads Download-old }', 'compdef _dirs3 go']
+      end
+
+      it 'suggests nothing while the matches share nothing more' do
+        session.send_string('go D')
+        sleep 1
+        expect(session.content).to eq('go D')
+      end
+
+      it 'suggests what the matches share' do
+        session.send_string('go Do')
+        wait_for { session.content }.to eq('go Download')
+      end
+
+      it 'suggests a single match whole' do
+        session.send_string('go De')
+        wait_for { session.content }.to eq('go Desktop')
+      end
+    end
+  end
+
   it 'does not add extra carriage returns when prefix has a line feed' do
     session.send_string('baz \\').send_keys('C-v', 'C-j')
     wait_for { session.content }.to eq("baz \\\nbar")

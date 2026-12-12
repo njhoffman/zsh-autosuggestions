@@ -159,7 +159,7 @@ neighbouring plugins.
 
 ## 12. Features (review 2026-12-12)
 
-- [~] **Unambiguous-only completion.** (p3) [feature] (added 2026-12-12) #512: an opt-in that uses `compstate[unambiguous]`
+- [x] **Unambiguous-only completion.** (p3) [feature] (added 2026-12-12) (done 2026-12-12 14:14) ZSH_AUTOSUGGEST_COMPLETION_UNAMBIGUOUS: the post-completion hook sets compstate[insert]=unambiguous when nmatches > 1, else inserts the single match. #512: an opt-in that uses `compstate[unambiguous]`
     instead of inserting the first match.
 - [x] **Less specific suggestions.** (p3) [feature] (added 2026-12-12) (done 2026-12-12 14:01) ZSH_AUTOSUGGEST_COMMON_PREFIX (chosen over a next-word cut: the issue asks for the shared part): the history strategy suggests what the 10 (or N) newest distinct usable matches in the last 128 commands share beyond the typed text; typing or accepting that part fetches the newest in full. #705: suggest only to the end of the next word, or the
     common prefix of the matches.
