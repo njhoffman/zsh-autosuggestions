@@ -221,7 +221,7 @@ neighbouring plugins.
     missing paths; a trailing redirection is taken as the last word (`ls ./gone 2>/dev/null` is kept, `cmd > ./out.log`
     dropped); git ranges and dots (`git log ..origin/main`, `echo ...`) count as paths. Copy/move destinations the
     command creates are inherent to the last-word rule: document.
-- [ ] **histdb strategies ignore HISTORY_IGNORE and can't fall back.** (p3) [bug] (added 2026-12-12) They return one row, so
+- [x] **histdb strategies ignore HISTORY_IGNORE and can't fall back.** (p3) [bug] (added 2026-12-12) (done 2026-12-12 09:39) They return one row, so
     neither ZSH_AUTOSUGGEST_HISTORY_IGNORE nor the existing-paths/skip-failed filters have an older row to use. Fetch
     a few rows and filter in zsh, or document it.
 - [x] **Spec harness: quotes, load output, leaks.** (p2) [test] (added 2026-12-12) (done 2026-12-12 09:30) `send_string` mangles `'` (`it's` arrives as
@@ -244,7 +244,7 @@ neighbouring plugins.
 - [ ] **Clipboard strategy.** (p3) [feature] (added 2026-12-12) marksmanalo fork e2b4b69361: suggest the clipboard's first line
     when it extends the buffer (wl-paste, xclip, xsel, pbpaste). Opt-in; needs the prefix escaped,
     CASE_INSENSITIVE, specs with a stub xclip.
-- [ ] **FAQ: accept and keep the cursor.** (p3) [docs] (added 2026-12-12) #728: a few lines of user config (save CURSOR, accept,
+- [x] **FAQ: accept and keep the cursor.** (p3) [docs] (added 2026-12-12) (done 2026-12-12 09:40) #728: a few lines of user config (save CURSOR, accept,
     restore), not a widget.
 
 ## Completed

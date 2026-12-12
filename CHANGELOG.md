@@ -8,11 +8,21 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Added
+- README FAQ: a widget that accepts a suggestion without moving the cursor (#728).
+
 ### Changed
 - README: `ZSH_AUTOSUGGEST_HISTORY_IGNORE` and `ZSH_AUTOSUGGEST_CASE_INSENSITIVE` name every strategy they affect, and
   the Oh My Zsh link points to its current wiki. CHANGELOG.md has link references. The built file's header has no
   trailing spaces, and `just lint` fails when a file in `src/` is missing from the Makefile; its built-file check
   compares a fresh build with the working tree, so it no longer fails on a built file not yet committed.
+
+### Fixed
+- The `histdb_*` strategies skip commands matching `ZSH_AUTOSUGGEST_HISTORY_IGNORE`, and with
+  `ZSH_AUTOSUGGEST_EXISTING_PATHS` or `ZSH_AUTOSUGGEST_SKIP_FAILED` fall back to the next of their 20 best rows instead
+  of giving way to the next strategy.
+- The `histdb_*` strategies read commands as hex, so control characters survive sqlite3 3.50 and later, which print
+  them as `^X`.
 
 ## [0.17.6] - 2026-12-12
 

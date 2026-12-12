@@ -41,14 +41,35 @@ _zsh_autosuggest_histdb_sql_under() {
 	REPLY="(places.dir = $dir OR $under)"
 }
 
-# Set suggestion to the first row of SQL query $1
+# Set suggestion to the first command query $1 gives (best first) that
+# doesn't match ZSH_AUTOSUGGEST_HISTORY_IGNORE and, with
+# ZSH_AUTOSUGGEST_EXISTING_PATHS or ZSH_AUTOSUGGEST_SKIP_FAILED, may be
+# suggested. The query selects one column, hex(command), so that newlines
+# and control characters survive any sqlite3 output mode (3.50 and later
+# print control characters as ^X), without a LIMIT: this looks at the
+# first 20 rows.
 _zsh_autosuggest_histdb_query() {
 	(( ${+functions[_histdb_query]} )) || return
 
+	emulate -L zsh +o xtrace
+	setopt EXTENDED_GLOB
+
 	# _histdb_query prints "error in <SQL>" on stdout when sqlite3 fails
 	# (a lock past its timeout, another schema): not a suggestion
-	suggestion=$(_histdb_query "$1" 2>/dev/null)
-	[[ $suggestion == "error in "* ]] && suggestion=
+	local out
+	out=$(_histdb_query "$1 LIMIT 20" 2>/dev/null)
+	suggestion=
+	[[ $out == "error in "* ]] && return 0
+
+	local hex row
+	for hex in "${(@f)out}"; do
+		[[ $hex == ([0-9A-F][0-9A-F])## ]] || continue
+		printf -v row '%b' "${hex//(#m)??/\\x$MATCH}"
+		[[ -n $ZSH_AUTOSUGGEST_HISTORY_IGNORE && $row == ${~ZSH_AUTOSUGGEST_HISTORY_IGNORE} ]] && continue
+		_zsh_autosuggest_filtering && ! _zsh_autosuggest_usable "$row" && continue
+		suggestion=$row
+		break
+	done
 	return 0
 }
 
@@ -66,15 +87,14 @@ _zsh_autosuggest_strategy_histdb_top_recent() {
 	_zsh_autosuggest_histdb_sql_str "$HOST"; host=$REPLY
 
 	_zsh_autosuggest_histdb_query "
-		SELECT commands.argv FROM history
+		SELECT hex(commands.argv) FROM history
 			JOIN commands ON history.command_id = commands.id
 			JOIN places ON history.place_id = places.id
 		WHERE $prefix
 			AND length(commands.argv) < 100
 			AND (history.exit_status = '' OR history.exit_status = 0)
 		ORDER BY $here DESC, places.host = $host DESC,
-			history.start_time DESC, history.id DESC
-		LIMIT 1"
+			history.start_time DESC, history.id DESC"
 }
 
 # The command starting with $1 run most often in this directory or below
@@ -88,13 +108,12 @@ _zsh_autosuggest_strategy_histdb_recent_here() {
 	_zsh_autosuggest_histdb_sql_under "$PWD"; here=$REPLY
 
 	_zsh_autosuggest_histdb_query "
-		SELECT commands.argv FROM history
+		SELECT hex(commands.argv) FROM history
 			JOIN commands ON history.command_id = commands.id
 			JOIN places ON history.place_id = places.id
 		WHERE $here AND $prefix
 		GROUP BY commands.argv
-		ORDER BY count(*) DESC, max(history.start_time) DESC, max(history.id) DESC
-		LIMIT 1"
+		ORDER BY count(*) DESC, max(history.start_time) DESC, max(history.id) DESC"
 }
 
 # The command starting with $1 run most often in exactly this directory,
@@ -108,12 +127,11 @@ _zsh_autosuggest_strategy_histdb_frequent_any() {
 	_zsh_autosuggest_histdb_sql_str "$PWD"; dir=$REPLY
 
 	_zsh_autosuggest_histdb_query "
-		SELECT commands.argv FROM history
+		SELECT hex(commands.argv) FROM history
 			JOIN commands ON history.command_id = commands.id
 			JOIN places ON history.place_id = places.id
 		WHERE $prefix
 		GROUP BY commands.argv, places.dir
 		ORDER BY places.dir = $dir DESC, count(*) DESC,
-			max(history.start_time) DESC, max(history.id) DESC
-		LIMIT 1"
+			max(history.start_time) DESC, max(history.id) DESC"
 }

@@ -161,6 +161,29 @@ describe 'the histdb strategies' do
       expect(suggest('GIT s', '/w')).to eq('')
     end
 
+    it 'skips commands matching ZSH_AUTOSUGGEST_HISTORY_IGNORE for an older one' do
+      add('git push', '/w', 1)
+      add('git pull', '/w', 2)
+      expect(suggest('git p', '/w', setup: 'ZSH_AUTOSUGGEST_HISTORY_IGNORE="git pull"')).to eq('git push')
+    end
+
+    it 'falls back to an older row with ZSH_AUTOSUGGEST_EXISTING_PATHS' do
+      add('cat /etc/hostname', '/w', 1)
+      add('cat /zas-gone/file', '/w', 2)
+      expect(suggest('cat ', '/w', setup: 'ZSH_AUTOSUGGEST_EXISTING_PATHS=1')).to eq('cat /etc/hostname')
+      expect(suggest('cat ', '/w')).to eq('cat /zas-gone/file')
+    end
+
+    it 'keeps the newlines of a multi-line command' do
+      add("for x in a b\ndo echo $x\ndone", '/w', 1)
+      expect(suggest('for x', '/w')).to eq("for x in a b\ndo echo $x\ndone")
+    end
+
+    it 'keeps multibyte characters' do
+      add('echo héllo 日本 ✓', '/w', 1)
+      expect(suggest('echo h', '/w')).to eq('echo héllo 日本 ✓')
+    end
+
     it "does not offer zsh-histdb's error text" do
       failing = '_histdb_query() { print -r -- "error in SELECT 1"; return 0 }'
       expect(suggest('e', '/w', query: failing)).to eq('')
