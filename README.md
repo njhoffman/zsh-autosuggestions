@@ -57,7 +57,7 @@ For more info, read the Character Highlighting section of the zsh manual: `man z
 
 - `history`: Chooses the most recent match from history.
 - `completion`: Chooses a suggestion based on what tab-completion would suggest. (requires `zpty` module, which is included with zsh since 4.0.1)
-- `match_prev_cmd`: Like `history`, but chooses the most recent match whose preceding history item matches the most recently executed command ([more info](src/strategies/match_prev_cmd.zsh)). Note that this strategy won't work as expected with ZSH options that don't preserve the history order such as `HIST_IGNORE_ALL_DUPS` or `HIST_EXPIRE_DUPS_FIRST`.
+- `match_prev_cmd`: Like `history`, but chooses the most recent match whose preceding history item matches the most recently executed command ([more info](src/strategies/match_prev_cmd.zsh)). Note that this strategy won't work as expected with ZSH options that don't preserve the history order such as `HIST_IGNORE_ALL_DUPS` or `HIST_EXPIRE_DUPS_FIRST`. It looks at the 200 most recent matches; set `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS` to another number, or to `-1` for all of them.
 - `histdb_top_recent`, `histdb_recent_here`, `histdb_frequent_any`: Suggest from the database of [zsh-histdb](https://github.com/larkery/zsh-histdb), which records each command's directory, host and exit status. They need zsh-histdb loaded and give no suggestion without it ([more info](src/strategies/histdb.zsh)):
   - `histdb_top_recent`: the latest successful command, preferring one run in the current directory or below it, then one run on this host.
   - `histdb_recent_here`: the command run most often in the current directory or below it.

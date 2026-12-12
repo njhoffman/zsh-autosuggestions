@@ -967,9 +967,15 @@ _zsh_autosuggest_strategy_match_prev_cmd() {
 	# Get the previously executed command
 	local prev_cmd="${history[$((HISTCMD-1))]}"
 
-	# Iterate up to the first 200 history event numbers that match $prefix
+	# How many of the most recent matches to look at (default 200; a negative
+	# number means all of them)
+	local -i max=200
+	[[ $ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS == (-|)<-> ]] && max=$ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS
+	(( max < 0 )) && max=${#history_match_keys}
+
+	# Iterate over those history event numbers that match $prefix
 	local key
-	for key in "${(@)history_match_keys[1,200]}"; do
+	for key in "${(@)history_match_keys[1,max]}"; do
 		# Stop if we ran out of history
 		[[ $key -gt 1 ]] || break
 

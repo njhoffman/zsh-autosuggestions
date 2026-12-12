@@ -147,7 +147,7 @@ Categories: bug feature refactor docs test chore perf compat
 - [x] **match_prev_cmd leaks a global and forks per fetch.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 23:30) The loop variable `key` is not declared local, and `$(_zsh_autosuggest_escape_command ...)` forks on every keystroke.
     Declare `local key`; with the escaping removed (item above) the fork goes away. If escaping stays, return it in
     `REPLY` instead of a command substitution. `_zsh_autosuggest_escape_command` would then be unused: remove it.
-- [~] **match_prev_cmd: configurable depth.** (p3) [feature] (added 2026-12-11) Replace the hard-coded 200 and match several previous commands (PR #621).
+- [x] **match_prev_cmd: configurable depth.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:28) Took MAX_CMDS only; matching several previous commands is not done (it forks per depth). Replace the hard-coded 200 and match several previous commands (PR #621).
     Take only `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS` after the escaping fix; the multi-command part forks per depth.
 - [x] **Completion strategy never falls back.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 23:27) With no completion it returns the input itself, so `(completion history)` never reaches history (closed PR #841).
     `src/strategies/completion.zsh`: unset `suggestion` when it equals `$1`. Spec in `spec/strategies/completion_spec.rb`.

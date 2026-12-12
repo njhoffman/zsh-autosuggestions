@@ -50,3 +50,26 @@ describe 'the `match_prev_cmd` strategy' do
 
   include_examples 'special characters'
 end
+
+describe 'ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS' do
+  # 'ls foo' followed 'echo what' before, but it is the third match for 'ls'
+  let(:history) { ['echo what', 'ls foo', 'ls a', 'ls b', 'echo what'] }
+
+  {
+    '2' => 'ls b',    # looks at 'ls b' and 'ls a' only: the latest match
+    '3' => 'ls foo',
+    '-1' => 'ls foo', # every match
+    'x' => 'ls foo'   # not a number: the default, 200
+  }.each do |max, expected|
+    context "set to #{max}" do
+      let(:options) { ['ZSH_AUTOSUGGEST_STRATEGY=match_prev_cmd', "ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS=#{max}"] }
+
+      it "suggests #{expected}" do
+        with_history(*history) do
+          session.send_string('ls')
+          wait_for { session.content }.to eq(expected)
+        end
+      end
+    end
+  end
+end
