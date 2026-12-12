@@ -213,7 +213,7 @@ Categories: bug feature refactor docs test chore perf compat
     specs with `content(esc_seqs: true)`.
 - [x] **auto_cd spec depends on PATH.** (p3) [test] (added 2026-12-11) (done 2026-12-11 23:45) `spec/integrations/auto_cd_spec.rb:9` lists `src2man`, `srconv`... from the host PATH instead of completing `src/`.
     Run the test shell with a minimal PATH, or complete a directory name no command starts with.
-- [ ] **Regression spec for the -end search widgets.** (p3) [test] (added 2026-12-11) `history-beginning-search-*-end` must stay in the default clear list (#619).
+- [x] **Regression spec for the -end search widgets.** (p3) [test] (added 2026-12-11) (done 2026-12-12 00:47) `history-beginning-search-*-end` must stay in the default clear list (#619).
 - [ ] **README FAQ.** (p3) [docs] (added 2026-12-11) Most color reports are `fg=8` matching the theme (#538, #560, #765, #806, #785; also #277, #610, #579, #656, #658, #554, #540, #513, #804).
     Cover: invisible suggestion color, the `autosuggest-*` widgets and binding them, per-character accept
     (`forward-char` to PARTIAL_ACCEPT), slow paste with bracketed-paste-magic, MANUAL_REBIND, how to see the

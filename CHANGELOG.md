@@ -15,6 +15,7 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 - Specs for the default and a custom highlight style, `ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE` over the limit,
   `ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX` and one fetch for input pushed with `zle -U`; the suite has
   no pending examples left.
+- A spec that keeps `history-beginning-search-*-end` in the default clear widgets (#619).
 
 ### Fixed
 - A wrapped widget that fails reports its failure while suggestions are disabled (`autosuggest-disable`);
