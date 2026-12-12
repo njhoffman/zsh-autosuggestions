@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.17.3] - 2026-12-12
+
 ### Added
 - README: the original-widget prefix, where `ZSH_AUTOSUGGEST_USE_ASYNC` is set, `histdb_top_recent`'s
   100-character limit, and a FAQ entry for zsh-vi-mode's `A`.
