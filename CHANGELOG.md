@@ -18,6 +18,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
   completion finds nothing; before, the unchanged buffer counted as a suggestion (upstream PR #841).
 - Completion keeps working when `IFS` is not the default (for example `IFS=$'\n'`): the wrapped
   completion widgets were created by an `eval` that joined its words with `IFS` (#825, #732, #509).
+- Regression spec for `replace-string` keeping the command line (#848), fixed in 0.10.0 by
+  forwarding widget arguments (spec from upstream PR #867).
 - `zsh-autosuggestions.plugin.zsh` loads with `NO_FUNCTION_ARGZERO` set, as some plugin managers
   do (upstream PR #759).
 - Async suggestions are written with `builtin print -r`, so an `echo` alias or function defined

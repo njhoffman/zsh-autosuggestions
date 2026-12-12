@@ -103,7 +103,7 @@ Categories: bug feature refactor docs test chore perf compat
 - [x] **Builtin widget shim drops its arguments.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 23:03) `zle .$widget` without `-- "$@"` breaks select-word-style kills and `insert-last-word -- -1 1` (#857, #748; PR #866).
     `src/bind.zsh`: `eval "_zsh_autosuggest_orig_${(q)widget}() { zle .${(q)widget} -- \"\$@\" }"`. Also quote
     `$@` in `_zsh_autosuggest_invoke_original_widget` so empty arguments survive. Cherry-pick #866 as is.
-- [ ] **replace-string loses the command buffer.** (p2) [bug] (added 2026-12-11) The wrapper treats read-from-minibuffer's `zle undo N` as an edit (#848; PR #867).
+- [x] **replace-string loses the command buffer.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 23:28) Fixed by argument forwarding (0.10.0); #867's spec added. The wrapper treats read-from-minibuffer's `zle undo N` as an edit (#848; PR #867).
     Take only #867's widgets.zsh hunk (invoke `*-undo` with args directly) and its spec, on top of #866.
 - [ ] **User options break the plugin's functions.** (p2) [compat] (added 2026-12-11) POSIX_IDENTIFIERS, FORCE_FLOAT, NOUNSET, KSH_ARRAYS (#838, #679, #650, #565, #756; PR #870).
     #870 is applied (0.10.0: `${#VAR}` everywhere, POSIX_IDENTIFIERS spec). Still open: add `emulate -L zsh` to the
