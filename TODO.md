@@ -170,9 +170,11 @@ Categories: bug feature refactor docs test chore perf compat
     `_zsh_autosuggest_start` re-evals about 200 wrappers each precmd, and re-sourcing .zshrc stacks
     `_zsh_autosuggest_bound_N_*` layers. Keep a fingerprint of `${(kv)widgets}` plus the action arrays and skip the
     rebind when unchanged; this keeps wrapping late-loaded plugins. Measure with zprof before and after.
-- [~] **Async request forks and blocks per keystroke.** (p3) [perf] (added 2026-12-11) The parent waits on `read` for the child's pid before returning to zle.
+- [x] **Async request forks and blocks per keystroke.** (p3) [perf] (added 2026-12-11) (done 2026-12-12 05:58) The parent waits on `read` for the child's pid before returning to zle.
     `src/async.zsh`: measure the cost of that wait. Debounce while typing fast (seletskiy fork) and a
     hard timeout for slow strategies (PythonNut fork) are ideas worth measuring.
+    Measured (2026-12-12): fork plus the pid read cost 1.4 ms a keystroke under a full config (the read 0.4 ms of it);
+    well under key repeat, so no debounce. Slow strategies already run in the child, off the line editor.
 
 ## 7. Features
 
