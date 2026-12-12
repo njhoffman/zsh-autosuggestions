@@ -35,3 +35,62 @@ describe 'ZSH_AUTOSUGGEST_COMMAND_STRATEGIES' do
     end
   end
 end
+
+describe 'ZSH_AUTOSUGGEST_COMMAND_STRATEGIES past prefixes' do
+  let(:options) do
+    ['_zsh_autosuggest_strategy_gitty() { typeset -g suggestion="${1}from gitty" }',
+     'typeset -gA ZSH_AUTOSUGGEST_COMMAND_STRATEGIES=(git gitty)',
+     'alias g=git gp="GIT_X=1 g" loop1=loop2 loop2=loop1']
+  end
+
+  {
+    'sudo git ' => 'sudo git from gitty',
+    'FOO=1 git ' => 'FOO=1 git from gitty',
+    'env -i A=1 git ' => 'env -i A=1 git from gitty',
+    'command git ' => 'command git from gitty',
+    'g ' => 'g from gitty',
+    'gp ' => 'gp from gitty'
+  }.each do |typed, shown|
+    it "uses the command's strategies for `#{typed.strip}`" do
+      with_history('echo other') do
+        session.send_string(typed)
+        wait_for { session.content }.to eq(shown)
+      end
+    end
+  end
+
+  it 'keeps the default strategies while the command name is being typed' do
+    with_history('sudo gimp') do
+      session.send_string('sudo gi')
+      wait_for { session.content }.to eq('sudo gimp')
+    end
+  end
+
+  it 'keeps the default strategies for a word that is an argument' do
+    with_history('ls git x') do
+      session.send_string('ls git ')
+      wait_for { session.content }.to eq('ls git x')
+    end
+  end
+
+  it 'ends on a loop of aliases' do
+    with_history('loop1 x') do
+      session.send_string('loop1 ')
+      wait_for { session.content }.to eq('loop1 x')
+    end
+  end
+
+  context 'when a wrapper is a key itself' do
+    let(:options) do
+      ['_zsh_autosuggest_strategy_gitty() { typeset -g suggestion="${1}from gitty" }',
+       'typeset -gA ZSH_AUTOSUGGEST_COMMAND_STRATEGIES=(git gitty sudo history)']
+    end
+
+    it 'uses its strategies' do
+      with_history('sudo git push') do
+        session.send_string('sudo git ')
+        wait_for { session.content }.to eq('sudo git push')
+      end
+    end
+  end
+end

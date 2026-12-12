@@ -80,6 +80,8 @@ To use other strategies for some commands, set them in the associative array `ZS
 typeset -gA ZSH_AUTOSUGGEST_COMMAND_STRATEGIES=(git 'history completion' cd completion)
 ```
 
+The command is found past assignments (`FOO=1 git`), zsh's precommand modifiers (`command`, `noglob`, ...), the wrappers `sudo`, `doas`, `env`, `nice`, `nohup` and `time` with their options, and aliases (`alias g=git` makes `g ` use git's strategies). A word that is a key itself wins, so keying `sudo` keeps its own strategies. A wrapper option that takes a separate argument (`sudo -u root git`) hides the command.
+
 
 ### Widget Mapping
 

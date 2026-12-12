@@ -114,6 +114,51 @@ _zsh_autosuggest_filtering() {
 	(( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} || ${+ZSH_AUTOSUGGEST_SKIP_FAILED} ))
 }
 
+# Set REPLY to the key of ZSH_AUTOSUGGEST_COMMAND_STRATEGIES that applies to
+# buffer $1, or to nothing. Looks at the words typed in full: the first that
+# is a key, else the command they run, past assignments (FOO=1), precommand
+# modifiers and wrappers (sudo, env, ...) with their options, and aliases.
+_zsh_autosuggest_command_name() {
+	emulate -L zsh +o xtrace
+	setopt EXTENDED_GLOB
+
+	REPLY=
+	local -a words
+	words=(${(z)1})
+
+	# The last word is still being typed unless whitespace follows it
+	local -i i n=$#words depth=0 wrapped=0
+	[[ $1 == *[[:space:]] ]] || (( n-- ))
+
+	local word
+	for (( i = 1; i <= n; i++ )); do
+		word=$words[i]
+		if (( ${+ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[$word]} )); then
+			REPLY=$word
+			return
+		fi
+		case $word in
+			([[:alpha:]_][[:alnum:]_]#(|\[*\])(|+)=*) continue ;;
+			(-|builtin|command|exec|nocorrect|noglob|sudo|doas|env|nice|nohup|time)
+				wrapped=1
+				continue
+				;;
+			(-*) (( wrapped )) && continue ;;
+		esac
+
+		# An alias: walk its words in its place (a few levels, so that a loop
+		# of aliases ends)
+		if (( ${+aliases[$word]} && depth < 5 )); then
+			local -a expansion
+			expansion=(${(z)aliases[$word]})
+			words=("${(@)words[1,i-1]}" "${(@)expansion}" "${(@)words[i+1,-1]}")
+			(( n += $#expansion - 1, i--, depth++ ))
+			continue
+		fi
+		return
+	done
+}
+
 # Sets suggestion, and suggestion_strategy to the strategy that gave it
 _zsh_autosuggest_fetch_suggestion() {
 	typeset -g suggestion suggestion_strategy=
@@ -126,10 +171,10 @@ _zsh_autosuggest_fetch_suggestion() {
 
 	# Once the command name is typed in full (whitespace follows it), its own
 	# strategies from ZSH_AUTOSUGGEST_COMMAND_STRATEGIES replace those
-	local cmd="${1%%[[:space:]]*}"
-	if [[ "$cmd" != "$1" && ${(t)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES-} == association* ]] &&
-		(( ${+ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[$cmd]} )); then
-		strategies=(${=ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[$cmd]})
+	if [[ ${(t)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES-} == association* ]]; then
+		local REPLY
+		_zsh_autosuggest_command_name "$1"
+		[[ -n $REPLY ]] && strategies=(${=ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[$REPLY]})
 	fi
 
 	for strategy in "${strategies[@]}"; do

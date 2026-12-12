@@ -164,7 +164,7 @@ neighbouring plugins.
 - [ ] **Less specific suggestions.** (p3) [feature] (added 2026-12-12) #705: suggest only to the end of the next word, or the
     common prefix of the matches.
 - [ ] **Suggest within a pipeline.** (p3) [feature] (added 2026-12-12) #784: after `|`, match against earlier pipe segments.
-- [ ] **Command strategies see through prefixes.** (p3) [feature] (added 2026-12-12) `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES` keys
+- [x] **Command strategies see through prefixes.** (p3) [feature] (added 2026-12-12) (done 2026-12-12 11:53) _zsh_autosuggest_command_name walks the (z) words typed in full: an exact key wins, else past assignments, precommand modifiers, sudo/doas/env/nice/nohup/time with options, and aliases (5 levels). sudo -u USER hides the command (documented). `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES` keys
     on the first word: `FOO=1 git`, `sudo git` and aliases (`g` for git) don't match. Skip assignments and
     precommand modifiers; resolve aliases.
 - [ ] **Skip entries whose command is gone.** (p3) [feature] (added 2026-12-12) taquangtrung fork ef5996c: drop history

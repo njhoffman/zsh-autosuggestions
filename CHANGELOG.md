@@ -8,6 +8,10 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Changed
+- `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES` finds the command past assignments, precommand modifiers, `sudo`/`doas`/`env`/
+  `nice`/`nohup`/`time` with their options, and aliases, not only as the first word.
+
 ## [0.17.9] - 2026-12-12
 
 ### Fixed
