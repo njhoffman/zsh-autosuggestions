@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.17.7] - 2026-12-12
+
 ### Added
 - README FAQ: a widget that accepts a suggestion without moving the cursor (#728).
 
@@ -538,7 +540,8 @@ documentation changes).
 ### Changed
 - Start of changelog.
 
-[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.6...HEAD
+[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.7...HEAD
+[0.17.7]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.6...v0.17.7
 [0.17.6]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.5...v0.17.6
 [0.17.5]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.4...v0.17.5
 [0.17.4]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.3...v0.17.4
