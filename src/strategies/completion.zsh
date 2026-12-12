@@ -28,13 +28,10 @@ _zsh_autosuggest_capture_completion_widget() {
 	# after autosuggestions is initialized.
 	zle -- ${(k)widgets[(r)completion:.complete-word:_main_complete]}
 
-	# Don't do any cr/lf transformations. We need to do this immediately before
-	# output because if we do it in setup, onlcr will be re-enabled when we enter
-	# vared in the async code path.
-	stty -onlcr -ocrnl -F /dev/tty
-
-	# The completion has been added, print the buffer as the suggestion
-	builtin print -rn -- $'\0'"$BUFFER"$'\0'
+	# The completion has been added, print the buffer as the suggestion.
+	# Quoted with (q+), it holds no raw newline or other control character
+	# the pty could translate on output (onlcr turns \n into \r\n).
+	builtin print -rn -- $'\0'"${(q+)BUFFER}"$'\0'
 }
 
 zle -N autosuggest-capture-completion _zsh_autosuggest_capture_completion_widget
@@ -106,8 +103,8 @@ _zsh_autosuggest_strategy_completion() {
 		# content between the first two null bytes.
 		zpty -r $ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME line '*'$'\0''*'$'\0'
 
-		# Extract the suggestion from between the null bytes
-		suggestion="${${(@0)line}[2]}"
+		# Extract the suggestion from between the null bytes and unquote it
+		suggestion="${(Q)${(@0)line}[2]}"
 
 		# A completion that adds nothing is no suggestion, so the next
 		# strategy gets a chance

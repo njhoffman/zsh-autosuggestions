@@ -154,7 +154,7 @@ Categories: bug feature refactor docs test chore perf compat
     `src/strategies/completion.zsh`: unset `suggestion` when it equals `$1`. Spec in `spec/strategies/completion_spec.rb`.
 - [x] **Completion strategy fires whatever is bound to ^J.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 23:28) `zpty -w` adds a newline, so the child zsh runs the user's ^J widget (#814).
     Use `zpty -wn`, then check that the capture still finishes (the parent reads up to the second NUL).
-- [ ] **Completion line-feed specs fail locally.** (p2) [test] (added 2026-12-11) `spec/strategies/completion_spec.rb:19` and `:65` get `baz \` without the `bar` line on zsh 5.9 + tmux 3.9.
+- [x] **Completion line-feed specs fail locally.** (p2) [test] (added 2026-12-11) (done 2026-12-11 23:45) A real bug: `stty -onlcr` had no effect, the pty turned \n into \r\n. `spec/strategies/completion_spec.rb:19` and `:65` get `baz \` without the `bar` line on zsh 5.9 + tmux 3.9.
     Baseline run 2026-12-11: 68 of the 71 examples that run pass; the third failure is the auto_cd PATH item. Find out whether this is the
     stty/onlcr handling in `_zsh_autosuggest_capture_completion_widget`, a zsh 5.9 change, or tmux capture; compare
     with the 5.9 Docker image from CI.

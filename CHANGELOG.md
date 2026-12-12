@@ -8,6 +8,11 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Fixed
+- The completion strategy suggests for a command line that spans several lines (a prefix ending in
+  `\` and a newline). The capture shell's pty turned the newline into CR LF, so the suggestion no
+  longer matched the prefix; the buffer is now sent quoted, and `stty` is no longer run per capture.
+
 ### Changed
 - Widgets are re-bound at a prompt only when a widget or one of the widget lists changed since the
   last time, instead of at every prompt: 9.6 ms down to 0.8 ms per prompt with 598 widgets defined
