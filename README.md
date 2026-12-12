@@ -196,6 +196,20 @@ ZSH_AUTOSUGGEST_ACCEPT_WIDGETS=(${ZSH_AUTOSUGGEST_ACCEPT_WIDGETS:#forward-char})
 ZSH_AUTOSUGGEST_PARTIAL_ACCEPT_WIDGETS+=(forward-char)
 ```
 
+**How do I accept a suggestion without moving the cursor?** (#728) A widget of your own can save the cursor, accept from the end of the line, and put the cursor back. List it in `ZSH_AUTOSUGGEST_IGNORE_WIDGETS` before creating it, so it isn't wrapped:
+
+```sh
+ZSH_AUTOSUGGEST_IGNORE_WIDGETS+=(accept-keep-cursor)
+accept-keep-cursor() {
+	local -i cursor=$CURSOR
+	CURSOR=$#BUFFER
+	zle autosuggest-accept
+	CURSOR=$cursor
+}
+zle -N accept-keep-cursor
+bindkey '^T' accept-keep-cursor
+```
+
 **My own widget calls `autosuggest-clear` (or another `autosuggest-*` widget), and nothing happens.** Your widget is wrapped too; when it leaves the buffer unchanged, its wrapper puts back the suggestion it had before. Add your widget to `ZSH_AUTOSUGGEST_IGNORE_WIDGETS` before you create it with `zle -N`, so it is never wrapped and the `autosuggest-*` widget it calls takes effect (a widget that is already wrapped stays wrapped until you create it again).
 
 **Pasting long text is slow.** Each pasted character can fetch a suggestion, notably with `bracketed-paste-magic` and `url-quote-magic`. Set `ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE` (for example to `20`) so long buffers fetch nothing.
