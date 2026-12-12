@@ -12,6 +12,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 - Consecutive kills append to one cut buffer entry in async mode too. zle ends a kill sequence when
   an async suggestion is delivered, so in async mode widgets in `ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS`
   no longer fetch one; the suggestion comes back with the next widget that is not a kill.
+- `zsh-autosuggestions.plugin.zsh` loads with `NO_FUNCTION_ARGZERO` set, as some plugin managers
+  do (upstream PR #759).
 - Async suggestions are written with `builtin print -r`, so an `echo` alias or function defined
   after loading the plugin no longer corrupts or hides them (#843, #779, #803; upstream PR #853).
 - The async code closes the request's file descriptor on every response path, including errors,
