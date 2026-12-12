@@ -8,6 +8,9 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Added
+- `ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE`: no suggestion until the buffer is that long (PR #741).
+
 ## [0.14.0] - 2026-12-12
 
 ### Added

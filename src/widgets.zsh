@@ -125,11 +125,16 @@ _zsh_autosuggest_modify() {
 		return $retval
 	fi
 
-	# Get a new suggestion if the buffer is not empty after modification
+	# Get a new suggestion if the buffer is not empty after modification,
+	# and within the size limits
 	if (( ${#BUFFER} > 0 )); then
-		if [[ -z "$ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE" ]] || (( ${#BUFFER} <= $ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE )); then
-			_zsh_autosuggest_fetch
+		if [[ -n "$ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE" ]] && (( ${#BUFFER} > ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE )); then
+			return $retval
 		fi
+		if [[ -n "$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE" ]] && (( ${#BUFFER} < ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE )); then
+			return $retval
+		fi
+		_zsh_autosuggest_fetch
 	fi
 
 	return $retval

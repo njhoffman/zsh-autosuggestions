@@ -64,7 +64,7 @@ Categories: bug feature refactor docs test chore perf compat
 - [x] **Leading whitespace suggests odd history.** (p3) [bug] (added 2026-12-11) (done 2026-12-12 04:59) A leading space matches entries that start with a space (#558, #480, #553).
     Options: no suggestion while the buffer is only whitespace, and an opt-in to match ignoring leading spaces
     (HIST_IGNORE_SPACE users).
-- [ ] **Holding Enter prints blank lines.** (p3) [bug] (added 2026-12-11) Probably the `zle -R` the clear wrapper issues after accept-line under key repeat (#821).
+- [~] **Holding Enter prints blank lines.** (p3) [bug] (added 2026-12-11) Probably the `zle -R` the clear wrapper issues after accept-line under key repeat (#821).
     Check whether skipping `zle -R` for accept-line fixes it.
     Not reproduced (2026-12-12): zsh 5.9 in tmux, 40 Enters in a burst and at 10 and 30 ms intervals print the
     same prompts with and without the plugin. Likely terminal-specific (the report is NixOS 25.05); check in a real terminal.
@@ -147,7 +147,7 @@ Categories: bug feature refactor docs test chore perf compat
 - [x] **match_prev_cmd leaks a global and forks per fetch.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 23:30) The loop variable `key` is not declared local, and `$(_zsh_autosuggest_escape_command ...)` forks on every keystroke.
     Declare `local key`; with the escaping removed (item above) the fork goes away. If escaping stays, return it in
     `REPLY` instead of a command substitution. `_zsh_autosuggest_escape_command` would then be unused: remove it.
-- [ ] **match_prev_cmd: configurable depth.** (p3) [feature] (added 2026-12-11) Replace the hard-coded 200 and match several previous commands (PR #621).
+- [~] **match_prev_cmd: configurable depth.** (p3) [feature] (added 2026-12-11) Replace the hard-coded 200 and match several previous commands (PR #621).
     Take only `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS` after the escaping fix; the multi-command part forks per depth.
 - [x] **Completion strategy never falls back.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 23:27) With no completion it returns the input itself, so `(completion history)` never reaches history (closed PR #841).
     `src/strategies/completion.zsh`: unset `suggestion` when it equals `$1`. Spec in `spec/strategies/completion_spec.rb`.
@@ -170,7 +170,7 @@ Categories: bug feature refactor docs test chore perf compat
     `_zsh_autosuggest_start` re-evals about 200 wrappers each precmd, and re-sourcing .zshrc stacks
     `_zsh_autosuggest_bound_N_*` layers. Keep a fingerprint of `${(kv)widgets}` plus the action arrays and skip the
     rebind when unchanged; this keeps wrapping late-loaded plugins. Measure with zprof before and after.
-- [ ] **Async request forks and blocks per keystroke.** (p3) [perf] (added 2026-12-11) The parent waits on `read` for the child's pid before returning to zle.
+- [~] **Async request forks and blocks per keystroke.** (p3) [perf] (added 2026-12-11) The parent waits on `read` for the child's pid before returning to zle.
     `src/async.zsh`: measure the cost of that wait. Debounce while typing fast (seletskiy fork) and a
     hard timeout for slow strategies (PythonNut fork) are ideas worth measuring.
 
@@ -179,28 +179,28 @@ Categories: bug feature refactor docs test chore perf compat
 - [x] **histdb-backed strategy.** (p2) [feature] (added 2026-12-11) (done 2026-12-12 05:05) Moved in from the shell config's histdb.zsh, names kept; ranking by directory, host, exit status, count and recency. Rank history by cwd, parent dir, decayed frequency, recency and exit status from zsh-histdb (ytret fork, `histdb_fish_like`).
     Fits this setup (histdb is in use). Caveats from the fork review: its SQL `LIKE` does not escape `%`/`_`, and it
     starts sqlite on every keystroke, so it needs async mode. Port with escaping, a fallback to `history`, and specs.
-- [ ] **Directory-aware history strategy.** (p2) [feature] (added 2026-12-11) Suggest commands last run in `$PWD` first (#697, #844, #812; adamatom fork).
+- [~] **Directory-aware history strategy.** (p2) [feature] (added 2026-12-11) Suggest commands last run in `$PWD` first (#697, #844, #812; adamatom fork).
     `$history` has no cwd: needs a recorder (zshaddhistory/precmd hook writing `pwd<TAB>status<TAB>cmd` under
     `$XDG_STATE_HOME`) or the histdb strategy above. Decide one source of context first.
     With zsh-histdb, `histdb_top_recent` and `histdb_recent_here` do this (2026-12-12); still open for plain history,
     which records no directory.
-- [ ] **Case-insensitive suggestions.** (p2) [feature] (added 2026-12-11) Opt-in `ZSH_AUTOSUGGEST_CASE_INSENSITIVE` (#239, #542, #596; Zarainia fork, PR #818).
+- [~] **Case-insensitive suggestions.** (p2) [feature] (added 2026-12-11) Opt-in `ZSH_AUTOSUGGEST_CASE_INSENSITIVE` (#239, #542, #596; Zarainia fork, PR #818).
     History strategies use `(#i)`; the completion strategy keeps the user's matcher-list. Accepting must take the
     suggestion's case for the typed part, since `_zsh_autosuggest_suggest` strips `${suggestion#$BUFFER}`. Do not
     take #818 as is: it breaks multi-line suggestions by changing the async framing.
-- [ ] **Cycle through alternative suggestions.** (p3) [feature] (added 2026-12-11) `autosuggest-next`/`autosuggest-previous` widgets (#781, #675, #652; m-lima fork, closed PR #839).
+- [~] **Cycle through alternative suggestions.** (p3) [feature] (added 2026-12-11) `autosuggest-next`/`autosuggest-previous` widgets (#781, #675, #652; m-lima fork, closed PR #839).
     Offset into `${(k)history[(R)$pattern]}` with dedupe, reset on modify. #839 used `$(fc -ln)`, which lists only the
     last 16 events; m-lima's version loses whitespace in async mode.
-- [ ] **Skip failed commands.** (p3) [feature] (added 2026-12-11) Needs exit status per history entry (#855, #546).
+- [~] **Skip failed commands.** (p3) [feature] (added 2026-12-11) Needs exit status per history entry (#855, #546).
     Comes for free with the histdb strategy or the directory recorder.
-- [ ] **Minimum buffer size.** (p3) [feature] (added 2026-12-11) `ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` (PR #741).
+- [x] **Minimum buffer size.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:28) `ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` (PR #741).
     Reimplement: #741 drops the empty-buffer guard, forks a subshell per key, and its negative specs pass vacuously.
-- [ ] **Suggest on an empty buffer.** (p3) [feature] (added 2026-12-11) Opt-in so a custom strategy can suggest at the prompt (#798).
+- [~] **Suggest on an empty buffer.** (p3) [feature] (added 2026-12-11) Opt-in so a custom strategy can suggest at the prompt (#798).
     Needs a zle-line-init fetch and lifting the `$#BUFFER > 0` checks.
-- [ ] **Per-strategy highlight style.** (p3) [feature] (added 2026-12-11) `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE_<strategy>` (#600).
+- [~] **Per-strategy highlight style.** (p3) [feature] (added 2026-12-11) `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE_<strategy>` (#600).
     `_zsh_autosuggest_fetch_suggestion` records the strategy that won.
-- [ ] **Command-specific strategies.** (p3) [feature] (added 2026-12-11) `ZSH_AUTOSUGGEST_STRATEGY_<cmd>` chosen from the first word (#690).
-- [ ] **Only suggest paths that exist.** (p3) [feature] (added 2026-12-11) Opt-in `[[ -e ]]` check on the last word of a history suggestion (#426).
+- [~] **Command-specific strategies.** (p3) [feature] (added 2026-12-11) `ZSH_AUTOSUGGEST_STRATEGY_<cmd>` chosen from the first word (#690).
+- [~] **Only suggest paths that exist.** (p3) [feature] (added 2026-12-11) Opt-in `[[ -e ]]` check on the last word of a history suggestion (#426).
 
 ## 8. Tests and docs
 

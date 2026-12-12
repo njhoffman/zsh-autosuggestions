@@ -85,10 +85,12 @@ Widgets that modify the buffer and are not found in any of these arrays will fet
 `ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS` lists widgets that kill text (by default `kill-*`, `backward-kill-*`, `vi-kill-*` and `copy-region-as-kill`). Their wrappers keep zle's kill flag, so consecutive kills append to the same cut buffer entry. Add any custom kill widgets you bind. In async mode no suggestion is fetched after these widgets (a suggestion arriving between two kills would end the kill sequence); it comes back with the next widget that is not a kill.
 
 
-### Disabling suggestion for large buffers
+### Disabling suggestion for small or large buffers
 
 Set `ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE` to an integer value to disable autosuggestion for large buffers. The default is unset, which means that autosuggestion will be tried for any buffer size. Recommended value is 20.
 This can be useful when pasting large amount of text in the terminal, to avoid triggering autosuggestion for strings that are too long.
+
+Set `ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` to an integer value to start suggesting only once the buffer is that long, for example `3` to skip the often unhelpful suggestions for one or two typed characters. The default is unset. The `autosuggest-fetch` widget ignores both limits.
 
 ### Asynchronous Mode
 
