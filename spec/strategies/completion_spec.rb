@@ -16,6 +16,17 @@ describe 'the `completion` suggestion strategy' do
     wait_for { session.content }.to eq('baz bar')
   end
 
+  context 'when it is followed by the history strategy' do
+    let(:options) { ['ZSH_AUTOSUGGEST_STRATEGY=(completion history)'] }
+
+    it 'falls back to history when there is no completion' do
+      with_history('baz xyz') do
+        session.send_string('baz x')
+        wait_for { session.content }.to eq('baz xyz')
+      end
+    end
+  end
+
   it 'does not add extra carriage returns when prefix has a line feed' do
     session.send_string('baz \\').send_keys('C-v', 'C-j')
     wait_for { session.content }.to eq("baz \\\nbar")

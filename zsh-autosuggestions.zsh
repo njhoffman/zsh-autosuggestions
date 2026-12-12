@@ -673,6 +673,10 @@ _zsh_autosuggest_strategy_completion() {
 
 		# Extract the suggestion from between the null bytes
 		suggestion="${${(@0)line}[2]}"
+
+		# A completion that adds nothing is no suggestion, so the next
+		# strategy gets a chance
+		[[ "$suggestion" == "$1" ]] && unset suggestion
 	} always {
 		# Destroy the pty
 		zpty -d $ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME

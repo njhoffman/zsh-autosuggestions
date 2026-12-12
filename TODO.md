@@ -150,7 +150,7 @@ Categories: bug feature refactor docs test chore perf compat
     `REPLY` instead of a command substitution. `_zsh_autosuggest_escape_command` would then be unused: remove it.
 - [ ] **match_prev_cmd: configurable depth.** (p3) [feature] (added 2026-12-11) Replace the hard-coded 200 and match several previous commands (PR #621).
     Take only `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS` after the escaping fix; the multi-command part forks per depth.
-- [ ] **Completion strategy never falls back.** (p2) [bug] (added 2026-12-11) With no completion it returns the input itself, so `(completion history)` never reaches history (closed PR #841).
+- [x] **Completion strategy never falls back.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 23:27) With no completion it returns the input itself, so `(completion history)` never reaches history (closed PR #841).
     `src/strategies/completion.zsh`: unset `suggestion` when it equals `$1`. Spec in `spec/strategies/completion_spec.rb`.
 - [ ] **Completion strategy fires whatever is bound to ^J.** (p2) [bug] (added 2026-12-11) `zpty -w` adds a newline, so the child zsh runs the user's ^J widget (#814).
     Use `zpty -wn`, then check that the capture still finishes (the parent reads up to the second NUL).

@@ -12,6 +12,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 - Consecutive kills append to one cut buffer entry in async mode too. zle ends a kill sequence when
   an async suggestion is delivered, so in async mode widgets in `ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS`
   no longer fetch one; the suggestion comes back with the next widget that is not a kill.
+- With `ZSH_AUTOSUGGEST_STRATEGY=(completion history)`, the history strategy is tried when
+  completion finds nothing; before, the unchanged buffer counted as a suggestion (upstream PR #841).
 - Completion keeps working when `IFS` is not the default (for example `IFS=$'\n'`): the wrapped
   completion widgets were created by an `eval` that joined its words with `IFS` (#825, #732, #509).
 - `zsh-autosuggestions.plugin.zsh` loads with `NO_FUNCTION_ARGZERO` set, as some plugin managers
