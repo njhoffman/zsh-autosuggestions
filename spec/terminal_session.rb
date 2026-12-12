@@ -14,7 +14,9 @@ class TerminalSession
 
     @opts = opts
 
-    cmd="PS1=\"#{opts[:prompt]}\" TERM=#{opts[:term]} #{ZSH_BIN} -f"
+    # Keep test shells out of any history file inherited from the environment,
+    # and keep zle in the emacs keymap (zsh picks vi mode from EDITOR/VISUAL)
+    cmd="HISTFILE= SHELL_HISTORY=off EDITOR= VISUAL= PS1=\"#{opts[:prompt]}\" TERM=#{opts[:term]} #{ZSH_BIN} -f"
     tmux_command("new-session -d -x #{opts[:width]} -y #{opts[:height]} '#{cmd}'")
   end
 

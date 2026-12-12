@@ -1,0 +1,47 @@
+# CLAUDE.md
+
+Personal fork of [zsh-users/zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions).
+`origin` is the fork (njhoffman), `upstream` is zsh-users. `main` tracks upstream `master`.
+
+## Layout
+
+- `src/*.zsh`, `src/strategies/*.zsh`: the source. Edit these, never the built file by hand.
+- `zsh-autosuggestions.zsh`: the built, committed plugin (`make`). It is what users
+  source, so rebuild and commit it with every source change. The header comes from
+  `DESCRIPTION`, `URL`, `VERSION` and `LICENSE`; the Makefile lists the concatenation order.
+- `zsh-autosuggestions.plugin.zsh`: the oh-my-zsh/antigen entry point, sources the built file.
+- `spec/`: rspec integration tests. Each example starts `zsh -f` in a private tmux
+  server (`tmux -L <random>`), sources the built file and drives it with send-keys.
+- `ZSH_VERSIONS`, `Dockerfile`, `install_test_zsh.sh`: the CI matrix (zsh 4.3.11 to 5.9),
+  one Docker image per zsh version.
+
+## Build and test
+
+- `make` rebuilds `zsh-autosuggestions.zsh`; `make test` rebuilds, then runs `bundle exec rspec`.
+- One file: `make test TESTS=spec/strategies/history_spec.rb`. Another zsh: `TEST_ZSH_BIN=/path/zsh`.
+- The committed `Gemfile.lock` (Ruby 2.5, rspec 3.5, byebug 9) does not install on a current
+  Ruby. Until it is refreshed, run against a scratch bundle:
+  `BUNDLE_GEMFILE=<dir>/Gemfile BUNDLE_PATH=<dir>/vendor make test`, with a copy of `Gemfile`
+  installed there.
+- Full suite: run through `~/.shell/scripts/test-progress -C . --pane` under Monitor.
+- Test shells must not touch real history: `spec/terminal_session.rb` starts them with
+  `HISTFILE= SHELL_HISTORY=off`. Keep it that way.
+
+## Conventions
+
+- Tabs in zsh, 2 spaces in Ruby (`.editorconfig`).
+- Code must keep working on every zsh in `ZSH_VERSIONS` unless the minimum is raised on purpose
+  (see TODO.md). Guard newer features with `is-at-least`.
+- Functions run with `emulate -L zsh` where they touch options; never leak globals
+  (declare loop variables `local`).
+- Internal names are `_zsh_autosuggest_*` / `_ZSH_AUTOSUGGEST_*`; user options are
+  `ZSH_AUTOSUGGEST_*`, set only if unset in `src/config.zsh`, and documented in README.md.
+- Every behavior change gets a spec.
+
+## Versioning
+
+- Version lives in `VERSION` (with a leading `v`, as upstream writes it; it ends up in the
+  built file's header). Tags are annotated `vX.Y.Z`.
+- Upstream tags (v0.7.1 and earlier) are fetched from `upstream`; never push upstream's tags to `origin`.
+- CHANGELOG.md is Keep a Changelog; TODO.md is the backlog, including triaged upstream
+  issues, PRs and fork changes (numbers refer to zsh-users/zsh-autosuggestions).
