@@ -86,6 +86,19 @@ typeset -g ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX=autosuggest-orig-
 	)
 }
 
+# Widgets that kill text: their wrappers keep zle's kill flag, so that
+# consecutive kills append to the cut buffer (globbing supported but must be
+# escaped)
+(( ! ${+ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS} )) && {
+	typeset -ga ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS
+	ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS=(
+		kill-\*
+		backward-kill-\*
+		vi-kill-\*
+		copy-region-as-kill
+	)
+}
+
 # Widgets that should be ignored (globbing supported but must be escaped)
 (( ! ${+ZSH_AUTOSUGGEST_IGNORE_WIDGETS} )) && {
 	typeset -ga ZSH_AUTOSUGGEST_IGNORE_WIDGETS

@@ -51,9 +51,22 @@ _zsh_autosuggest_bind_widget() {
 	# correctly. $WIDGET cannot be trusted because other plugins call
 	# zle without the `-w` flag (e.g. `zle self-insert` instead of
 	# `zle self-insert -w`).
-	eval "_zsh_autosuggest_bound_${bind_count}_${(q)widget}() {
-		_zsh_autosuggest_widget_$autosuggest_action $prefix$bind_count-${(q)widget} \$@
-	}"
+	#
+	# zle appends consecutive kills to the cut buffer only when the previous
+	# widget carried the kill flag, and the wrapper is a user widget that
+	# doesn't, so set it again on the wrappers of kill widgets.
+	if [[ -n $ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS && $widget == (${(j:|:)~ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS}) ]]; then
+		eval "_zsh_autosuggest_bound_${bind_count}_${(q)widget}() {
+			_zsh_autosuggest_widget_$autosuggest_action $prefix$bind_count-${(q)widget} \"\$@\"
+			local -i retval=\$?
+			zle -f kill
+			return retval
+		}"
+	else
+		eval "_zsh_autosuggest_bound_${bind_count}_${(q)widget}() {
+			_zsh_autosuggest_widget_$autosuggest_action $prefix$bind_count-${(q)widget} \"\$@\"
+		}"
+	fi
 
 	# Create the bound widget
 	zle -N -- $widget _zsh_autosuggest_bound_${bind_count}_$widget

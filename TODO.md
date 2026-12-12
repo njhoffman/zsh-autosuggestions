@@ -69,11 +69,18 @@ Categories: bug feature refactor docs test chore perf compat
 
 ## 3. Async mode
 
-- [ ] **Async delivery overwrites $LASTWIDGET.** (p1) [bug] (added 2026-12-11) Breaks consecutive kills, `copy-earlier-word` and `up-line-or-beginning-search` with async on, the default (#696, #363, #526; PR #858).
+- [x] **Async delivery overwrites $LASTWIDGET.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 23:08) Breaks consecutive kills, `copy-earlier-word` and `up-line-or-beginning-search` with async on, the default (#696, #363, #526; PR #858).
     The `zle -F` handler runs `zle autosuggest-suggest`, which becomes LASTWIDGET. #858 calls it with `-f nolast` on
     zsh >= 5.9 and re-asserts `zle -f kill` for older zsh via a new `ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS`. Rebase its
     async hunk onto `builtin exec`; add specs: two `backward-kill-word` append to CUTBUFFER with async on, and an
     `up-line-or-beginning-search` repeat (start from `spec/kill_ring_spec.rb`). Supersedes #551 and #795.
+- [ ] **Consecutive kills don't append in async mode.** (p1) [bug] (added 2026-12-11) A suggestion delivered between two kills makes the second one start a new cut buffer entry (#363, #526).
+    Sync mode is fixed (kill-flag wrappers, `ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS`). In async mode zle drops the kill
+    state when the `zle -F` handler runs a widget: neither `zle -f kill` inside the delivery widget nor
+    `-f nolast` keeps it (tested on 5.9; `$LASTWIDGET` itself is preserved). Options: fetch synchronously after kill
+    widgets (no handler involved; slow strategies would block), skip fetching after kills until a non-kill widget,
+    or find the zle code path that clears it (zle_main.c handler loop) and ask zsh-workers. Spec pending in
+    `spec/kill_ring_spec.rb`.
 - [ ] **Async fd and process handling fixes.** (p2) [bug] (added 2026-12-11) Replay upstream's unmerged `fixes/romkatv-async-fixes` branch (PR #753, also in the Menchen fork).
     8 small commits to `src/async.zsh`: clear globals after a response, avoid an unset param without zsh/system,
     `kill -TERM --`, check MONITOR right after the fork, `echo -nE -`. Keep `builtin exec` (#628) and skip the branch's

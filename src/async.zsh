@@ -60,7 +60,12 @@ _zsh_autosuggest_async_response() {
 	if [[ -z "$2" || "$2" == "hup" ]]; then
 		# Read everything from the fd and give it as a suggestion
 		IFS='' read -rd '' -u $1 suggestion
-		zle autosuggest-suggest -- "$suggestion"
+
+		# Don't become $LASTWIDGET, so widgets that compare it with their
+		# own name still see the user's last widget. Needs zsh 5.9.
+		local -a nolast
+		is-at-least 5.9 && nolast=(-f nolast)
+		zle autosuggest-suggest $nolast -- "$suggestion"
 
 		# Close the fd
 		builtin exec {1}<&-

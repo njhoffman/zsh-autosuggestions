@@ -8,6 +8,10 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Added
+- `ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS`: widgets whose wrappers keep zle's kill flag (see README,
+  Widget Mapping).
+
 ### Fixed
 - Keys typed in a burst no longer bring back a stale suggestion after an edit: typing `x`, Right and
   Enter together after `echo h` ran `echo hxello world` instead of `echo hx`. The suggestion is kept
@@ -21,6 +25,12 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 - Arguments given to a wrapped built-in widget reach it, so `zle insert-last-word -- -1 1` and
   select-word-style kills (`zle copy-region-as-kill -- WORD`) work again; empty arguments are kept
   too (#857, #748; from upstream PR #866).
+- Consecutive kills (`^W ^W`, `M-d M-d`) append to one cut buffer entry again in sync mode, so a
+  yank brings back everything killed. Wrappers of widgets in the new
+  `ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS` keep zle's kill flag (#363, #526; from upstream PR #858).
+  Async mode is not fixed yet.
+- On zsh 5.9 an async suggestion no longer replaces `$LASTWIDGET`, so widgets that compare it with
+  their own name still see the user's last widget (#696; from upstream PR #858).
 - Suggestions work with `setopt POSIX_IDENTIFIERS` (#838, #679; upstream PR #870).
 
 ## [0.9.0] - 2026-12-11

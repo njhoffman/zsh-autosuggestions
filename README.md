@@ -74,6 +74,8 @@ Widgets that modify the buffer and are not found in any of these arrays will fet
 
 **Note:** A widget shouldn't belong to more than one of the above arrays.
 
+`ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS` lists widgets that kill text (by default `kill-*`, `backward-kill-*`, `vi-kill-*` and `copy-region-as-kill`). Their wrappers keep zle's kill flag, so consecutive kills append to the same cut buffer entry. Add any custom kill widgets you bind. In async mode a suggestion that arrives between two kills still starts a new entry.
+
 
 ### Disabling suggestion for large buffers
 

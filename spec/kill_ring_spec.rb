@@ -21,3 +21,37 @@ context 'with some items in the kill ring' do
   end
 end
 
+
+describe 'consecutive kills' do
+  shared_examples 'appending to the cut buffer' do
+    it 'yanks both killed words together' do
+      session.send_string('echo foo bar baz')
+      sleep 0.3
+
+      # Leave time between the kills for an async response to arrive
+      session.send_keys('C-w')
+      sleep 0.3
+      session.send_keys('C-w')
+      wait_for { session.content }.to eq('echo foo')
+      sleep 0.3
+
+      session.send_keys('C-y')
+      wait_for { session.content }.to eq('echo foo bar baz')
+    end
+  end
+
+  context 'in async mode' do
+    # zle drops the kill state when the async response handler runs a
+    # widget, whatever that widget sets (`zle -f kill` and `-f nolast` were
+    # tried). Open item in TODO.md.
+    before { pending 'zle resets the kill state around the async handler' }
+
+    it_behaves_like 'appending to the cut buffer'
+  end
+
+  context 'in sync mode' do
+    let(:options) { ['unset ZSH_AUTOSUGGEST_USE_ASYNC'] }
+
+    it_behaves_like 'appending to the cut buffer'
+  end
+end

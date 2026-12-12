@@ -112,6 +112,19 @@ typeset -g ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX=autosuggest-orig-
 	)
 }
 
+# Widgets that kill text: their wrappers keep zle's kill flag, so that
+# consecutive kills append to the cut buffer (globbing supported but must be
+# escaped)
+(( ! ${+ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS} )) && {
+	typeset -ga ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS
+	ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS=(
+		kill-\*
+		backward-kill-\*
+		vi-kill-\*
+		copy-region-as-kill
+	)
+}
+
 # Widgets that should be ignored (globbing supported but must be escaped)
 (( ! ${+ZSH_AUTOSUGGEST_IGNORE_WIDGETS} )) && {
 	typeset -ga ZSH_AUTOSUGGEST_IGNORE_WIDGETS
@@ -194,9 +207,22 @@ _zsh_autosuggest_bind_widget() {
 	# correctly. $WIDGET cannot be trusted because other plugins call
 	# zle without the `-w` flag (e.g. `zle self-insert` instead of
 	# `zle self-insert -w`).
-	eval "_zsh_autosuggest_bound_${bind_count}_${(q)widget}() {
-		_zsh_autosuggest_widget_$autosuggest_action $prefix$bind_count-${(q)widget} \$@
-	}"
+	#
+	# zle appends consecutive kills to the cut buffer only when the previous
+	# widget carried the kill flag, and the wrapper is a user widget that
+	# doesn't, so set it again on the wrappers of kill widgets.
+	if [[ -n $ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS && $widget == (${(j:|:)~ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS}) ]]; then
+		eval "_zsh_autosuggest_bound_${bind_count}_${(q)widget}() {
+			_zsh_autosuggest_widget_$autosuggest_action $prefix$bind_count-${(q)widget} \"\$@\"
+			local -i retval=\$?
+			zle -f kill
+			return retval
+		}"
+	else
+		eval "_zsh_autosuggest_bound_${bind_count}_${(q)widget}() {
+			_zsh_autosuggest_widget_$autosuggest_action $prefix$bind_count-${(q)widget} \"\$@\"
+		}"
+	fi
 
 	# Create the bound widget
 	zle -N -- $widget _zsh_autosuggest_bound_${bind_count}_$widget
@@ -825,7 +851,12 @@ _zsh_autosuggest_async_response() {
 	if [[ -z "$2" || "$2" == "hup" ]]; then
 		# Read everything from the fd and give it as a suggestion
 		IFS='' read -rd '' -u $1 suggestion
-		zle autosuggest-suggest -- "$suggestion"
+
+		# Don't become $LASTWIDGET, so widgets that compare it with their
+		# own name still see the user's last widget. Needs zsh 5.9.
+		local -a nolast
+		is-at-least 5.9 && nolast=(-f nolast)
+		zle autosuggest-suggest $nolast -- "$suggestion"
 
 		# Close the fd
 		builtin exec {1}<&-
