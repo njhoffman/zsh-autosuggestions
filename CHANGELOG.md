@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-12
+
 ### Added
 - Strategies `histdb_top_recent`, `histdb_recent_here` and `histdb_frequent_any` suggest from the
   zsh-histdb database by directory, host, exit status, frequency and recency. Typed `%` and `_` are
