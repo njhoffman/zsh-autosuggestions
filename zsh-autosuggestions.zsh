@@ -512,10 +512,25 @@ _zsh_autosuggest_suggest() {
 
 	local suggestion="$1"
 
-	if [[ -n "$suggestion" ]] && (( ${#BUFFER} )); then
-		_zsh_autosuggest_show "${suggestion#$BUFFER}"
+	# The suggestion may be for an older buffer (an async response) or differ
+	# from the buffer in case (ZSH_AUTOSUGGEST_CASE_INSENSITIVE); accepting the
+	# whole of it gives the line as the suggestion has it
+	if [[ -n "$suggestion" ]] && (( ${#BUFFER} )) && _zsh_autosuggest_starts_with "$suggestion" "$BUFFER"; then
+		_zsh_autosuggest_show "${suggestion:${#BUFFER}}"
+		typeset -g _ZSH_AUTOSUGGEST_FULL="$suggestion"
 	else
 		_zsh_autosuggest_hide
+	fi
+}
+
+# After the whole suggestion was added to the buffer: take the line as the
+# suggestion had it, which differs only in case
+_zsh_autosuggest_full_line() {
+	emulate -L zsh
+
+	if [[ -n "${_ZSH_AUTOSUGGEST_FULL-}" && "$BUFFER" != "$_ZSH_AUTOSUGGEST_FULL" && \
+		"${(L)BUFFER}" == "${(L)_ZSH_AUTOSUGGEST_FULL}" ]]; then
+		BUFFER="$_ZSH_AUTOSUGGEST_FULL"
 	fi
 }
 
@@ -539,6 +554,7 @@ _zsh_autosuggest_accept() {
 	# Only accept if the cursor is at the end of the buffer
 	# Add the suggestion to the buffer
 	BUFFER="$BUFFER$POSTDISPLAY"
+	_zsh_autosuggest_full_line
 
 	# Remove the suggestion
 	_zsh_autosuggest_hide
@@ -566,6 +582,7 @@ _zsh_autosuggest_execute() {
 	# Add the suggestion to the buffer, and remove it
 	if _zsh_autosuggest_showing; then
 		BUFFER="$BUFFER$POSTDISPLAY"
+		_zsh_autosuggest_full_line
 		_zsh_autosuggest_hide
 	fi
 
@@ -798,11 +815,16 @@ _zsh_autosuggest_histdb_sql_str() {
 
 # REPLY: condition that column $1 starts with $2. The range lets SQLite
 # use an index on the column (commands.argv has one); substr is the
-# exact test.
+# exact test. With $3 (for the typed text under ZSH_AUTOSUGGEST_CASE_INSENSITIVE)
+# case is ignored, without the range.
 _zsh_autosuggest_histdb_sql_prefix() {
 	_zsh_autosuggest_histdb_sql_str "$2"
-	REPLY="$1 >= $REPLY AND $1 < $REPLY || char(1114111)
+	if [[ -n "$3" ]]; then
+		REPLY="lower(substr($1, 1, length($REPLY))) = lower($REPLY)"
+	else
+		REPLY="$1 >= $REPLY AND $1 < $REPLY || char(1114111)
 		AND substr($1, 1, length($REPLY)) = $REPLY"
+	fi
 }
 
 # REPLY: condition that places.dir is $1 or below it (not a sibling
@@ -832,7 +854,7 @@ _zsh_autosuggest_strategy_histdb_top_recent() {
 
 	typeset -g suggestion
 	local REPLY prefix here host
-	_zsh_autosuggest_histdb_sql_prefix commands.argv "$1"; prefix=$REPLY
+	_zsh_autosuggest_histdb_sql_prefix commands.argv "$1" ${ZSH_AUTOSUGGEST_CASE_INSENSITIVE+i}; prefix=$REPLY
 	_zsh_autosuggest_histdb_sql_under "$PWD"; here=$REPLY
 	_zsh_autosuggest_histdb_sql_str "$HOST"; host=$REPLY
 
@@ -855,7 +877,7 @@ _zsh_autosuggest_strategy_histdb_recent_here() {
 
 	typeset -g suggestion
 	local REPLY prefix here
-	_zsh_autosuggest_histdb_sql_prefix commands.argv "$1"; prefix=$REPLY
+	_zsh_autosuggest_histdb_sql_prefix commands.argv "$1" ${ZSH_AUTOSUGGEST_CASE_INSENSITIVE+i}; prefix=$REPLY
 	_zsh_autosuggest_histdb_sql_under "$PWD"; here=$REPLY
 
 	_zsh_autosuggest_histdb_query "
@@ -875,7 +897,7 @@ _zsh_autosuggest_strategy_histdb_frequent_any() {
 
 	typeset -g suggestion
 	local REPLY prefix dir
-	_zsh_autosuggest_histdb_sql_prefix commands.argv "$1"; prefix=$REPLY
+	_zsh_autosuggest_histdb_sql_prefix commands.argv "$1" ${ZSH_AUTOSUGGEST_CASE_INSENSITIVE+i}; prefix=$REPLY
 	_zsh_autosuggest_histdb_sql_str "$PWD"; dir=$REPLY
 
 	_zsh_autosuggest_histdb_query "
@@ -909,6 +931,7 @@ _zsh_autosuggest_strategy_history() {
 	# Get the history items that match the prefix, excluding those that match
 	# the ignore pattern
 	local pattern="$prefix*"
+	(( ${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE} )) && pattern="(#i)$pattern"
 	if [[ -n $ZSH_AUTOSUGGEST_HISTORY_IGNORE ]]; then
 		pattern="($pattern)~($ZSH_AUTOSUGGEST_HISTORY_IGNORE)"
 	fi
@@ -952,6 +975,7 @@ _zsh_autosuggest_strategy_match_prev_cmd() {
 	# Get the history items that match the prefix, excluding those that match
 	# the ignore pattern
 	local pattern="$prefix*"
+	(( ${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE} )) && pattern="(#i)$pattern"
 	if [[ -n $ZSH_AUTOSUGGEST_HISTORY_IGNORE ]]; then
 		pattern="($pattern)~($ZSH_AUTOSUGGEST_HISTORY_IGNORE)"
 	fi
@@ -1019,6 +1043,16 @@ _zsh_autosuggest_warn_unknown_strategies() {
 	(( ${#unknown} )) && zle -M "zsh-autosuggestions: unknown strategy: ${(j:, :)unknown}"
 }
 
+# True if $1 starts with $2, ignoring case when ZSH_AUTOSUGGEST_CASE_INSENSITIVE
+# is set. Runs with the caller's options: no glob flags.
+_zsh_autosuggest_starts_with() {
+	if (( ${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE} )); then
+		[[ "${(L)${1:0:${#2}}}" == "${(L)2}" ]]
+	else
+		[[ "${1:0:${#2}}" == "$2" ]]
+	fi
+}
+
 _zsh_autosuggest_fetch_suggestion() {
 	typeset -g suggestion
 	local -a strategies
@@ -1037,7 +1071,7 @@ _zsh_autosuggest_fetch_suggestion() {
 		_zsh_autosuggest_strategy_$strategy "$1"
 
 		# Ensure the suggestion matches the prefix
-		[[ "$suggestion" != "$1"* ]] && suggestion=
+		_zsh_autosuggest_starts_with "$suggestion" "$1" || suggestion=
 
 		# Break once we've found a valid suggestion
 		[[ -n "$suggestion" ]] && break

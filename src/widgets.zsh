@@ -168,10 +168,25 @@ _zsh_autosuggest_suggest() {
 
 	local suggestion="$1"
 
-	if [[ -n "$suggestion" ]] && (( ${#BUFFER} )); then
-		_zsh_autosuggest_show "${suggestion#$BUFFER}"
+	# The suggestion may be for an older buffer (an async response) or differ
+	# from the buffer in case (ZSH_AUTOSUGGEST_CASE_INSENSITIVE); accepting the
+	# whole of it gives the line as the suggestion has it
+	if [[ -n "$suggestion" ]] && (( ${#BUFFER} )) && _zsh_autosuggest_starts_with "$suggestion" "$BUFFER"; then
+		_zsh_autosuggest_show "${suggestion:${#BUFFER}}"
+		typeset -g _ZSH_AUTOSUGGEST_FULL="$suggestion"
 	else
 		_zsh_autosuggest_hide
+	fi
+}
+
+# After the whole suggestion was added to the buffer: take the line as the
+# suggestion had it, which differs only in case
+_zsh_autosuggest_full_line() {
+	emulate -L zsh
+
+	if [[ -n "${_ZSH_AUTOSUGGEST_FULL-}" && "$BUFFER" != "$_ZSH_AUTOSUGGEST_FULL" && \
+		"${(L)BUFFER}" == "${(L)_ZSH_AUTOSUGGEST_FULL}" ]]; then
+		BUFFER="$_ZSH_AUTOSUGGEST_FULL"
 	fi
 }
 
@@ -195,6 +210,7 @@ _zsh_autosuggest_accept() {
 	# Only accept if the cursor is at the end of the buffer
 	# Add the suggestion to the buffer
 	BUFFER="$BUFFER$POSTDISPLAY"
+	_zsh_autosuggest_full_line
 
 	# Remove the suggestion
 	_zsh_autosuggest_hide
@@ -222,6 +238,7 @@ _zsh_autosuggest_execute() {
 	# Add the suggestion to the buffer, and remove it
 	if _zsh_autosuggest_showing; then
 		BUFFER="$BUFFER$POSTDISPLAY"
+		_zsh_autosuggest_full_line
 		_zsh_autosuggest_hide
 	fi
 

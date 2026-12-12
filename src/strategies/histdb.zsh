@@ -19,11 +19,16 @@ _zsh_autosuggest_histdb_sql_str() {
 
 # REPLY: condition that column $1 starts with $2. The range lets SQLite
 # use an index on the column (commands.argv has one); substr is the
-# exact test.
+# exact test. With $3 (for the typed text under ZSH_AUTOSUGGEST_CASE_INSENSITIVE)
+# case is ignored, without the range.
 _zsh_autosuggest_histdb_sql_prefix() {
 	_zsh_autosuggest_histdb_sql_str "$2"
-	REPLY="$1 >= $REPLY AND $1 < $REPLY || char(1114111)
+	if [[ -n "$3" ]]; then
+		REPLY="lower(substr($1, 1, length($REPLY))) = lower($REPLY)"
+	else
+		REPLY="$1 >= $REPLY AND $1 < $REPLY || char(1114111)
 		AND substr($1, 1, length($REPLY)) = $REPLY"
+	fi
 }
 
 # REPLY: condition that places.dir is $1 or below it (not a sibling
@@ -53,7 +58,7 @@ _zsh_autosuggest_strategy_histdb_top_recent() {
 
 	typeset -g suggestion
 	local REPLY prefix here host
-	_zsh_autosuggest_histdb_sql_prefix commands.argv "$1"; prefix=$REPLY
+	_zsh_autosuggest_histdb_sql_prefix commands.argv "$1" ${ZSH_AUTOSUGGEST_CASE_INSENSITIVE+i}; prefix=$REPLY
 	_zsh_autosuggest_histdb_sql_under "$PWD"; here=$REPLY
 	_zsh_autosuggest_histdb_sql_str "$HOST"; host=$REPLY
 
@@ -76,7 +81,7 @@ _zsh_autosuggest_strategy_histdb_recent_here() {
 
 	typeset -g suggestion
 	local REPLY prefix here
-	_zsh_autosuggest_histdb_sql_prefix commands.argv "$1"; prefix=$REPLY
+	_zsh_autosuggest_histdb_sql_prefix commands.argv "$1" ${ZSH_AUTOSUGGEST_CASE_INSENSITIVE+i}; prefix=$REPLY
 	_zsh_autosuggest_histdb_sql_under "$PWD"; here=$REPLY
 
 	_zsh_autosuggest_histdb_query "
@@ -96,7 +101,7 @@ _zsh_autosuggest_strategy_histdb_frequent_any() {
 
 	typeset -g suggestion
 	local REPLY prefix dir
-	_zsh_autosuggest_histdb_sql_prefix commands.argv "$1"; prefix=$REPLY
+	_zsh_autosuggest_histdb_sql_prefix commands.argv "$1" ${ZSH_AUTOSUGGEST_CASE_INSENSITIVE+i}; prefix=$REPLY
 	_zsh_autosuggest_histdb_sql_str "$PWD"; dir=$REPLY
 
 	_zsh_autosuggest_histdb_query "

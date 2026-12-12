@@ -85,6 +85,10 @@ Widgets that modify the buffer and are not found in any of these arrays will fet
 `ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS` lists widgets that kill text (by default `kill-*`, `backward-kill-*`, `vi-kill-*` and `copy-region-as-kill`). Their wrappers keep zle's kill flag, so consecutive kills append to the same cut buffer entry. Add any custom kill widgets you bind. In async mode no suggestion is fetched after these widgets (a suggestion arriving between two kills would end the kill sequence); it comes back with the next widget that is not a kill.
 
 
+### Ignoring case
+
+Set `ZSH_AUTOSUGGEST_CASE_INSENSITIVE` (to any value, even empty) to match the typed text against history regardless of case, in the `history`, `match_prev_cmd` and `histdb_*` strategies. The suggestion is shown after the text as you typed it; accepting the whole suggestion gives the line as it is in history, while a partial accept keeps your typing.
+
 ### Disabling suggestion for small or large buffers
 
 Set `ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE` to an integer value to disable autosuggestion for large buffers. The default is unset, which means that autosuggestion will be tried for any buffer size. Recommended value is 20.

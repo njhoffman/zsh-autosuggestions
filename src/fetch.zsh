@@ -26,6 +26,16 @@ _zsh_autosuggest_warn_unknown_strategies() {
 	(( ${#unknown} )) && zle -M "zsh-autosuggestions: unknown strategy: ${(j:, :)unknown}"
 }
 
+# True if $1 starts with $2, ignoring case when ZSH_AUTOSUGGEST_CASE_INSENSITIVE
+# is set. Runs with the caller's options: no glob flags.
+_zsh_autosuggest_starts_with() {
+	if (( ${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE} )); then
+		[[ "${(L)${1:0:${#2}}}" == "${(L)2}" ]]
+	else
+		[[ "${1:0:${#2}}" == "$2" ]]
+	fi
+}
+
 _zsh_autosuggest_fetch_suggestion() {
 	typeset -g suggestion
 	local -a strategies
@@ -44,7 +54,7 @@ _zsh_autosuggest_fetch_suggestion() {
 		_zsh_autosuggest_strategy_$strategy "$1"
 
 		# Ensure the suggestion matches the prefix
-		[[ "$suggestion" != "$1"* ]] && suggestion=
+		_zsh_autosuggest_starts_with "$suggestion" "$1" || suggestion=
 
 		# Break once we've found a valid suggestion
 		[[ -n "$suggestion" ]] && break

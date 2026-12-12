@@ -12,6 +12,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 - `ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE`: no suggestion until the buffer is that long (PR #741).
 - `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS`: how many of the most recent matches `match_prev_cmd` looks at
   (default 200, `-1` for all) (PR #621).
+- `ZSH_AUTOSUGGEST_CASE_INSENSITIVE`: history, match_prev_cmd and histdb strategies ignore case;
+  accepting the whole suggestion gives the line as history has it.
 
 ## [0.14.0] - 2026-12-12
 

@@ -184,7 +184,7 @@ Categories: bug feature refactor docs test chore perf compat
     `$XDG_STATE_HOME`) or the histdb strategy above. Decide one source of context first.
     With zsh-histdb, `histdb_top_recent` and `histdb_recent_here` do this (2026-12-12); still open for plain history,
     which records no directory.
-- [~] **Case-insensitive suggestions.** (p2) [feature] (added 2026-12-11) Opt-in `ZSH_AUTOSUGGEST_CASE_INSENSITIVE` (#239, #542, #596; Zarainia fork, PR #818).
+- [x] **Case-insensitive suggestions.** (p2) [feature] (added 2026-12-11) (done 2026-12-12 05:31) Opt-in `ZSH_AUTOSUGGEST_CASE_INSENSITIVE` (#239, #542, #596; Zarainia fork, PR #818).
     History strategies use `(#i)`; the completion strategy keeps the user's matcher-list. Accepting must take the
     suggestion's case for the typed part, since `_zsh_autosuggest_suggest` strips `${suggestion#$BUFFER}`. Do not
     take #818 as is: it breaks multi-line suggestions by changing the async framing.
