@@ -41,7 +41,10 @@ _zsh_autosuggest_bind_widget() {
 		# Completion widget
 		completion:*)
 			_zsh_autosuggest_incr_bind_count $widget
-			eval "zle -C $prefix$bind_count-${(q)widget} ${${(s.:.)widgets[$widget]}[2,3]}"
+			# completion:BUILTIN:FUNCTION; split without eval, which joined
+			# the two words with $IFS (#825)
+			local -a completion_widget=("${(@s.:.)widgets[$widget]}")
+			zle -C $prefix$bind_count-$widget $completion_widget[2] $completion_widget[3]
 			;;
 	esac
 

@@ -109,7 +109,7 @@ Categories: bug feature refactor docs test chore perf compat
     #870 is applied (0.10.0: `${#VAR}` everywhere, POSIX_IDENTIFIERS spec). Still open: add `emulate -L zsh` to the
     `_zsh_autosuggest_widget_*` wrappers and highlight helpers, but not around the call to the original widget, and
     load the plugin body under `emulate zsh -c` so KSH_ARRAYS at source time cannot drop widget definitions.
-- [ ] **IFS-dependent eval wrapping completion widgets.** (p2) [bug] (added 2026-12-11) `IFS=$'\n'` gives "zle: not enough arguments for -C" (#825, #732, #509; PR #832 is built-file only).
+- [x] **IFS-dependent eval wrapping completion widgets.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 23:26) `IFS=$'\n'` gives "zle: not enough arguments for -C" (#825, #732, #509; PR #832 is built-file only).
     `src/bind.zsh`: replace the eval with `local -a w=("${(@s.:.)widgets[$widget]}");
     zle -C -- "$prefix$bind_count-$widget" "$w[2]" "$w[3]"`. Spec with `IFS=$'\n'` set before sourcing.
 - [ ] **Widgets starting with `_` can never be wrapped.** (p2) [bug] (added 2026-12-11) `_\*` is always ignored, even for widgets listed in CLEAR/ACCEPT/... (#737, #531; PRs #749, #718).
