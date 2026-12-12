@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-12-12
+
 ### Fixed
 - `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES`: the style stays while typing into a suggestion and after a partial accept.
 - `autosuggest-next` starts at the newest match (and `autosuggest-previous` at the oldest) when nothing is shown, and
