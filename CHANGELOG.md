@@ -12,6 +12,12 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 - Consecutive kills append to one cut buffer entry in async mode too. zle ends a kill sequence when
   an async suggestion is delivered, so in async mode widgets in `ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS`
   no longer fetch one; the suggestion comes back with the next widget that is not a kill.
+- Async suggestions are written with `builtin print -r`, so an `echo` alias or function defined
+  after loading the plugin no longer corrupts or hides them (#843, #779, #803; upstream PR #853).
+- The async code closes the request's file descriptor on every response path, including errors,
+  and forgets the request once answered, so long sessions no longer run out of descriptors and a
+  stale process id is never signalled (#815, #800; upstream PR #753 and its unmerged
+  `fixes/romkatv-async-fixes` branch).
 
 ## [0.10.0] - 2026-12-11
 

@@ -34,7 +34,7 @@ _zsh_autosuggest_capture_completion_widget() {
 	stty -onlcr -ocrnl -F /dev/tty
 
 	# The completion has been added, print the buffer as the suggestion
-	echo -nE - $'\0'$BUFFER$'\0'
+	builtin print -rn -- $'\0'"$BUFFER"$'\0'
 }
 
 zle -N autosuggest-capture-completion _zsh_autosuggest_capture_completion_widget

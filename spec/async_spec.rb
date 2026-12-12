@@ -61,6 +61,26 @@ context 'with asynchronous suggestions enabled' do
       wait_for { session.content }.to eq("e\necho")
     end
   end
+
+  describe 'when `echo` is redefined after sourcing' do
+    let(:after_sourcing) do
+      -> { session.run_command('echo() { builtin echo broken }') }
+    end
+
+    it 'still shows the suggestion' do
+      with_history('ls foo') do
+        session.send_string('ls f')
+        wait_for { session.content }.to eq('ls foo')
+      end
+    end
+  end
+
+  describe 'a suggestion that starts with a dash' do
+    it 'is shown as is' do
+      with_history('-n foo') do
+        session.send_string('-n')
+        wait_for { session.content }.to eq('-n foo')
+      end
+    end
+  end
 end
-
-

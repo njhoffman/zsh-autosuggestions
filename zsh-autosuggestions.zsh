@@ -152,7 +152,7 @@ _zsh_autosuggest_escape_command() {
 	setopt localoptions EXTENDED_GLOB
 
 	# Escape special chars in the string (requires EXTENDED_GLOB)
-	echo -E "${1//(#m)[\"\'\\()\[\]|*?~]/\\$MATCH}"
+	builtin print -r -- "${1//(#m)[\"\'\\()\[\]|*?~]/\\$MATCH}"
 }
 
 #--------------------------------------------------------------------#
@@ -598,7 +598,7 @@ _zsh_autosuggest_capture_completion_widget() {
 	stty -onlcr -ocrnl -F /dev/tty
 
 	# The completion has been added, print the buffer as the suggestion
-	echo -nE - $'\0'$BUFFER$'\0'
+	builtin print -rn -- $'\0'"$BUFFER"$'\0'
 }
 
 zle -N autosuggest-capture-completion _zsh_autosuggest_capture_completion_widget
@@ -802,50 +802,60 @@ _zsh_autosuggest_fetch_suggestion() {
 # Async                                                              #
 #--------------------------------------------------------------------#
 
+# Stop waiting for the pending request, if there is one: remove its
+# handler, close its fd and terminate the process fetching the suggestion
+_zsh_autosuggest_async_cancel() {
+	typeset -g _ZSH_AUTOSUGGEST_ASYNC_FD _ZSH_AUTOSUGGEST_CHILD_PID
+
+	if [[ -n "$_ZSH_AUTOSUGGEST_ASYNC_FD" ]]; then
+		zle -F $_ZSH_AUTOSUGGEST_ASYNC_FD 2>/dev/null
+
+		# The braces keep the stderr redirection from applying to the shell
+		{ builtin exec {_ZSH_AUTOSUGGEST_ASYNC_FD}<&- } 2>/dev/null
+
+		# We won't know the pid unless the user has zsh/system module
+		# installed. A negative pid is a process group (see below).
+		if (( _ZSH_AUTOSUGGEST_CHILD_PID )); then
+			builtin kill -TERM -- $_ZSH_AUTOSUGGEST_CHILD_PID 2>/dev/null
+		fi
+	fi
+
+	_ZSH_AUTOSUGGEST_ASYNC_FD=
+	_ZSH_AUTOSUGGEST_CHILD_PID=
+}
+
 _zsh_autosuggest_async_request() {
 	zmodload zsh/system 2>/dev/null # For `$sysparams`
 
 	typeset -g _ZSH_AUTOSUGGEST_ASYNC_FD _ZSH_AUTOSUGGEST_CHILD_PID
 
-	# If we've got a pending request, cancel it
-	if [[ -n "$_ZSH_AUTOSUGGEST_ASYNC_FD" ]] && { true <&$_ZSH_AUTOSUGGEST_ASYNC_FD } 2>/dev/null; then
-		# Close the file descriptor and remove the handler
-		builtin exec {_ZSH_AUTOSUGGEST_ASYNC_FD}<&-
-		zle -F $_ZSH_AUTOSUGGEST_ASYNC_FD
+	_zsh_autosuggest_async_cancel
 
-		# We won't know the pid unless the user has zsh/system module installed
-		if [[ -n "$_ZSH_AUTOSUGGEST_CHILD_PID" ]]; then
-			# Zsh will make a new process group for the child process only if job
-			# control is enabled (MONITOR option)
-			if [[ -o MONITOR ]]; then
-				# Send the signal to the process group to kill any processes that may
-				# have been forked by the suggestion strategy
-				kill -TERM -$_ZSH_AUTOSUGGEST_CHILD_PID 2>/dev/null
-			else
-				# Kill just the child process since it wasn't placed in a new process
-				# group. If the suggestion strategy forked any child processes they may
-				# be orphaned and left behind.
-				kill -TERM $_ZSH_AUTOSUGGEST_CHILD_PID 2>/dev/null
-			fi
-		fi
-	fi
-
-	# Fork a process to fetch a suggestion and open a pipe to read from it
+	# Fork a process to fetch a suggestion and open a pipe to read from it.
+	# `builtin print -r` so that neither an `echo` alias or function nor a
+	# suggestion starting with `-` can change what is written.
 	builtin exec {_ZSH_AUTOSUGGEST_ASYNC_FD}< <(
-		# Tell parent process our pid
-		echo $sysparams[pid]
+		# Tell parent process our pid if we can
+		builtin print -r -- ${sysparams[pid]:-}
 
 		# Fetch and print the suggestion
 		local suggestion
 		_zsh_autosuggest_fetch_suggestion "$1"
-		echo -nE "$suggestion"
+		builtin print -rn -- "$suggestion"
 	)
 
 	# Read the pid from the child process
-	read _ZSH_AUTOSUGGEST_CHILD_PID <&$_ZSH_AUTOSUGGEST_ASYNC_FD
+	builtin read -r _ZSH_AUTOSUGGEST_CHILD_PID <&$_ZSH_AUTOSUGGEST_ASYNC_FD
+
+	# Zsh makes a new process group for the child process only if job control
+	# is enabled (MONITOR option). Then signal the whole group when cancelling,
+	# to also stop any processes the suggestion strategy forked.
+	if [[ -o MONITOR ]]; then
+		_ZSH_AUTOSUGGEST_CHILD_PID=${_ZSH_AUTOSUGGEST_CHILD_PID:+-$_ZSH_AUTOSUGGEST_CHILD_PID}
+	fi
 
 	# When the fd is readable, call the response handler
-	zle -F "$_ZSH_AUTOSUGGEST_ASYNC_FD" _zsh_autosuggest_async_response
+	zle -F $_ZSH_AUTOSUGGEST_ASYNC_FD _zsh_autosuggest_async_response
 }
 
 # Called when new data is ready to be read from the pipe
@@ -854,25 +864,34 @@ _zsh_autosuggest_async_request() {
 _zsh_autosuggest_async_response() {
 	emulate -L zsh
 
+	typeset -g _ZSH_AUTOSUGGEST_ASYNC_FD _ZSH_AUTOSUGGEST_CHILD_PID
 	local suggestion
 
-	if [[ -z "$2" || "$2" == "hup" ]]; then
+	# Always remove the handler
+	zle -F $1
+
+	if [[ $# == 1 || $2 == hup ]]; then
 		# Read everything from the fd and give it as a suggestion
-		IFS='' read -rd '' -u $1 suggestion
+		IFS='' builtin read -rd '' -u $1 suggestion
 
 		# Don't become $LASTWIDGET, so widgets that compare it with their
 		# own name still see the user's last widget. Needs zsh 5.9.
 		local -a nolast
 		is-at-least 5.9 && nolast=(-f nolast)
 		zle autosuggest-suggest $nolast -- "$suggestion"
+	fi
 
-		# Close the fd
+	# Close the fd on every path but an invalid one (nval: already closed),
+	# so a failed request can't leak it
+	if [[ $2 != nval ]]; then
 		builtin exec {1}<&-
 	fi
 
-	# Always remove the handler
-	zle -F "$1"
-	_ZSH_AUTOSUGGEST_ASYNC_FD=
+	# Forget the request, unless a newer one has replaced it meanwhile
+	if [[ $1 == $_ZSH_AUTOSUGGEST_ASYNC_FD ]]; then
+		_ZSH_AUTOSUGGEST_ASYNC_FD=
+		_ZSH_AUTOSUGGEST_CHILD_PID=
+	fi
 }
 
 #--------------------------------------------------------------------#

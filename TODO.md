@@ -81,17 +81,17 @@ Categories: bug feature refactor docs test chore perf compat
     widgets (no handler involved; slow strategies would block), skip fetching after kills until a non-kill widget,
     or find the zle code path that clears it (zle_main.c handler loop) and ask zsh-workers. Spec pending in
     `spec/kill_ring_spec.rb`.
-- [ ] **Async fd and process handling fixes.** (p2) [bug] (added 2026-12-11) Replay upstream's unmerged `fixes/romkatv-async-fixes` branch (PR #753, also in the Menchen fork).
+- [x] **Async fd and process handling fixes.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 23:24) Replay upstream's unmerged `fixes/romkatv-async-fixes` branch (PR #753, also in the Menchen fork).
     8 small commits to `src/async.zsh`: clear globals after a response, avoid an unset param without zsh/system,
     `kill -TERM --`, check MONITOR right after the fork, `echo -nE -`. Keep `builtin exec` (#628) and skip the branch's
     stale config.zsh/widgets.zsh diffs (they revert 0.7.1). The branch clears `_ZSH_AUTOSUGGEST_ASYNC_PID`; the
     variable is `_ZSH_AUTOSUGGEST_CHILD_PID`, so fix that typo or a stale PID gets killed on the next request.
-- [ ] **File descriptor leak on the error path.** (p2) [bug] (added 2026-12-11) "too many open files" after long sessions (#815, #800).
+- [x] **File descriptor leak on the error path.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 23:24) "too many open files" after long sessions (#815, #800).
     `_zsh_autosuggest_async_response` closes the fd only on success/hup. On `err`/`nval` it removes the handler but leaves
     the fd open. The cancel check `{ true <&$FD }` also passes when the fd number was reused by something else (#800:
     a zshaddhistory hook), and the plugin then closes a foreign fd. Close on every branch and only ever touch the fd
     the plugin opened. Check overlap with the romkatv branch first.
-- [ ] **Aliased echo corrupts async suggestions.** (p2) [bug] (added 2026-12-11) An `echo` alias or function defined after sourcing applies inside `<( ... )` (#843, #779, #803; PR #853).
+- [x] **Aliased echo corrupts async suggestions.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 23:24) An `echo` alias or function defined after sourcing applies inside `<( ... )` (#843, #779, #803; PR #853).
     `alias echo='echo -n'` kills every suggestion; a suggestion starting with `-` is read as an option. Use
     `builtin print -r -- $sysparams[pid]` and `builtin print -rn -- "$suggestion"`, and `builtin` for `read`/`kill` in
     `src/async.zsh`, `src/util.zsh` and `src/strategies/completion.zsh`. Spec: suggestion `-x foo`, and `alias echo=false`.
