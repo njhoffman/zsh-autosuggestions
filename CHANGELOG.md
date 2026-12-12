@@ -8,6 +8,11 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Changed
+- A command line that starts with whitespace gets no suggestion: a leading space keeps a command
+  out of history (`HIST_IGNORE_SPACE`), and suggesting there matched odd history entries (#558, #480,
+  #553).
+
 ## [0.13.2] - 2026-12-12
 
 ### Fixed

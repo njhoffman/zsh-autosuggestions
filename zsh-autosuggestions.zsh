@@ -438,6 +438,15 @@ _zsh_autosuggest_modify() {
 
 # Fetch a new suggestion based on what's currently in the buffer
 _zsh_autosuggest_fetch() {
+	# A leading space keeps a command out of history (HIST_IGNORE_SPACE):
+	# suggest nothing for such a line
+	# (and drop a request still running for the line before)
+	if [[ "$BUFFER" == [[:space:]]* ]]; then
+		(( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )) && _zsh_autosuggest_async_cancel
+		_zsh_autosuggest_suggest ""
+		return
+	fi
+
 	_zsh_autosuggest_warn_unknown_strategies
 
 	if (( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )); then

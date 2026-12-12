@@ -26,6 +26,8 @@ If you press the <kbd>→</kbd> key (`forward-char` widget) or <kbd>End</kbd> (`
 
 If you invoke the `forward-word` widget, it will partially accept the suggestion up to the point that the cursor moves to.
 
+A command line that starts with a space gets no suggestion: the space marks a command to keep out of history (`setopt HIST_IGNORE_SPACE`), so suggesting from history there would defeat it.
+
 
 ## Configuration
 
