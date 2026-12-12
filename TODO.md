@@ -125,6 +125,11 @@ Categories: bug feature refactor docs test chore perf compat
 - [ ] **Keep $WIDGETSTYLE for completion widgets.** (p3) [compat] (added 2026-12-11) `_oldlist`/`_list_files` and zsh-autocomplete need it (PR #724, marlonrichert fork).
     #724 calls every original with `zle ... -w`, which also changes `$WIDGET` and would break widgets that switch on
     it. Do it only for completion widgets, with a spec for `_oldlist`.
+    Needs a decision (2026-12-12): confirmed `$WIDGETSTYLE` is empty in a wrapped completion widget, and `-w`
+    restores it but sets `$WIDGET` to `autosuggest-orig-N-NAME`. `_generic` builds its zstyle context from `$WIDGET`,
+    so `-w` breaks `zle -C foo complete-word _generic` styles. No `_oldlist` difference was visible in a menu test.
+    Keeping both needs another wrapping scheme for completion widgets (e.g. no user-widget wrapper; react in
+    `zle-line-pre-redraw` instead).
 - [ ] **Bind at once when sourced after the first prompt.** (p3) [feature] (added 2026-12-11) zsh-defer and zinit turbo loaders get no suggestions until the next precmd (#481; PR #506).
     In `src/start.zsh`: if zle is active or precmd has run, call `_zsh_autosuggest_start` directly (about 6 lines).
 - [x] **Work without function_argzero.** (p2) [compat] (added 2026-12-11) (done 2026-12-11 23:24) `zsh-autosuggestions.plugin.zsh` relies on `$0` (PR #759, by the maintainer).
