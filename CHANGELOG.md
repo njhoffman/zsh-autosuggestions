@@ -20,6 +20,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
   `ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME`, and a Common questions section (suggestion color, other
   accept keys, accepting one character, widgets that call `autosuggest-*` widgets, slow paste,
   manual rebind, the installed version), with specs for its two recipes.
+- Specs for vi-mode accepting right after Escape removed a completion's suffix (#830, #528), fixed
+  by the queued-input change in 0.10.0, and for `vi-forward-word` on a path (#709).
 
 ### Fixed
 - A wrapped widget that fails reports its failure while suggestions are disabled (`autosuggest-disable`);

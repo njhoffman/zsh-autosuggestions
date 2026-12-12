@@ -142,7 +142,7 @@ Categories: bug feature refactor docs test chore perf compat
 - [ ] **zsh-syntax-highlighting interop.** (p3) [compat] (added 2026-12-11) Stale highlighting after accept; #529 asks for `add-zle-hook-widget zle-line-pre-redraw` (#483, #158, #529, #673).
     Retest against current z-sy-h after the highlight and partial-accept fixes; consider the redraw hook for the
     highlight refresh instead of wrapping.
-- [ ] **vi-mode accept edge cases.** (p3) [bug] (added 2026-12-11) `vi-forward-word` doubles a path; `l` drops a completion's trailing `/` (#709, #830, #528).
+- [x] **vi-mode accept edge cases.** (p3) [bug] (added 2026-12-11) (done 2026-12-12 00:52) #830 and #528 were the stale suggestion fixed in 0.10.0 (the 0.9.0 build fails the new specs); #709 does not reproduce on 5.9. `vi-forward-word` doubles a path; `l` drops a completion's trailing `/` (#709, #830, #528).
     Check the vicmd cursor handling in `_zsh_autosuggest_accept`/`_zsh_autosuggest_partial_accept` after the stale
     suggestion fix.
 
