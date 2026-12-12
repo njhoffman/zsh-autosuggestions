@@ -8,6 +8,10 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Added
+- `ZSH_AUTOSUGGEST_EXISTING_COMMANDS`: skip suggestions that run a command that no longer exists (each command of a
+  list or pipeline, past assignments and wrappers), falling back to an older match.
+
 ## [0.18.0] - 2026-12-12
 
 ### Changed

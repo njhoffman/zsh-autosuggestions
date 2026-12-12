@@ -43,7 +43,7 @@ _zsh_autosuggest_histdb_sql_under() {
 
 # Set suggestion to the first command query $1 gives (best first) that
 # doesn't match ZSH_AUTOSUGGEST_HISTORY_IGNORE and, with
-# ZSH_AUTOSUGGEST_EXISTING_PATHS or ZSH_AUTOSUGGEST_SKIP_FAILED, may be
+# a filter (ZSH_AUTOSUGGEST_EXISTING_*, _SKIP_FAILED), may be
 # suggested. The query selects one column, hex(command), so that newlines
 # and control characters survive any sqlite3 output mode (3.50 and later
 # print control characters as ^X), without a LIMIT: this looks at the

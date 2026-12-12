@@ -56,7 +56,7 @@ _zsh_autosuggest_strategy_history() {
 	suggestion="${history[(r)$pattern]}"
 	local -i unfiltered_miss=$(( ${#suggestion} == 0 ))
 
-	# With ZSH_AUTOSUGGEST_EXISTING_PATHS or ZSH_AUTOSUGGEST_SKIP_FAILED, the
+	# With a filter (ZSH_AUTOSUGGEST_EXISTING_*, _SKIP_FAILED), the
 	# first of the 200 most recent matches that may be suggested
 	if _zsh_autosuggest_filtering && ! _zsh_autosuggest_usable "$suggestion"; then
 		suggestion=

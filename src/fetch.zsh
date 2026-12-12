@@ -103,7 +103,62 @@ _zsh_autosuggest_paths_exist() {
 # True if command line $1 may be suggested: its paths exist
 # (ZSH_AUTOSUGGEST_EXISTING_PATHS) and its last recorded run did not fail
 # (ZSH_AUTOSUGGEST_SKIP_FAILED)
+# Succeeds unless ZSH_AUTOSUGGEST_EXISTING_COMMANDS is set and a command of
+# $1 (each of a list or pipeline, past assignments and wrappers) is gone
+_zsh_autosuggest_commands_exist() {
+	(( ${+ZSH_AUTOSUGGEST_EXISTING_COMMANDS} )) || return 0
+
+	emulate -L zsh +o xtrace
+	setopt EXTENDED_GLOB
+
+	local -a words
+	words=(${(z)1})
+
+	local word dir
+	local -i at_start=1 wrapped=0
+	for word in "${words[@]}"; do
+		# A separator: a command follows
+		if [[ $word == (\;|\&\&|\|\||\||\&|\|\&|$'\n'|\(|\{|\!) ]]; then
+			at_start=1 wrapped=0
+			continue
+		fi
+		(( at_start )) || continue
+
+		[[ $word == ${~_ZSH_AUTOSUGGEST_ASSIGNMENT} ]] && continue
+		if [[ $word == ${~_ZSH_AUTOSUGGEST_WRAPPER} ]]; then
+			wrapped=1
+			continue
+		fi
+		[[ $word == -* ]] && (( wrapped )) && continue
+		at_start=0
+
+		# Words it can't check: parameters, substitutions, globs
+		[[ $word == *[\$\`*?\[]* ]] && continue
+		word=${(Q)word}
+		[[ $word == \~ || $word == \~/* ]] && word=$HOME${word#\~}
+
+		# Shell words, a path to an executable, a directory with AUTO_CD, a
+		# file with a suffix alias
+		(( ${+aliases[$word]} || ${+functions[$word]} || ${+builtins[$word]} || ${reswords[(Ie)$word]} )) && continue
+		if [[ $word == */* ]]; then
+			[[ -x $word && ! -d $word ]] && continue
+		else
+			# The hash table may still hold a command that was removed: check it
+			# on disk, then search $path
+			[[ -n ${commands[$word]-} && -x ${commands[$word]} ]] && continue
+			for dir in $path; do
+				[[ -x $dir/$word && ! -d $dir/$word ]] && continue 2
+			done
+		fi
+		[[ -o AUTO_CD && -d $word ]] && continue
+		[[ $word == *.* && -f $word ]] && (( ${+saliases[${word##*.}]} )) && continue
+		return 1
+	done
+	return 0
+}
+
 _zsh_autosuggest_usable() {
+	_zsh_autosuggest_commands_exist "$1" || return 1
 	_zsh_autosuggest_paths_exist "$1" || return 1
 	(( ${+ZSH_AUTOSUGGEST_SKIP_FAILED} )) || return 0
 	! _zsh_autosuggest_recorder_failed "$1"
@@ -111,8 +166,13 @@ _zsh_autosuggest_usable() {
 
 # True if a strategy's suggestions must be checked with _zsh_autosuggest_usable
 _zsh_autosuggest_filtering() {
-	(( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} || ${+ZSH_AUTOSUGGEST_SKIP_FAILED} ))
+	(( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} || ${+ZSH_AUTOSUGGEST_EXISTING_COMMANDS} || ${+ZSH_AUTOSUGGEST_SKIP_FAILED} ))
 }
+
+# Words before a command: an assignment, and the precommand modifiers and
+# wrappers (whose options are skipped too)
+typeset -g _ZSH_AUTOSUGGEST_ASSIGNMENT='[[:alpha:]_][[:alnum:]_]#(|\[*\])(|+)=*'
+typeset -g _ZSH_AUTOSUGGEST_WRAPPER='(-|builtin|command|exec|nocorrect|noglob|sudo|doas|env|nice|nohup|time)'
 
 # Set REPLY to the key of ZSH_AUTOSUGGEST_COMMAND_STRATEGIES that applies to
 # buffer $1, or to nothing. Looks at the words typed in full: the first that
@@ -137,14 +197,12 @@ _zsh_autosuggest_command_name() {
 			REPLY=$word
 			return
 		fi
-		case $word in
-			([[:alpha:]_][[:alnum:]_]#(|\[*\])(|+)=*) continue ;;
-			(-|builtin|command|exec|nocorrect|noglob|sudo|doas|env|nice|nohup|time)
-				wrapped=1
-				continue
-				;;
-			(-*) (( wrapped )) && continue ;;
-		esac
+		[[ $word == ${~_ZSH_AUTOSUGGEST_ASSIGNMENT} ]] && continue
+		if [[ $word == ${~_ZSH_AUTOSUGGEST_WRAPPER} ]]; then
+			wrapped=1
+			continue
+		fi
+		[[ $word == -* ]] && (( wrapped )) && continue
 
 		# An alias: walk its words in its place (a few levels, so that a loop
 		# of aliases ends)
@@ -188,7 +246,7 @@ _zsh_autosuggest_fetch_suggestion() {
 		# Ensure the suggestion matches the prefix
 		_zsh_autosuggest_starts_with "$suggestion" "$1" || suggestion=
 
-		# Drop one naming a missing path (ZSH_AUTOSUGGEST_EXISTING_PATHS) or
+		# Drop one naming a missing path or command (ZSH_AUTOSUGGEST_EXISTING_*) or
 		# one that failed (ZSH_AUTOSUGGEST_SKIP_FAILED); completion offers
 		# only what exists
 		[[ $strategy != completion ]] && ! _zsh_autosuggest_usable "$suggestion" && suggestion=

@@ -167,7 +167,7 @@ neighbouring plugins.
 - [x] **Command strategies see through prefixes.** (p3) [feature] (added 2026-12-12) (done 2026-12-12 11:53) _zsh_autosuggest_command_name walks the (z) words typed in full: an exact key wins, else past assignments, precommand modifiers, sudo/doas/env/nice/nohup/time with options, and aliases (5 levels). sudo -u USER hides the command (documented). `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES` keys
     on the first word: `FOO=1 git`, `sudo git` and aliases (`g` for git) don't match. Skip assignments and
     precommand modifiers; resolve aliases.
-- [ ] **Skip entries whose command is gone.** (p3) [feature] (added 2026-12-12) taquangtrung fork ef5996c: drop history
+- [x] **Skip entries whose command is gone.** (p3) [feature] (added 2026-12-12) (done 2026-12-12 12:03) ZSH_AUTOSUGGEST_EXISTING_COMMANDS in _zsh_autosuggest_usable: every command of a list/pipeline past assignments and wrappers; aliases, functions, builtins, reserved words, $path checked on disk (stale hash counts as gone), paths, AUTO_CD dirs, suffix aliases. 0.07 ms a line; 35 ms worst case for 200 gone candidates. taquangtrung fork ef5996c: drop history
     entries whose first word is no longer a command (`whence`); an opt-in beside `ZSH_AUTOSUGGEST_EXISTING_PATHS`.
 
 ## 13. Tests, docs and CI (review 2026-12-12)

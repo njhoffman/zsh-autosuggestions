@@ -90,7 +90,7 @@ _zsh_autosuggest_strategy_match_prev_cmd() {
 	(( max < 0 )) && max=${#history_match_keys}
 	local -i limit=$(( max > 0 ? max : ${#history_match_keys} ))
 
-	# With ZSH_AUTOSUGGEST_EXISTING_PATHS or ZSH_AUTOSUGGEST_SKIP_FAILED, keep
+	# With a filter (ZSH_AUTOSUGGEST_EXISTING_*, _SKIP_FAILED), keep
 	# only entries that may be suggested
 	if (( filtering )); then
 		local -a existing

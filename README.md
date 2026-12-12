@@ -133,6 +133,10 @@ With or without this option, a line the prompt starts with (from `push-line` or 
 
 Set `ZSH_AUTOSUGGEST_EXISTING_PATHS` (to any value) to skip suggestions whose last word is a path that no longer exists, relative to the current directory (and through `CDPATH` for `cd`). Only the last command of a list or pipeline is checked (`cd /tmp && ls` checks `ls`). A word counts as a path when it starts with `/`, `~` or `.`, when it holds a `/` and its first part exists (so a branch name like `origin/main` doesn't), or when it is the argument of `cd` or `pushd`. Trailing redirections are skipped (`ls ./x 2>/dev/null` checks `./x`). Words that can't be checked are kept: parameters (`$HOME/x`), globs, brace expansions, URLs, git ranges such as `..origin/main`, `cd -` and `cd +1`, `~user`. A path the command itself creates (`cp a ./new`) counts as missing once it's gone. `history` and `match_prev_cmd` then fall back to an older match (among the 200 most recent, or `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS` for `match_prev_cmd`), and the `histdb_*` strategies to the next of their 20 best rows; other strategies give way to the next one. `completion` is not checked.
 
+### Suggesting only commands that exist
+
+Set `ZSH_AUTOSUGGEST_EXISTING_COMMANDS` (to any value) to skip suggestions that run a command that no longer exists: each command of a list or pipeline is checked (`ls | zasgone` is skipped), past assignments, precommand modifiers and the wrappers `sudo`, `doas`, `env`, `nice`, `nohup` and `time`. A command exists when it is an alias, function, builtin or reserved word, an executable in `$PATH` (checked on disk, so a removed command zsh still has hashed counts as gone), a path to an executable, a directory with `AUTO_CD`, or a file with a suffix alias. Words with parameters, substitutions or globs are kept. Suggestions fall back as with `ZSH_AUTOSUGGEST_EXISTING_PATHS`, and `completion` is not checked. A line costs well under 0.1 ms.
+
 ### Recording directories and exit status
 
 zsh's history keeps neither the directory a command ran in nor its exit status. When the `directory` strategy is in `ZSH_AUTOSUGGEST_STRATEGY` (or `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES`) or `ZSH_AUTOSUGGEST_SKIP_FAILED` is set, the plugin records them: one line per command (status, directory, command) appended to `ZSH_AUTOSUGGEST_RECORDER_FILE` (default `${XDG_STATE_HOME:-~/.local/state}/zsh-autosuggestions/commands`). Nothing is recorded while `HISTFILE` is empty, nor for a command that starts with a space. The file is read once per shell and again only when another shell has written to it; it is trimmed to the last `ZSH_AUTOSUGGEST_RECORDER_SIZE` commands (default 10000) once it grows past twice that. Recording costs about 1 ms per command; a lookup well under 1 ms (a few ms for a miss in a full file).
@@ -169,7 +173,7 @@ This plugin provides a few widgets that you can use with `bindkey`:
 5. `autosuggest-disable`: Disables suggestions.
 6. `autosuggest-enable`: Re-enables suggestions.
 7. `autosuggest-toggle`: Toggles between enabled/disabled suggestions.
-8. `autosuggest-next`: Shows the next older history match for the typed text, each command once, wrapping around (respects `ZSH_AUTOSUGGEST_HISTORY_IGNORE`, `ZSH_AUTOSUGGEST_CASE_INSENSITIVE` and `ZSH_AUTOSUGGEST_EXISTING_PATHS`). Typing starts over.
+8. `autosuggest-next`: Shows the next older history match for the typed text, each command once, wrapping around (respects `ZSH_AUTOSUGGEST_HISTORY_IGNORE`, `ZSH_AUTOSUGGEST_CASE_INSENSITIVE`, `ZSH_AUTOSUGGEST_EXISTING_PATHS`, `ZSH_AUTOSUGGEST_EXISTING_COMMANDS` and `ZSH_AUTOSUGGEST_SKIP_FAILED`). Typing starts over.
 9. `autosuggest-previous`: Steps back through the same matches.
 
 For example, this would bind <kbd>ctrl</kbd> + <kbd>space</kbd> to accept the current suggestion.
