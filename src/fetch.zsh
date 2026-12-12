@@ -11,15 +11,16 @@ _zsh_autosuggest_fetch_suggestion() {
 	local -a strategies
 	local strategy
 
-	# Ensure we are working with an array
-	strategies=(${=ZSH_AUTOSUGGEST_STRATEGY})
+	# Ensure we are working with an array. Strategies run with the user's
+	# options, so index explicitly ([@]) to also work under KSH_ARRAYS.
+	strategies=(${=ZSH_AUTOSUGGEST_STRATEGY[@]})
 
-	for strategy in $strategies; do
+	for strategy in "${strategies[@]}"; do
 		# Try to get a suggestion from this strategy
 		_zsh_autosuggest_strategy_$strategy "$1"
 
 		# Ensure the suggestion matches the prefix
-		[[ "$suggestion" != "$1"* ]] && unset suggestion
+		[[ "$suggestion" != "$1"* ]] && suggestion=
 
 		# Break once we've found a valid suggestion
 		[[ -n "$suggestion" ]] && break

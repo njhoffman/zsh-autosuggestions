@@ -9,6 +9,10 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 ## [Unreleased]
 
 ### Fixed
+- The plugin works with `KSH_ARRAYS`, `NOUNSET`, `FORCE_FLOAT` and `POSIX_IDENTIFIERS` set before or
+  after loading it. With `KSH_ARRAYS` set at load time no `autosuggest-*` widget was defined, and set
+  later it broke partial accept and strategy fallback (#838, #679, #650, #565, #756). The user's
+  options still apply to wrapped widgets and custom strategies.
 - Widgets whose names start with `_` (for example `_history-complete-older`) are wrapped when they
   are listed in one of the clear, accept, execute or partial-accept arrays; before, every `_`
   widget was skipped (#737, #531).

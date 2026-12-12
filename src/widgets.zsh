@@ -32,7 +32,7 @@ _zsh_autosuggest_clear() {
 	# Remove the suggestion
 	POSTDISPLAY=
 
-	_zsh_autosuggest_invoke_original_widget $@
+	_zsh_autosuggest_invoke_original_widget "$@"
 }
 
 # Modify the buffer and get a new suggestion
@@ -47,7 +47,7 @@ _zsh_autosuggest_modify() {
 	POSTDISPLAY=
 
 	# Original widget may modify the buffer
-	_zsh_autosuggest_invoke_original_widget $@
+	_zsh_autosuggest_invoke_original_widget "$@"
 	retval=$?
 
 	emulate -L zsh
@@ -129,7 +129,7 @@ _zsh_autosuggest_accept() {
 	# If we're not in a valid state to accept a suggestion, just run the
 	# original widget and bail out
 	if (( $CURSOR != $max_cursor_pos || !${#POSTDISPLAY} )); then
-		_zsh_autosuggest_invoke_original_widget $@
+		_zsh_autosuggest_invoke_original_widget "$@"
 		return
 	fi
 
@@ -142,8 +142,11 @@ _zsh_autosuggest_accept() {
 
 	# Run the original widget before manually moving the cursor so that the
 	# cursor movement doesn't make the widget do something unexpected
-	_zsh_autosuggest_invoke_original_widget $@
+	_zsh_autosuggest_invoke_original_widget "$@"
 	retval=$?
+
+	# The original widget ran with the user's options; ours run with zsh's
+	emulate -L zsh
 
 	# Move the cursor to the end of the buffer
 	if [[ "$KEYMAP" = "vicmd" ]]; then
@@ -182,8 +185,11 @@ _zsh_autosuggest_partial_accept() {
 	POSTDISPLAY=
 
 	# Original widget moves the cursor
-	_zsh_autosuggest_invoke_original_widget $@
+	_zsh_autosuggest_invoke_original_widget "$@"
 	retval=$?
+
+	# The original widget ran with the user's options; ours run with zsh's
+	emulate -L zsh
 
 	# Normalize cursor location across vi/emacs modes
 	cursor_loc=$CURSOR
@@ -208,6 +214,9 @@ _zsh_autosuggest_partial_accept() {
 }
 
 () {
+	# The plugin may be loaded with any options set (e.g. KSH_ARRAYS)
+	emulate -L zsh
+
 	typeset -ga _ZSH_AUTOSUGGEST_BUILTIN_ACTIONS
 
 	_ZSH_AUTOSUGGEST_BUILTIN_ACTIONS=(
@@ -228,7 +237,7 @@ _zsh_autosuggest_partial_accept() {
 
 			_zsh_autosuggest_highlight_reset
 
-			_zsh_autosuggest_$action \$@
+			_zsh_autosuggest_$action \"\$@\"
 			retval=\$?
 
 			_zsh_autosuggest_highlight_apply
