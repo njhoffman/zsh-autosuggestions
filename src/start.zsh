@@ -58,6 +58,17 @@ _zsh_autosuggest_line_finish() {
 	_zsh_autosuggest_hide
 }
 
+# With ZSH_AUTOSUGGEST_EMPTY_BUFFER, suggest at a new prompt
+_zsh_autosuggest_line_init() {
+	(( ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} && ! ${+_ZSH_AUTOSUGGEST_DISABLED} )) || return 0
+	[[ -z $BUFFER ]] || return 0
+	[[ -z "$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE" ]] || (( ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE <= 0 )) || return 0
+
+	_zsh_autosuggest_highlight_reset
+	_zsh_autosuggest_fetch
+	_zsh_autosuggest_highlight_apply
+}
+
 # Mark for auto-loading the functions that we use
 autoload -Uz add-zsh-hook add-zle-hook-widget
 
@@ -70,6 +81,8 @@ typeset -g ZSH_AUTOSUGGEST_USE_ASYNC=
 add-zsh-hook precmd _zsh_autosuggest_start
 zle -N _zsh_autosuggest_line_finish
 add-zle-hook-widget line-finish _zsh_autosuggest_line_finish
+zle -N _zsh_autosuggest_line_init
+add-zle-hook-widget line-init _zsh_autosuggest_line_init
 if zle; then
 	_zsh_autosuggest_start
 fi

@@ -79,6 +79,9 @@ _zsh_autosuggest_strategy_completion() {
 	typeset -g suggestion
 	local line REPLY
 
+	# Nothing to complete on an empty line (ZSH_AUTOSUGGEST_EMPTY_BUFFER)
+	[[ -n "$1" ]] || return
+
 	# Exit if we don't have completions
 	whence compdef >/dev/null || return
 

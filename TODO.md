@@ -195,7 +195,7 @@ Categories: bug feature refactor docs test chore perf compat
     Comes for free with the histdb strategy or the directory recorder.
 - [x] **Minimum buffer size.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:28) `ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` (PR #741).
     Reimplement: #741 drops the empty-buffer guard, forks a subshell per key, and its negative specs pass vacuously.
-- [~] **Suggest on an empty buffer.** (p3) [feature] (added 2026-12-11) Opt-in so a custom strategy can suggest at the prompt (#798).
+- [x] **Suggest on an empty buffer.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:45) Opt-in so a custom strategy can suggest at the prompt (#798).
     Needs a zle-line-init fetch and lifting the `$#BUFFER > 0` checks.
 - [x] **Per-strategy highlight style.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:38) An associative array keyed by strategy, not one variable per strategy. `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE_<strategy>` (#600).
     `_zsh_autosuggest_fetch_suggestion` records the strategy that won.

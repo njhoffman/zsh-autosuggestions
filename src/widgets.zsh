@@ -55,7 +55,7 @@ _zsh_autosuggest_disable() {
 _zsh_autosuggest_enable() {
 	unset _ZSH_AUTOSUGGEST_DISABLED
 
-	if (( ${#BUFFER} )); then
+	if (( ${#BUFFER} || ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} )); then
 		_zsh_autosuggest_fetch
 	fi
 }
@@ -125,9 +125,9 @@ _zsh_autosuggest_modify() {
 		return $retval
 	fi
 
-	# Get a new suggestion if the buffer is not empty after modification,
-	# and within the size limits
-	if (( ${#BUFFER} > 0 )); then
+	# Get a new suggestion if the buffer is not empty after modification
+	# (or ZSH_AUTOSUGGEST_EMPTY_BUFFER is set), and within the size limits
+	if (( ${#BUFFER} > 0 || ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} )); then
 		if [[ -n "$ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE" ]] && (( ${#BUFFER} > ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE )); then
 			return $retval
 		fi
@@ -171,7 +171,7 @@ _zsh_autosuggest_suggest() {
 	# The suggestion may be for an older buffer (an async response) or differ
 	# from the buffer in case (ZSH_AUTOSUGGEST_CASE_INSENSITIVE); accepting the
 	# whole of it gives the line as the suggestion has it
-	if [[ -n "$suggestion" ]] && (( ${#BUFFER} )) && _zsh_autosuggest_starts_with "$suggestion" "$BUFFER"; then
+	if [[ -n "$suggestion" ]] && (( ${#BUFFER} || ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} )) && _zsh_autosuggest_starts_with "$suggestion" "$BUFFER"; then
 		_zsh_autosuggest_show "${suggestion:${#BUFFER}}"
 		typeset -g _ZSH_AUTOSUGGEST_FULL="$suggestion"
 		# The strategy that gave it, for ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES

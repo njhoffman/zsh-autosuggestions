@@ -405,7 +405,7 @@ _zsh_autosuggest_disable() {
 _zsh_autosuggest_enable() {
 	unset _ZSH_AUTOSUGGEST_DISABLED
 
-	if (( ${#BUFFER} )); then
+	if (( ${#BUFFER} || ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} )); then
 		_zsh_autosuggest_fetch
 	fi
 }
@@ -475,9 +475,9 @@ _zsh_autosuggest_modify() {
 		return $retval
 	fi
 
-	# Get a new suggestion if the buffer is not empty after modification,
-	# and within the size limits
-	if (( ${#BUFFER} > 0 )); then
+	# Get a new suggestion if the buffer is not empty after modification
+	# (or ZSH_AUTOSUGGEST_EMPTY_BUFFER is set), and within the size limits
+	if (( ${#BUFFER} > 0 || ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} )); then
 		if [[ -n "$ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE" ]] && (( ${#BUFFER} > ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE )); then
 			return $retval
 		fi
@@ -521,7 +521,7 @@ _zsh_autosuggest_suggest() {
 	# The suggestion may be for an older buffer (an async response) or differ
 	# from the buffer in case (ZSH_AUTOSUGGEST_CASE_INSENSITIVE); accepting the
 	# whole of it gives the line as the suggestion has it
-	if [[ -n "$suggestion" ]] && (( ${#BUFFER} )) && _zsh_autosuggest_starts_with "$suggestion" "$BUFFER"; then
+	if [[ -n "$suggestion" ]] && (( ${#BUFFER} || ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} )) && _zsh_autosuggest_starts_with "$suggestion" "$BUFFER"; then
 		_zsh_autosuggest_show "${suggestion:${#BUFFER}}"
 		typeset -g _ZSH_AUTOSUGGEST_FULL="$suggestion"
 		# The strategy that gave it, for ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES
@@ -766,6 +766,9 @@ _zsh_autosuggest_strategy_completion() {
 
 	typeset -g suggestion
 	local line REPLY
+
+	# Nothing to complete on an empty line (ZSH_AUTOSUGGEST_EMPTY_BUFFER)
+	[[ -n "$1" ]] || return
 
 	# Exit if we don't have completions
 	whence compdef >/dev/null || return
@@ -1304,6 +1307,17 @@ _zsh_autosuggest_line_finish() {
 	_zsh_autosuggest_hide
 }
 
+# With ZSH_AUTOSUGGEST_EMPTY_BUFFER, suggest at a new prompt
+_zsh_autosuggest_line_init() {
+	(( ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} && ! ${+_ZSH_AUTOSUGGEST_DISABLED} )) || return 0
+	[[ -z $BUFFER ]] || return 0
+	[[ -z "$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE" ]] || (( ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE <= 0 )) || return 0
+
+	_zsh_autosuggest_highlight_reset
+	_zsh_autosuggest_fetch
+	_zsh_autosuggest_highlight_apply
+}
+
 # Mark for auto-loading the functions that we use
 autoload -Uz add-zsh-hook add-zle-hook-widget
 
@@ -1316,6 +1330,8 @@ typeset -g ZSH_AUTOSUGGEST_USE_ASYNC=
 add-zsh-hook precmd _zsh_autosuggest_start
 zle -N _zsh_autosuggest_line_finish
 add-zle-hook-widget line-finish _zsh_autosuggest_line_finish
+zle -N _zsh_autosuggest_line_init
+add-zle-hook-widget line-init _zsh_autosuggest_line_init
 if zle; then
 	_zsh_autosuggest_start
 fi

@@ -8,8 +8,8 @@ describe 'ZSH_AUTOSUGGEST_COMMAND_STRATEGIES' do
     end
   end
 
-  [[], ['ZSH_AUTOSUGGEST_USE_ASYNC=']].each do |async|
-    context(async.empty? ? 'synchronously' : 'asynchronously') do
+  [['unset ZSH_AUTOSUGGEST_USE_ASYNC'], []].each do |async|
+    context(async.empty? ? 'asynchronously' : 'synchronously') do
       let(:options) { async }
 
       it 'uses the strategies set for a command once its name is complete' do

@@ -9,8 +9,8 @@ describe 'ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES' do
     end
   end
 
-  [[], ['ZSH_AUTOSUGGEST_USE_ASYNC=']].each do |async|
-    context(async.empty? ? 'synchronously' : 'asynchronously') do
+  [['unset ZSH_AUTOSUGGEST_USE_ASYNC'], []].each do |async|
+    context(async.empty? ? 'asynchronously' : 'synchronously') do
       let(:options) { async }
 
       it 'shows a suggestion in the style set for its strategy' do

@@ -116,6 +116,10 @@ Suggestions are fetched asynchronously by default. To disable asynchronous sugge
 
 Widgets are re-bound at a prompt only when a widget or one of the widget lists has changed since the last time. Set `ZSH_AUTOSUGGEST_MANUAL_REBIND` (it can be set to anything) to disable automatic widget re-binding entirely. This saves the check at each prompt, but you'll need to handle re-binding yourself if any of the widget lists change or if you or another plugin wrap any of the autosuggest widgets. To re-bind widgets, run `_zsh_autosuggest_bind_widgets`.
 
+### Suggesting on an empty buffer
+
+Set `ZSH_AUTOSUGGEST_EMPTY_BUFFER` (to any value) to fetch a suggestion at a new prompt and when the line is emptied, with an empty prefix: `history` then suggests the last command, and a custom strategy can suggest whatever fits the context. `completion` suggests nothing there, and `ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` still applies. In asynchronous mode a kill (`kill-whole-line` and the like) does not fetch until the next widget, as for any buffer.
+
 ### Suggesting only paths that exist
 
 Set `ZSH_AUTOSUGGEST_EXISTING_PATHS` (to any value) to skip suggestions whose last word is a path that no longer exists, relative to the current directory. A word counts as a path when it holds a `/`, starts with `~` or `.`, or is the argument of `cd` or `pushd`. `history` and `match_prev_cmd` then fall back to an older match (among the 200 most recent); other strategies give way to the next one. `completion` is not checked.
