@@ -46,7 +46,7 @@ Categories: bug feature refactor docs test chore perf compat
     with `$BUFFER`, trimmed with `${s:$#BUFFER}`) and #865's spec in `spec/integrations/zle_input_stack_spec.rb`, plus a
     spec for a buffer that got shorter. Likely also behind the paste ghosts (#351, #766, #521, #847) and the fast
     Esc+l case (#528): retest those after.
-- [ ] **Suggestion color stays on accepted text.** (p1) [bug] (added 2026-12-11) zsh 5.9 rewrites `region_highlight` entries, so the exact-string removal misses (#698, #688, #820, #559, #789; PR #850).
+- [~] **Suggestion color stays on accepted text.** (p1) [bug] (added 2026-12-11) zsh 5.9 rewrites `region_highlight` entries, so the exact-string removal misses (#698, #688, #820, #559, #789; PR #850).
     `_zsh_autosuggest_highlight_reset` (`src/highlight.zsh`) removes by string; `fg=1` comes back as `fg=red`.
     Tag the entry with `memo=zsh-autosuggestions` on zsh >= 5.9 and remove by memo; keep the string match for older
     zsh. #850 does this with specs (`spec/highlight_spec.rb`); rebase it on the POSIX_IDENTIFIERS item, drop its
@@ -99,7 +99,7 @@ Categories: bug feature refactor docs test chore perf compat
 - [ ] **replace-string loses the command buffer.** (p2) [bug] (added 2026-12-11) The wrapper treats read-from-minibuffer's `zle undo N` as an edit (#848; PR #867).
     Take only #867's widgets.zsh hunk (invoke `*-undo` with args directly) and its spec, on top of #866.
 - [ ] **User options break the plugin's functions.** (p2) [compat] (added 2026-12-11) POSIX_IDENTIFIERS, FORCE_FLOAT, NOUNSET, KSH_ARRAYS (#838, #679, #650, #565, #756; PR #870).
-    First apply #870 (`$#VAR` -> `${#VAR}` everywhere; mechanical, with a test). Then add `emulate -L zsh` to the
+    #870 is applied (0.10.0: `${#VAR}` everywhere, POSIX_IDENTIFIERS spec). Still open: add `emulate -L zsh` to the
     `_zsh_autosuggest_widget_*` wrappers and highlight helpers, but not around the call to the original widget, and
     load the plugin body under `emulate zsh -c` so KSH_ARRAYS at source time cannot drop widget definitions.
 - [ ] **IFS-dependent eval wrapping completion widgets.** (p2) [bug] (added 2026-12-11) `IFS=$'\n'` gives "zle: not enough arguments for -C" (#825, #732, #509; PR #832 is built-file only).
