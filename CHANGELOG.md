@@ -13,6 +13,7 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 - `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES`: strategies for a command, used once its name is typed (#690).
 - `ZSH_AUTOSUGGEST_EXISTING_PATHS`: skip suggestions whose last word is a missing path (#426).
 - `ZSH_AUTOSUGGEST_EMPTY_BUFFER`: suggest at a new prompt and on an emptied line (#798).
+- `autosuggest-next` and `autosuggest-previous` widgets: step through the history matches for the typed text (#781, #675, #652).
 
 ## [0.15.0] - 2026-12-12
 

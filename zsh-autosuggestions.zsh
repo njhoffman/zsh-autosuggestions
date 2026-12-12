@@ -542,6 +542,57 @@ _zsh_autosuggest_full_line() {
 	fi
 }
 
+# Step through the history matches for the typed text (autosuggest-next,
+# autosuggest-previous): most recent first, each once, starting from the
+# suggestion shown. A changed buffer or a newly fetched suggestion starts over.
+_zsh_autosuggest_cycle() {
+	emulate -L zsh
+	setopt EXTENDED_GLOB
+
+	typeset -g _ZSH_AUTOSUGGEST_CYCLE_BUFFER
+	typeset -ga _ZSH_AUTOSUGGEST_CYCLE_LIST
+	typeset -gi _ZSH_AUTOSUGGEST_CYCLE_INDEX
+
+	(( ${+_ZSH_AUTOSUGGEST_DISABLED} )) && return
+	(( ${#BUFFER} || ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} )) || return
+	[[ "$BUFFER" == [[:space:]]* ]] && return
+
+	if [[ "$BUFFER" != "$_ZSH_AUTOSUGGEST_CYCLE_BUFFER" ]] || ! _zsh_autosuggest_showing ||
+		[[ "$_ZSH_AUTOSUGGEST_FULL" != "${_ZSH_AUTOSUGGEST_CYCLE_LIST[_ZSH_AUTOSUGGEST_CYCLE_INDEX + 1]}" ]]; then
+		local pattern="${(b)BUFFER}*"
+		(( ${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE} )) && pattern="(#i)$pattern"
+		[[ -n $ZSH_AUTOSUGGEST_HISTORY_IGNORE ]] && pattern="($pattern)~($ZSH_AUTOSUGGEST_HISTORY_IGNORE)"
+
+		# The suggestion shown first, then the 500 most recent matches
+		local -a list
+		local candidate
+		_zsh_autosuggest_showing && list=("$_ZSH_AUTOSUGGEST_FULL")
+		for candidate in "${(@)${(@v)history[(R)$~pattern]}[1,500]}"; do
+			_zsh_autosuggest_paths_exist "$candidate" && list+=("$candidate")
+		done
+		_ZSH_AUTOSUGGEST_CYCLE_LIST=("${(@u)list}")
+		_ZSH_AUTOSUGGEST_CYCLE_BUFFER=$BUFFER
+		_ZSH_AUTOSUGGEST_CYCLE_INDEX=0
+	fi
+
+	local -i n=${#_ZSH_AUTOSUGGEST_CYCLE_LIST}
+	(( n )) || return
+
+	# Drop a request still running, so its response can't replace the choice
+	(( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )) && _zsh_autosuggest_async_cancel
+
+	_ZSH_AUTOSUGGEST_CYCLE_INDEX=$(( (_ZSH_AUTOSUGGEST_CYCLE_INDEX + $1 + n) % n ))
+	_zsh_autosuggest_suggest "${_ZSH_AUTOSUGGEST_CYCLE_LIST[_ZSH_AUTOSUGGEST_CYCLE_INDEX + 1]}" history
+}
+
+_zsh_autosuggest_next() {
+	_zsh_autosuggest_cycle 1
+}
+
+_zsh_autosuggest_previous() {
+	_zsh_autosuggest_cycle -1
+}
+
 # Accept the entire suggestion
 _zsh_autosuggest_accept() {
 	local -i retval max_cursor_pos=${#BUFFER}
@@ -662,6 +713,8 @@ _zsh_autosuggest_partial_accept() {
 		enable
 		disable
 		toggle
+		next
+		previous
 	)
 
 	local action

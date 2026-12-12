@@ -154,6 +154,8 @@ This plugin provides a few widgets that you can use with `bindkey`:
 5. `autosuggest-disable`: Disables suggestions.
 6. `autosuggest-enable`: Re-enables suggestions.
 7. `autosuggest-toggle`: Toggles between enabled/disabled suggestions.
+8. `autosuggest-next`: Shows the next older history match for the typed text, each command once, wrapping around (respects `ZSH_AUTOSUGGEST_HISTORY_IGNORE`, `ZSH_AUTOSUGGEST_CASE_INSENSITIVE` and `ZSH_AUTOSUGGEST_EXISTING_PATHS`). Typing starts over.
+9. `autosuggest-previous`: Steps back through the same matches.
 
 For example, this would bind <kbd>ctrl</kbd> + <kbd>space</kbd> to accept the current suggestion.
 

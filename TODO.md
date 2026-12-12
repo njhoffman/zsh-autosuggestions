@@ -188,7 +188,7 @@ Categories: bug feature refactor docs test chore perf compat
     History strategies use `(#i)`; the completion strategy keeps the user's matcher-list. Accepting must take the
     suggestion's case for the typed part, since `_zsh_autosuggest_suggest` strips `${suggestion#$BUFFER}`. Do not
     take #818 as is: it breaks multi-line suggestions by changing the async framing.
-- [~] **Cycle through alternative suggestions.** (p3) [feature] (added 2026-12-11) `autosuggest-next`/`autosuggest-previous` widgets (#781, #675, #652; m-lima fork, closed PR #839).
+- [x] **Cycle through alternative suggestions.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:47) Over $history directly (500 most recent matches, deduplicated); no default key binding. `autosuggest-next`/`autosuggest-previous` widgets (#781, #675, #652; m-lima fork, closed PR #839).
     Offset into `${(k)history[(R)$pattern]}` with dedupe, reset on modify. #839 used `$(fc -ln)`, which lists only the
     last 16 events; m-lima's version loses whitespace in async mode.
 - [~] **Skip failed commands.** (p3) [feature] (added 2026-12-11) Needs exit status per history entry (#855, #546).
