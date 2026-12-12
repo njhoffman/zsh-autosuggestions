@@ -22,3 +22,28 @@ describe 'using `zle -U`' do
     end
   end
 end
+
+describe 'handling queued input after modifying the buffer' do
+  it 'does not restore a stale suggestion when more input is pending' do
+    with_history('echo hello world') do
+      session.send_string('echo h')
+      wait_for { session.content(esc_seqs: true) }.to match(/echo h.*world/)
+
+      session.send_keys('x', 'right', 'enter')
+
+      wait_for { session.content }.to include("hx\n")
+      expect(session.content).not_to include('hxello world')
+    end
+  end
+
+  it 'keeps the suggestion when the buffer is still a prefix of it' do
+    with_history('echo hello world') do
+      session.send_string('echo hel')
+      wait_for { session.content(esc_seqs: true) }.to match(/echo hel.*world/)
+
+      session.send_keys('BSpace', 'right', 'enter')
+
+      wait_for { session.content }.to end_with("hello world")
+    end
+  end
+end

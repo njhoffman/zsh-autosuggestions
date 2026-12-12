@@ -39,7 +39,7 @@ Categories: bug feature refactor docs test chore perf compat
 
 ## 2. Suggestion correctness
 
-- [ ] **Stale suggestion kept when keys arrive together.** (p1) [bug] (added 2026-12-11) Can run a different command than the one typed (#862; PRs #869, #865).
+- [x] **Stale suggestion kept when keys arrive together.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 22:57) Can run a different command than the one typed (#862; PRs #869, #865).
     `_zsh_autosuggest_modify` (`src/widgets.zsh`) restores `orig_postdisplay` whenever `PENDING`/`KEYS_QUEUED_COUNT`
     is non-zero, even when the widget changed the buffer: `echo hx` + Right + Enter in one burst runs
     `echo hxello world`. Take #869's logic (keep the suggestion only while `orig_buffer$orig_postdisplay` still starts

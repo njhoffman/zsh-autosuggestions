@@ -54,7 +54,13 @@ _zsh_autosuggest_modify() {
 
 	# Don't fetch a new suggestion if there's more input to be read immediately
 	if (( $PENDING > 0 || $KEYS_QUEUED_COUNT > 0 )); then
-		POSTDISPLAY="$orig_postdisplay"
+		# Keep the old suggestion only while the buffer is still a prefix of
+		# it; restoring it after any other edit would let a queued accept
+		# append stale text and run a different command
+		local orig_suggestion="$orig_buffer$orig_postdisplay"
+		if [[ -n "$orig_postdisplay" && "$orig_suggestion" = "$BUFFER"* ]]; then
+			POSTDISPLAY="${orig_suggestion:${#BUFFER}}"
+		fi
 		return $retval
 	fi
 

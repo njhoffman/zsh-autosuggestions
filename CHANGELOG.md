@@ -8,6 +8,11 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Fixed
+- Keys typed in a burst no longer bring back a stale suggestion after an edit: typing `x`, Right and
+  Enter together after `echo h` ran `echo hxello world` instead of `echo hx`. The suggestion is kept
+  only while the buffer is still a prefix of it (#862; from upstream PRs #869 and #865).
+
 ## [0.9.0] - 2026-12-11
 
 ### Changed
