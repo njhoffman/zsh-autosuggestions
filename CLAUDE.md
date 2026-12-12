@@ -47,5 +47,6 @@ Personal fork of [zsh-users/zsh-autosuggestions](https://github.com/zsh-users/zs
 - Version lives in `VERSION` (with a leading `v`, as upstream writes it; it ends up in the
   built file's header). Tags are annotated `vX.Y.Z`.
 - Upstream tags (v0.7.1 and earlier) are fetched from `upstream`; never push upstream's tags to `origin`.
-- CHANGELOG.md is Keep a Changelog; TODO.md is the backlog, including triaged upstream
+- CHANGELOG.md is Keep a Changelog, ending in link references: a release adds its `[X.Y.Z]:` compare
+  link and moves `[Unreleased]:` to compare from its tag. TODO.md is the backlog, including triaged upstream
   issues, PRs and fork changes (numbers refer to zsh-users/zsh-autosuggestions).

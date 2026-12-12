@@ -33,7 +33,7 @@ A command line that starts with a space gets no suggestion: the space marks a co
 
 You may want to override the default global config variables. Default values of these variables can be found [here](src/config.zsh), except `ZSH_AUTOSUGGEST_USE_ASYNC`, which [src/start.zsh](src/start.zsh) sets when the plugin is sourced (see [Asynchronous Mode](#asynchronous-mode)).
 
-**Note:** If you are using Oh My Zsh, you can put this configuration in a file in the `$ZSH_CUSTOM` directory. See their comments on [overriding internals](https://github.com/robbyrussell/oh-my-zsh/wiki/Customization#overriding-internals).
+**Note:** If you are using Oh My Zsh, you can put this configuration in a file in the `$ZSH_CUSTOM` directory. See their comments on [overriding internals](https://github.com/ohmyzsh/ohmyzsh/wiki/Customization#overriding-internals).
 
 
 ### Suggestion Highlight Style
@@ -62,7 +62,7 @@ For more info, read the Character Highlighting section of the zsh manual: `man z
 `ZSH_AUTOSUGGEST_STRATEGY` is an array that specifies how suggestions should be generated. The strategies in the array are tried successively until a suggestion is found. These built-in strategies are available:
 
 - `history`: Chooses the most recent match from history.
-- `completion`: Chooses a suggestion based on what tab-completion would suggest. (requires `zpty` module, which is included with zsh since 4.0.1)
+- `completion`: Chooses a suggestion based on what tab-completion would suggest. (uses the `zsh/zpty` module, which comes with zsh)
 - `match_prev_cmd`: Like `history`, but chooses the most recent match whose preceding history item matches the most recently executed command ([more info](src/strategies/match_prev_cmd.zsh)). Note that this strategy won't work as expected with ZSH options that don't preserve the history order such as `HIST_IGNORE_ALL_DUPS` or `HIST_EXPIRE_DUPS_FIRST`. It looks at the 200 most recent matches; set `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS` to another number, to `-1` for all of them, or to `0` to always suggest the latest match.
 - `directory`: Chooses the most recent match run in the current directory, else in a directory below it. It reads the command recorder (see [Recording directories and exit status](#recording-directories-and-exit-status)), so it knows only commands run since you started using it.
 - `histdb_top_recent`, `histdb_recent_here`, `histdb_frequent_any`: Suggest from the database of [zsh-histdb](https://github.com/larkery/zsh-histdb), which records each command's directory, host and exit status. They need zsh-histdb loaded and give no suggestion without it ([more info](src/strategies/histdb.zsh)):
@@ -102,7 +102,7 @@ The original widget a wrapper calls is kept under the name `$ZSH_AUTOSUGGEST_ORI
 
 ### Ignoring case
 
-Set `ZSH_AUTOSUGGEST_CASE_INSENSITIVE` (to any value, even empty) to match the typed text against history regardless of case, in the `history`, `match_prev_cmd` and `histdb_*` strategies. The suggestion is shown after the text as you typed it; accepting the whole suggestion gives the line as it is in history, while a partial accept keeps your typing.
+Set `ZSH_AUTOSUGGEST_CASE_INSENSITIVE` (to any value, even empty) to match the typed text against history regardless of case, in the `history`, `match_prev_cmd`, `directory` and `histdb_*` strategies. The suggestion is shown after the text as you typed it; accepting the whole suggestion gives the line as it is in history, while a partial accept keeps your typing.
 
 ### Disabling suggestion for small or large buffers
 
@@ -137,7 +137,7 @@ Set `ZSH_AUTOSUGGEST_SKIP_FAILED` (to any value) to skip suggestions whose last 
 
 Set `ZSH_AUTOSUGGEST_HISTORY_IGNORE` to a [glob pattern](http://zsh.sourceforge.net/Doc/Release/Expansion.html#Glob-Operators) to prevent offering suggestions for history entries that match the pattern. For example, set it to `"cd *"` to never suggest any `cd` commands from history. Or set to `"?(#c50,)"` to never suggest anything 50 characters or longer.
 
-**Note:** This only affects the `history` and `match_prev_cmd` suggestion strategies.
+**Note:** This affects the `history`, `match_prev_cmd` and `directory` strategies, and `autosuggest-next`/`autosuggest-previous`.
 
 ### Skipping completion suggestions for certain cases
 

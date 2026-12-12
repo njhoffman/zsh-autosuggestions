@@ -25,13 +25,19 @@ test-zsh VERSION:
     docker build --build-arg TEST_ZSH_VERSION={{VERSION}} -t zsh-autosuggestions-test:{{VERSION}} .
     docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/zsh-autosuggestions" zsh-autosuggestions-test:{{VERSION}} make test
 
-# Fail when the committed zsh-autosuggestions.zsh does not match src/
+# Fail when zsh-autosuggestions.zsh does not match src/ (built to a temporary
+# file, so the checked-in file is left alone; CI checks the committed one)
 check-built:
-    make -B
-    git diff --exit-code -- zsh-autosuggestions.zsh || { echo "zsh-autosuggestions.zsh is out of date: run make and commit it" >&2; exit 1; }
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp=$(mktemp)
+    trap 'rm -f "$tmp"' EXIT
+    make -s -B PLUGIN_TARGET="$tmp" "$tmp"
+    cmp -s "$tmp" zsh-autosuggestions.zsh || { echo "zsh-autosuggestions.zsh is out of date: run make (and commit it)" >&2; exit 1; }
 
 # Parse every zsh and Ruby file, shellcheck the scripts, and check the built file
 lint: check-built
+    make -s check-src
     for f in src/*.zsh src/strategies/*.zsh zsh-autosuggestions.zsh zsh-autosuggestions.plugin.zsh; do zsh -n "$f"; done
     for f in spec/*.rb spec/*/*.rb; do ruby -c "$f" >/dev/null; done
     shellcheck install_test_zsh.sh

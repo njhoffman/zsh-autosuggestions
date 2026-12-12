@@ -236,7 +236,7 @@ neighbouring plugins.
     `ruby:3.3-alpine` base and unpinned apk packages drift under a cache key that doesn't change; running `make test`
     in the image leaves root-owned files in vendor/plugins on the host (run as the host uid); shellcheck and
     `ruby -c` in `just lint`.
-- [ ] **Docs and build nits.** (p3) [docs] (added 2026-12-12) README says HISTORY_IGNORE affects only history and match_prev_cmd
+- [x] **Docs and build nits.** (p3) [docs] (added 2026-12-12) (done 2026-12-12 09:38) README says HISTORY_IGNORE affects only history and match_prev_cmd
     (directory and autosuggest-next too), CASE_INSENSITIVE omits directory, zpty "since 4.0.1" is noise, the Oh My
     Zsh link is the old wiki; CHANGELOG lacks link references; `.rubocop.yml` is dead (no rubocop, removed cop
     names); blank LICENSE lines become `# ` with a trailing space in the header; a new `src/*.zsh` missing from the

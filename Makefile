@@ -26,12 +26,19 @@ export BUNDLE_PATH ?= $(CURDIR)/vendor/bundle
 all: $(PLUGIN_TARGET)
 
 $(PLUGIN_TARGET): $(HEADER_FILES) $(SRC_FILES)
-	cat $(HEADER_FILES) | sed -e 's/^/# /g' > $@
+	cat $(HEADER_FILES) | sed -e 's/^/# /g' -e 's/ $$//' > $@
 	cat $(SRC_FILES) >> $@
 
 .PHONY: clean
 clean:
-	rm $(PLUGIN_TARGET)
+	rm -f $(PLUGIN_TARGET)
+
+# Fail when a file in src/ is missing from SRC_FILES (it would be left out of
+# the built file)
+.PHONY: check-src
+check-src:
+	@missing="$(filter-out $(wildcard $(SRC_FILES)),$(wildcard $(SRC_DIR)/*.zsh $(SRC_DIR)/strategies/*.zsh))"; \
+		test -z "$$missing" || { echo "not in SRC_FILES in the Makefile: $$missing" >&2; exit 1; }
 
 .PHONY: deps
 deps: plugins
