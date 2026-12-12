@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-11
+
 ### Changed
 - Widgets are re-bound at a prompt only when a widget or one of the widget lists changed since the
   last time, instead of at every prompt: 9.6 ms down to 0.8 ms per prompt with 598 widgets defined
