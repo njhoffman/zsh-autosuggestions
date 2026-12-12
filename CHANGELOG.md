@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.17.6] - 2026-12-12
+
 ### Changed
 - `match_prev_cmd` checks the newest 128 history events one by one before scanning the whole history: a recent
   match that followed the previous command takes 0.1 ms instead of 11 ms at 50k entries.
