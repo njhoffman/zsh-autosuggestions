@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.17.8] - 2026-12-12
+
 ### Fixed
 - A line restored by `push-line`, or given with `print -z`, gets a suggestion at the next prompt.
 - With `ZSH_AUTOSUGGEST_EMPTY_BUFFER`, `Down` back to the empty line suggests again.
@@ -550,7 +552,8 @@ documentation changes).
 ### Changed
 - Start of changelog.
 
-[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.7...HEAD
+[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.8...HEAD
+[0.17.8]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.7...v0.17.8
 [0.17.7]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.6...v0.17.7
 [0.17.6]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.5...v0.17.6
 [0.17.5]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.4...v0.17.5
