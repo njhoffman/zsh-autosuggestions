@@ -37,7 +37,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
 - [x] **Leading whitespace suggests odd history.** (p3) [bug] (added 2026-12-11) (done 2026-12-12 04:59) A leading space matches entries that start with a space (#558, #480, #553).
     Options: no suggestion while the buffer is only whitespace, and an opt-in to match ignoring leading spaces
     (HIST_IGNORE_SPACE users).
-- [ ] **Holding Enter prints blank lines.** (p3) [bug] (added 2026-12-11) Probably the `zle -R` the clear wrapper issues after accept-line under key repeat (#821).
+- [~] **Holding Enter prints blank lines.** (p3) [bug] (added 2026-12-11) Probably the `zle -R` the clear wrapper issues after accept-line under key repeat (#821).
     Check whether skipping `zle -R` for accept-line fixes it.
     Not reproduced (2026-12-12): zsh 5.9 in tmux, 40 Enters in a burst and at 10 and 30 ms intervals print the
     same prompts with and without the plugin. Likely terminal-specific (the report is NixOS 25.05); check in a real terminal.
@@ -159,9 +159,9 @@ neighbouring plugins.
 
 ## 12. Features (review 2026-12-12)
 
-- [ ] **Unambiguous-only completion.** (p3) [feature] (added 2026-12-12) #512: an opt-in that uses `compstate[unambiguous]`
+- [~] **Unambiguous-only completion.** (p3) [feature] (added 2026-12-12) #512: an opt-in that uses `compstate[unambiguous]`
     instead of inserting the first match.
-- [ ] **Less specific suggestions.** (p3) [feature] (added 2026-12-12) #705: suggest only to the end of the next word, or the
+- [x] **Less specific suggestions.** (p3) [feature] (added 2026-12-12) (done 2026-12-12 14:01) ZSH_AUTOSUGGEST_COMMON_PREFIX (chosen over a next-word cut: the issue asks for the shared part): the history strategy suggests what the 10 (or N) newest distinct usable matches in the last 128 commands share beyond the typed text; typing or accepting that part fetches the newest in full. #705: suggest only to the end of the next word, or the
     common prefix of the matches.
 - [x] **Suggest within a pipeline.** (p3) [feature] (added 2026-12-12) (done 2026-12-12 13:51) New `pipe` strategy: after a top-level |, the rest of the newest pipeline whose segment after a pipe starts with the typed text, up to ; && || or newline. 128-event scan then one (r) lookup; miss cache (a miss costs 14 ms at 50k, then 0.05 ms). HISTORY_IGNORE, CASE_INSENSITIVE (history's case), filters. #784: after `|`, match against earlier pipe segments.
 - [x] **Command strategies see through prefixes.** (p3) [feature] (added 2026-12-12) (done 2026-12-12 11:53) _zsh_autosuggest_command_name walks the (z) words typed in full: an exact key wins, else past assignments, precommand modifiers, sudo/doas/env/nice/nohup/time with options, and aliases (5 levels). sudo -u USER hides the command (documented). `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES` keys

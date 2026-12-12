@@ -127,7 +127,10 @@ _zsh_autosuggest_modify() {
 	fi
 
 	# Optimize if manually typing in the suggestion or if buffer hasn't changed
-	if [[ "$BUFFER" = "$orig_buffer"* && "$orig_postdisplay" = "${BUFFER:${#orig_buffer}}"* ]]; then
+	# (but fetch once it is typed to its end with ZSH_AUTOSUGGEST_COMMON_PREFIX:
+	# it may have been the shared part of longer matches)
+	if [[ "$BUFFER" = "$orig_buffer"* && "$orig_postdisplay" = "${BUFFER:${#orig_buffer}}"* ]] &&
+		! (( ${+ZSH_AUTOSUGGEST_COMMON_PREFIX} && ${#orig_postdisplay} && ${#BUFFER} - ${#orig_buffer} == ${#orig_postdisplay} )); then
 		_zsh_autosuggest_show "${orig_postdisplay:$((${#BUFFER} - ${#orig_buffer}))}"
 		return $retval
 	fi
@@ -325,6 +328,10 @@ _zsh_autosuggest_accept() {
 	else
 		CURSOR=${#BUFFER}
 	fi
+
+	# What was accepted may be the shared part of longer matches
+	# (ZSH_AUTOSUGGEST_COMMON_PREFIX): suggest the rest
+	(( ${+ZSH_AUTOSUGGEST_COMMON_PREFIX} && ! ${+_ZSH_AUTOSUGGEST_DISABLED} )) && _zsh_autosuggest_fetch
 
 	return $retval
 }

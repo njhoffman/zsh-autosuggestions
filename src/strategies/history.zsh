@@ -6,6 +6,29 @@
 # prefix.
 #
 
+# Set suggestion to what matches $2... share beyond the typed text $1, or,
+# when they share nothing more (or there is one), to the newest, $2
+_zsh_autosuggest_history_common() {
+	emulate -L zsh +o xtrace
+
+	typeset -g suggestion=$2
+	local typed=$1 shared=$2 match
+	shift 2
+	local -i i
+	for match in "$@"; do
+		for (( i = 1; i <= ${#shared} && i <= ${#match}; i++ )); do
+			if (( ${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE} )); then
+				[[ ${(L)shared[i]} == ${(L)match[i]} ]] || break
+			else
+				[[ ${shared[i]} == ${match[i]} ]] || break
+			fi
+		done
+		shared=${shared[1,i-1]}
+		(( ${#shared} > ${#typed} )) || return 0
+	done
+	suggestion=$shared
+}
+
 _zsh_autosuggest_strategy_history() {
 	# Reset options to defaults and enable LOCAL_OPTIONS
 	emulate -L zsh +o xtrace
@@ -41,15 +64,32 @@ _zsh_autosuggest_strategy_history() {
 	# The 128 most recent entries one by one first: any access to the whole of
 	# $history costs time in proportion to its size even when the match is the
 	# latest entry, while a lookup by event number is cheap
-	local -i histnum stop=$(( HISTCMD - 128 ))
+	#
+	# With ZSH_AUTOSUGGEST_COMMON_PREFIX, collect the most recent distinct
+	# matches there instead, to suggest what they share
+	local -i histnum stop=$(( HISTCMD - 128 )) common=0
+	if (( ${+ZSH_AUTOSUGGEST_COMMON_PREFIX} )); then
+		common=10
+		[[ $ZSH_AUTOSUGGEST_COMMON_PREFIX == <2-> ]] && common=$ZSH_AUTOSUGGEST_COMMON_PREFIX
+	fi
 	local entry
+	local -a matches
 	for (( histnum = HISTCMD; histnum > stop && histnum > 0; histnum-- )); do
 		entry="${history[$histnum]-}"
 		[[ -n "$entry" && "$entry" == $~pattern ]] || continue
+		(( common )) && (( ${matches[(Ie)$entry]} )) && continue
 		_zsh_autosuggest_usable "$entry" || continue
-		suggestion=$entry
-		return
+		if (( ! common )); then
+			suggestion=$entry
+			return
+		fi
+		matches+=("$entry")
+		(( $#matches < common )) || break
 	done
+	if (( $#matches )); then
+		_zsh_autosuggest_history_common "$1" "${(@)matches}"
+		return
+	fi
 
 	# Give the first history item matching the pattern as the suggestion
 	# - (r) subscript flag makes the pattern match on values

@@ -107,6 +107,10 @@ The original widget a wrapper calls is kept under the name `$ZSH_AUTOSUGGEST_ORI
 
 Set `ZSH_AUTOSUGGEST_CASE_INSENSITIVE` (to any value, even empty) to match the typed text against history regardless of case, in the `history`, `match_prev_cmd`, `directory`, `pipe` and `histdb_*` strategies. The suggestion is shown after the text as you typed it; accepting the whole suggestion gives the line as it is in history, while a partial accept keeps your typing.
 
+### Suggesting only what recent commands share
+
+Set `ZSH_AUTOSUGGEST_COMMON_PREFIX` (to any value) to have the `history` strategy suggest only what the most recent matches have in common, when that goes beyond what you typed (#705). After `git checkout -b 'branch-x'`, `git checkout -b 'fix-y'` and `git checkout -b 'docs-z'`, typing `git c` suggests `git checkout -b '`; once you type or accept that part, the newest match is suggested in full. It compares the 10 most recent distinct matches among the last 128 commands, or as many as the option says when set to a number of at least 2. The shared part can end inside a word: after `git checkout` and `git cherry-pick`, `git c` suggests `git che`. `autosuggest-next`/`autosuggest-previous` still step through whole matches.
+
 ### Disabling suggestion for small or large buffers
 
 Set `ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE` to an integer value to disable autosuggestion for large buffers. The default is unset, which means that autosuggestion will be tried for any buffer size. Recommended value is 20.

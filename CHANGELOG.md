@@ -8,6 +8,10 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Added
+- `ZSH_AUTOSUGGEST_COMMON_PREFIX` (#705): the `history` strategy suggests only what the recent matches share beyond the
+  typed text (`git checkout -b '`), then the newest match in full once that part is typed or accepted.
+
 ## [0.20.0] - 2026-12-12
 
 ### Added
