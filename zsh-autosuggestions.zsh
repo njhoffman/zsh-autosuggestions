@@ -50,6 +50,11 @@ typeset -g ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
 (( ! ${+ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX} )) &&
 typeset -g ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX=autosuggest-orig-
 
+# Where the command recorder keeps each command's directory and exit status
+# (the directory strategy and ZSH_AUTOSUGGEST_SKIP_FAILED)
+(( ! ${+ZSH_AUTOSUGGEST_RECORDER_FILE} )) &&
+typeset -g ZSH_AUTOSUGGEST_RECORDER_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh-autosuggestions/commands"
+
 # Strategies to use to fetch a suggestion
 # Will try each strategy in order until a suggestion is returned
 (( ! ${+ZSH_AUTOSUGGEST_STRATEGY} )) && {
@@ -568,7 +573,7 @@ _zsh_autosuggest_cycle() {
 		local candidate
 		_zsh_autosuggest_showing && list=("$_ZSH_AUTOSUGGEST_FULL")
 		for candidate in "${(@)${(@v)history[(R)$~pattern]}[1,500]}"; do
-			_zsh_autosuggest_paths_exist "$candidate" && list+=("$candidate")
+			_zsh_autosuggest_usable "$candidate" && list+=("$candidate")
 		done
 		_ZSH_AUTOSUGGEST_CYCLE_LIST=("${(@u)list}")
 		_ZSH_AUTOSUGGEST_CYCLE_BUFFER=$BUFFER
@@ -741,6 +746,141 @@ _zsh_autosuggest_partial_accept() {
 }
 
 #--------------------------------------------------------------------#
+# Command Recorder                                                   #
+#--------------------------------------------------------------------#
+# Records each command with its directory and exit status, for the
+# `directory` strategy and ZSH_AUTOSUGGEST_SKIP_FAILED. One line per
+# command in ZSH_AUTOSUGGEST_RECORDER_FILE: STATUS<TAB>DIR<TAB>COMMAND,
+# newlines (and tabs in DIR) stored as \x1e. The lines are kept in
+# memory, oldest first, and searched with patterns; the file is read
+# again only when another shell has changed it.
+
+# The separator newlines are stored as
+typeset -g _ZSH_AUTOSUGGEST_RS=$'\x1e'
+
+# True if something uses the records: the `directory` strategy (in
+# ZSH_AUTOSUGGEST_STRATEGY or ZSH_AUTOSUGGEST_COMMAND_STRATEGIES) or
+# ZSH_AUTOSUGGEST_SKIP_FAILED
+_zsh_autosuggest_recorder_wanted() {
+	(( ${+ZSH_AUTOSUGGEST_SKIP_FAILED} )) && return 0
+	local -a used
+	used=(${=ZSH_AUTOSUGGEST_STRATEGY})
+	if [[ ${(t)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES-} == association* ]]; then
+		used+=(${=${(v)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES}})
+	fi
+	(( ${used[(I)directory]} ))
+}
+
+# REPLY: $1 as it is stored (newlines and tabs as \x1e for a directory,
+# newlines only for a command, $2 = dir)
+_zsh_autosuggest_recorder_encode() {
+	REPLY=${1//$'\n'/$_ZSH_AUTOSUGGEST_RS}
+	[[ -n $2 ]] && REPLY=${REPLY//$'\t'/$_ZSH_AUTOSUGGEST_RS}
+	return 0
+}
+
+# Read the file into memory, trimming it when it has grown past twice
+# ZSH_AUTOSUGGEST_RECORDER_SIZE
+_zsh_autosuggest_recorder_load() {
+	emulate -L zsh
+
+	typeset -ga _ZSH_AUTOSUGGEST_RECORDS
+	typeset -g _ZSH_AUTOSUGGEST_RECORDER_MTIME
+	local file=$ZSH_AUTOSUGGEST_RECORDER_FILE
+
+	_ZSH_AUTOSUGGEST_RECORDS=()
+	[[ -r $file ]] || return 0
+
+	zmodload zsh/mapfile 2>/dev/null &&
+		_ZSH_AUTOSUGGEST_RECORDS=("${(@f)mapfile[$file]}") ||
+		_ZSH_AUTOSUGGEST_RECORDS=("${(@f)$(<$file)}")
+	_ZSH_AUTOSUGGEST_RECORDS=("${(@)_ZSH_AUTOSUGGEST_RECORDS:#}")
+
+	local -i size=10000
+	[[ $ZSH_AUTOSUGGEST_RECORDER_SIZE == <1-> ]] && size=$ZSH_AUTOSUGGEST_RECORDER_SIZE
+	if (( ${#_ZSH_AUTOSUGGEST_RECORDS} > 2 * size )); then
+		_ZSH_AUTOSUGGEST_RECORDS=("${(@)_ZSH_AUTOSUGGEST_RECORDS[-size,-1]}")
+		builtin print -rl -- "${(@)_ZSH_AUTOSUGGEST_RECORDS}" >| $file
+	fi
+
+	_zsh_autosuggest_recorder_mtime
+	_ZSH_AUTOSUGGEST_RECORDER_MTIME=$REPLY
+}
+
+# REPLY: the file's modification time and size (mtime has one-second
+# resolution), empty if it has none
+_zsh_autosuggest_recorder_mtime() {
+	REPLY=
+	zmodload -F zsh/stat b:zstat 2>/dev/null || return 0
+	local -A st
+	zstat -H st -- "$ZSH_AUTOSUGGEST_RECORDER_FILE" 2>/dev/null && REPLY="${st[mtime]}:${st[size]}"
+	return 0
+}
+
+# Remember the command about to run and where (preexec)
+_zsh_autosuggest_recorder_preexec() {
+	emulate -L zsh
+
+	typeset -g _ZSH_AUTOSUGGEST_RECORDER_PENDING=
+
+	# Only while the shell keeps a history file (so not in shells that keep
+	# none, such as test shells), and only commands history would keep
+	[[ -n $HISTFILE && -n $1 && $1 != [[:space:]]* ]] || return 0
+	_zsh_autosuggest_recorder_wanted || return 0
+
+	local dir cmd
+	_zsh_autosuggest_recorder_encode "$PWD" dir; dir=$REPLY
+	_zsh_autosuggest_recorder_encode "${1%$'\n'}"; cmd=$REPLY
+	_ZSH_AUTOSUGGEST_RECORDER_PENDING="$dir"$'\t'"$cmd"
+}
+
+# Record the command that just ran with its status (precmd, first)
+_zsh_autosuggest_recorder_precmd() {
+	local -i exit_status=$?
+
+	emulate -L zsh
+
+	(( ${+_ZSH_AUTOSUGGEST_RECORDS} )) || {
+		_zsh_autosuggest_recorder_wanted && [[ -n $HISTFILE ]] || return 0
+		_zsh_autosuggest_recorder_load
+	}
+
+	# Another shell wrote to the file: read it again
+	_zsh_autosuggest_recorder_mtime
+	[[ $REPLY != "$_ZSH_AUTOSUGGEST_RECORDER_MTIME" ]] && _zsh_autosuggest_recorder_load
+
+	[[ -n ${_ZSH_AUTOSUGGEST_RECORDER_PENDING-} ]] || return 0
+
+	local line="$exit_status"$'\t'"$_ZSH_AUTOSUGGEST_RECORDER_PENDING"
+	_ZSH_AUTOSUGGEST_RECORDER_PENDING=
+	_ZSH_AUTOSUGGEST_RECORDS+=("$line")
+
+	local file=$ZSH_AUTOSUGGEST_RECORDER_FILE
+	if [[ ! -d ${file:h} ]]; then
+		zmodload -F zsh/files b:zf_mkdir 2>/dev/null && zf_mkdir -p -- ${file:h} 2>/dev/null ||
+			command mkdir -p -- ${file:h} 2>/dev/null
+	fi
+	builtin print -r -- "$line" >> $file 2>/dev/null
+
+	_zsh_autosuggest_recorder_mtime
+	_ZSH_AUTOSUGGEST_RECORDER_MTIME=$REPLY
+}
+
+# True if the last recorded run of command $1 failed
+_zsh_autosuggest_recorder_failed() {
+	emulate -L zsh
+	setopt EXTENDED_GLOB
+
+	(( ${#_ZSH_AUTOSUGGEST_RECORDS} )) || return 1
+
+	local tab=$'\t'
+	_zsh_autosuggest_recorder_encode "$1"
+	local pattern="<->${tab}[^${tab}]#${tab}${(b)REPLY}"
+	local last=${_ZSH_AUTOSUGGEST_RECORDS[(R)$pattern]}
+	[[ -n $last && ${last%%$tab*} != 0 ]]
+}
+
+#--------------------------------------------------------------------#
 # Completion Suggestion Strategy                                     #
 #--------------------------------------------------------------------#
 # Fetches a suggestion from the completion engine
@@ -861,6 +1001,54 @@ _zsh_autosuggest_strategy_completion() {
 		# Destroy the pty
 		zpty -d $ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME
 	}
+}
+
+#--------------------------------------------------------------------#
+# Directory Suggestion Strategy                                      #
+#--------------------------------------------------------------------#
+# Suggests the most recent command matching the prefix that was run in
+# the current directory, else in a directory below it, from the
+# command recorder (src/recorder.zsh). Gives nothing for commands run
+# before the recorder was in use.
+
+_zsh_autosuggest_strategy_directory() {
+	# Reset options to defaults and enable LOCAL_OPTIONS
+	emulate -L zsh
+
+	# Enable the (x~y) and # glob operators
+	setopt EXTENDED_GLOB
+
+	typeset -g suggestion=
+
+	(( ${#_ZSH_AUTOSUGGEST_RECORDS} )) || return
+
+	local tab=$'\t' dir prefix
+	_zsh_autosuggest_recorder_encode "$PWD" dir; dir=${(b)REPLY}
+	_zsh_autosuggest_recorder_encode "$1"; prefix="${(b)REPLY}*"
+	(( ${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE} )) && prefix="(#i)$prefix"
+
+	# This directory, then those below it
+	local -a places
+	places=("$dir" "${dir%/}/[^$tab]##")
+
+	local place pattern cmd
+	local -i i tries n=${#_ZSH_AUTOSUGGEST_RECORDS}
+	for place in $places; do
+		pattern="<->$tab$place$tab$prefix"
+		i=$(( n + 1 ))
+		# The 200 most recent matches here, newest first: each search goes
+		# back from just before the last match (b:N:), without copying
+		for (( tries = 0; tries < 200 && i > 1; tries++ )); do
+			i=${_ZSH_AUTOSUGGEST_RECORDS[(Ib:i-1:)$pattern]}
+			(( i )) || break
+			cmd=${_ZSH_AUTOSUGGEST_RECORDS[i]#*$tab*$tab}
+			cmd=${cmd//$_ZSH_AUTOSUGGEST_RS/$'\n'}
+			[[ -n $ZSH_AUTOSUGGEST_HISTORY_IGNORE && $cmd == $~ZSH_AUTOSUGGEST_HISTORY_IGNORE ]] && continue
+			_zsh_autosuggest_usable "$cmd" || continue
+			suggestion=$cmd
+			return
+		done
+	done
 }
 
 #--------------------------------------------------------------------#
@@ -1008,13 +1196,13 @@ _zsh_autosuggest_strategy_history() {
 	# - (r) subscript flag makes the pattern match on values
 	typeset -g suggestion="${history[(r)$pattern]}"
 
-	# With ZSH_AUTOSUGGEST_EXISTING_PATHS, the first of the 200 most recent
-	# matches whose path exists
-	if (( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} )) && ! _zsh_autosuggest_paths_exist "$suggestion"; then
+	# With ZSH_AUTOSUGGEST_EXISTING_PATHS or ZSH_AUTOSUGGEST_SKIP_FAILED, the
+	# first of the 200 most recent matches that may be suggested
+	if _zsh_autosuggest_filtering && ! _zsh_autosuggest_usable "$suggestion"; then
 		suggestion=
 		local candidate
 		for candidate in "${(@)${(@v)history[(R)$pattern]}[1,200]}"; do
-			if _zsh_autosuggest_paths_exist "$candidate"; then
+			if _zsh_autosuggest_usable "$candidate"; then
 				suggestion=$candidate
 				break
 			fi
@@ -1078,12 +1266,13 @@ _zsh_autosuggest_strategy_match_prev_cmd() {
 	[[ $ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS == (-|)<-> ]] && max=$ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS
 	(( max < 0 )) && max=${#history_match_keys}
 
-	# With ZSH_AUTOSUGGEST_EXISTING_PATHS, keep only entries whose path exists
-	if (( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} )); then
+	# With ZSH_AUTOSUGGEST_EXISTING_PATHS or ZSH_AUTOSUGGEST_SKIP_FAILED, keep
+	# only entries that may be suggested
+	if _zsh_autosuggest_filtering; then
 		local -a existing
 		local k
 		for k in "${(@)history_match_keys[1,max]}"; do
-			_zsh_autosuggest_paths_exist "${history[$k]}" && existing+=($k)
+			_zsh_autosuggest_usable "${history[$k]}" && existing+=($k)
 		done
 		history_match_keys=($existing)
 		histkey=${history_match_keys[1]}
@@ -1165,6 +1354,20 @@ _zsh_autosuggest_paths_exist() {
 	[[ -e $word ]]
 }
 
+# True if command line $1 may be suggested: its paths exist
+# (ZSH_AUTOSUGGEST_EXISTING_PATHS) and its last recorded run did not fail
+# (ZSH_AUTOSUGGEST_SKIP_FAILED)
+_zsh_autosuggest_usable() {
+	_zsh_autosuggest_paths_exist "$1" || return 1
+	(( ${+ZSH_AUTOSUGGEST_SKIP_FAILED} )) || return 0
+	! _zsh_autosuggest_recorder_failed "$1"
+}
+
+# True if a strategy's suggestions must be checked with _zsh_autosuggest_usable
+_zsh_autosuggest_filtering() {
+	(( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} || ${+ZSH_AUTOSUGGEST_SKIP_FAILED} ))
+}
+
 # Sets suggestion, and suggestion_strategy to the strategy that gave it
 _zsh_autosuggest_fetch_suggestion() {
 	typeset -g suggestion suggestion_strategy=
@@ -1194,9 +1397,10 @@ _zsh_autosuggest_fetch_suggestion() {
 		# Ensure the suggestion matches the prefix
 		_zsh_autosuggest_starts_with "$suggestion" "$1" || suggestion=
 
-		# Drop one naming a missing path (ZSH_AUTOSUGGEST_EXISTING_PATHS);
-		# completion offers only what exists
-		[[ $strategy != completion ]] && ! _zsh_autosuggest_paths_exist "$suggestion" && suggestion=
+		# Drop one naming a missing path (ZSH_AUTOSUGGEST_EXISTING_PATHS) or
+		# one that failed (ZSH_AUTOSUGGEST_SKIP_FAILED); completion offers
+		# only what exists
+		[[ $strategy != completion ]] && ! _zsh_autosuggest_usable "$suggestion" && suggestion=
 
 		# Break once we've found a valid suggestion
 		if [[ -n "$suggestion" ]]; then
@@ -1386,6 +1590,11 @@ typeset -g ZSH_AUTOSUGGEST_USE_ASYNC=
 # current command line gets suggestions too
 add-zsh-hook precmd _zsh_autosuggest_start
 zle -N _zsh_autosuggest_line_finish
+
+# The command recorder (directory strategy, ZSH_AUTOSUGGEST_SKIP_FAILED). Its
+# precmd hook goes first, to see the command's exit status.
+add-zsh-hook preexec _zsh_autosuggest_recorder_preexec
+precmd_functions=(_zsh_autosuggest_recorder_precmd ${precmd_functions:#_zsh_autosuggest_recorder_precmd})
 add-zle-hook-widget line-finish _zsh_autosuggest_line_finish
 zle -N _zsh_autosuggest_line_init
 add-zle-hook-widget line-init _zsh_autosuggest_line_init

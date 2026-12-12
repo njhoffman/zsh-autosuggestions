@@ -218,7 +218,7 @@ _zsh_autosuggest_cycle() {
 		local candidate
 		_zsh_autosuggest_showing && list=("$_ZSH_AUTOSUGGEST_FULL")
 		for candidate in "${(@)${(@v)history[(R)$~pattern]}[1,500]}"; do
-			_zsh_autosuggest_paths_exist "$candidate" && list+=("$candidate")
+			_zsh_autosuggest_usable "$candidate" && list+=("$candidate")
 		done
 		_ZSH_AUTOSUGGEST_CYCLE_LIST=("${(@u)list}")
 		_ZSH_AUTOSUGGEST_CYCLE_BUFFER=$BUFFER

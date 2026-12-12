@@ -56,6 +56,20 @@ _zsh_autosuggest_paths_exist() {
 	[[ -e $word ]]
 }
 
+# True if command line $1 may be suggested: its paths exist
+# (ZSH_AUTOSUGGEST_EXISTING_PATHS) and its last recorded run did not fail
+# (ZSH_AUTOSUGGEST_SKIP_FAILED)
+_zsh_autosuggest_usable() {
+	_zsh_autosuggest_paths_exist "$1" || return 1
+	(( ${+ZSH_AUTOSUGGEST_SKIP_FAILED} )) || return 0
+	! _zsh_autosuggest_recorder_failed "$1"
+}
+
+# True if a strategy's suggestions must be checked with _zsh_autosuggest_usable
+_zsh_autosuggest_filtering() {
+	(( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} || ${+ZSH_AUTOSUGGEST_SKIP_FAILED} ))
+}
+
 # Sets suggestion, and suggestion_strategy to the strategy that gave it
 _zsh_autosuggest_fetch_suggestion() {
 	typeset -g suggestion suggestion_strategy=
@@ -85,9 +99,10 @@ _zsh_autosuggest_fetch_suggestion() {
 		# Ensure the suggestion matches the prefix
 		_zsh_autosuggest_starts_with "$suggestion" "$1" || suggestion=
 
-		# Drop one naming a missing path (ZSH_AUTOSUGGEST_EXISTING_PATHS);
-		# completion offers only what exists
-		[[ $strategy != completion ]] && ! _zsh_autosuggest_paths_exist "$suggestion" && suggestion=
+		# Drop one naming a missing path (ZSH_AUTOSUGGEST_EXISTING_PATHS) or
+		# one that failed (ZSH_AUTOSUGGEST_SKIP_FAILED); completion offers
+		# only what exists
+		[[ $strategy != completion ]] && ! _zsh_autosuggest_usable "$suggestion" && suggestion=
 
 		# Break once we've found a valid suggestion
 		if [[ -n "$suggestion" ]]; then

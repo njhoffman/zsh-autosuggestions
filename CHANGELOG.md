@@ -8,6 +8,12 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Added
+- The `directory` strategy: the most recent match run in the current directory, else below it (#697, #844, #812).
+- A low-overhead command recorder (directory and exit status per command), used by the `directory` strategy and
+  `ZSH_AUTOSUGGEST_SKIP_FAILED`; `ZSH_AUTOSUGGEST_RECORDER_FILE` and `ZSH_AUTOSUGGEST_RECORDER_SIZE`.
+- `ZSH_AUTOSUGGEST_SKIP_FAILED`: skip suggestions whose last recorded run failed (#855, #546).
+
 ## [0.16.2] - 2026-12-12
 
 ### Fixed

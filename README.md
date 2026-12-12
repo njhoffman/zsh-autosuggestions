@@ -64,6 +64,7 @@ For more info, read the Character Highlighting section of the zsh manual: `man z
 - `history`: Chooses the most recent match from history.
 - `completion`: Chooses a suggestion based on what tab-completion would suggest. (requires `zpty` module, which is included with zsh since 4.0.1)
 - `match_prev_cmd`: Like `history`, but chooses the most recent match whose preceding history item matches the most recently executed command ([more info](src/strategies/match_prev_cmd.zsh)). Note that this strategy won't work as expected with ZSH options that don't preserve the history order such as `HIST_IGNORE_ALL_DUPS` or `HIST_EXPIRE_DUPS_FIRST`. It looks at the 200 most recent matches; set `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS` to another number, or to `-1` for all of them.
+- `directory`: Chooses the most recent match run in the current directory, else in a directory below it. It reads the command recorder (see [Recording directories and exit status](#recording-directories-and-exit-status)), so it knows only commands run since you started using it.
 - `histdb_top_recent`, `histdb_recent_here`, `histdb_frequent_any`: Suggest from the database of [zsh-histdb](https://github.com/larkery/zsh-histdb), which records each command's directory, host and exit status. They need zsh-histdb loaded and give no suggestion without it ([more info](src/strategies/histdb.zsh)):
   - `histdb_top_recent`: the latest successful command, preferring one run in the current directory or below it, then one run on this host.
   - `histdb_recent_here`: the command run most often in the current directory or below it.
@@ -123,6 +124,12 @@ Set `ZSH_AUTOSUGGEST_EMPTY_BUFFER` (to any value) to fetch a suggestion at a new
 ### Suggesting only paths that exist
 
 Set `ZSH_AUTOSUGGEST_EXISTING_PATHS` (to any value) to skip suggestions whose last word is a path that no longer exists, relative to the current directory. A word counts as a path when it holds a `/`, starts with `~` or `.`, or is the argument of `cd` or `pushd`. `history` and `match_prev_cmd` then fall back to an older match (among the 200 most recent); other strategies give way to the next one. `completion` is not checked.
+
+### Recording directories and exit status
+
+zsh's history keeps neither the directory a command ran in nor its exit status. When the `directory` strategy is in `ZSH_AUTOSUGGEST_STRATEGY` (or `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES`) or `ZSH_AUTOSUGGEST_SKIP_FAILED` is set, the plugin records them: one line per command (status, directory, command) appended to `ZSH_AUTOSUGGEST_RECORDER_FILE` (default `${XDG_STATE_HOME:-~/.local/state}/zsh-autosuggestions/commands`). Nothing is recorded while `HISTFILE` is empty, nor for a command that starts with a space. The file is read once per shell and again only when another shell has written to it; it is trimmed to the last `ZSH_AUTOSUGGEST_RECORDER_SIZE` commands (default 10000) once it grows past twice that. Recording costs about 1 ms per command; a lookup well under 1 ms (a few ms for a miss in a full file).
+
+Set `ZSH_AUTOSUGGEST_SKIP_FAILED` (to any value) to skip suggestions whose last recorded run failed (non-zero exit status), in the `history`, `match_prev_cmd` and `directory` strategies, in `autosuggest-next`/`autosuggest-previous`, and for other strategies' suggestions. Commands never recorded are kept. The `histdb_top_recent` strategy skips failed commands on its own.
 
 ### Ignoring history suggestions that match a pattern
 

@@ -1,0 +1,123 @@
+require 'fileutils'
+require 'tmpdir'
+
+describe 'the command recorder' do
+  let(:dir) do
+    Dir.mktmpdir.tap { |d| %w[a b a/sub].each { |n| FileUtils.mkdir_p(File.join(d, n)) } }
+  end
+  let(:records) { File.join(dir, 'state', 'commands') }
+
+  after { FileUtils.rm_rf(dir) }
+
+  let(:recording) { ["HISTFILE=#{dir}/hist", "ZSH_AUTOSUGGEST_RECORDER_FILE=#{records}"] }
+
+  def run_and_wait(*commands)
+    commands.each { |c| session.run_command(c) }
+    session.run_command('print -r -- done-marker')
+    wait_for { session.content }.to include("\ndone-marker")
+    session.clear_screen
+  end
+
+  describe 'the directory strategy' do
+    let(:options) { recording + ['ZSH_AUTOSUGGEST_STRATEGY=(directory)'] }
+
+    before do
+      run_and_wait("cd #{dir}/a", 'echo in-a', 'cd ../b', 'echo in-b', 'cd ../a/sub', 'echo in-sub', 'cd ..')
+    end
+
+    it 'suggests what was run in this directory before what was run below it' do
+      session.send_string('echo i')
+      wait_for { session.content }.to eq('echo in-a')
+    end
+
+    it 'suggests what was run in another directory there' do
+      run_and_wait('cd ../b')
+      session.send_string('echo i')
+      wait_for { session.content }.to eq('echo in-b')
+    end
+
+    it 'falls back to directories below this one' do
+      run_and_wait('cd ..')
+      session.send_string('echo i')
+      wait_for { session.content }.to eq('echo in-sub')
+    end
+
+    it 'records the status and directory of each command' do
+      lines = File.readlines(records, chomp: true)
+      expect(lines).to include("0\t#{dir}/a\techo in-a", "0\t#{dir}/a/sub\techo in-sub")
+    end
+
+    it 'reads commands another shell recorded' do
+      File.open(records, 'a') { |f| f.puts("0\t#{dir}/a\techo from-elsewhere") }
+      run_and_wait('true')
+      session.send_string('echo f')
+      wait_for { session.content }.to eq('echo from-elsewhere')
+    end
+  end
+
+  describe 'ZSH_AUTOSUGGEST_SKIP_FAILED' do
+    before do
+      run_and_wait('echo good', 'echo bad; false')
+    end
+
+    context 'when set' do
+      let(:options) { recording + ['ZSH_AUTOSUGGEST_SKIP_FAILED=1'] }
+
+      it 'skips a command whose last run failed' do
+        session.send_string('echo ')
+        wait_for { session.content }.to eq('echo good')
+      end
+    end
+
+    context 'when set, and the same command later succeeded' do
+      let(:options) { recording + ['ZSH_AUTOSUGGEST_SKIP_FAILED=1'] }
+
+      it 'suggests it again' do
+        flag = File.join(dir, 'flag')
+        run_and_wait("test -e #{flag}")
+        FileUtils.touch(flag)
+        run_and_wait("test -e #{flag}", 'echo filler')
+        session.send_string('test')
+        wait_for { session.content }.to eq("test -e #{flag}")
+      end
+    end
+
+    context 'when set, with other precmd hooks that change $?' do
+      let(:options) { recording + ['ZSH_AUTOSUGGEST_SKIP_FAILED=1', 'precmd() { false }', 'precmd_functions+=(false)'] }
+
+      it 'records the command status' do
+        run_and_wait('echo status-check')
+        expect(File.readlines(records, chomp: true).grep(/echo status-check/).first).to start_with("0\t")
+      end
+    end
+
+    context 'when unset' do
+      let(:options) { recording }
+
+      it 'suggests it, and records nothing' do
+        session.send_string('echo ')
+        wait_for { session.content }.to eq('echo bad; false')
+        expect(File.exist?(records)).to be(false)
+      end
+    end
+  end
+
+  context 'without a history file' do
+    let(:options) { ["ZSH_AUTOSUGGEST_RECORDER_FILE=#{records}", 'ZSH_AUTOSUGGEST_SKIP_FAILED=1'] }
+
+    it 'records nothing' do
+      run_and_wait('echo one')
+      expect(File.exist?(records)).to be(false)
+    end
+  end
+
+  context 'with a command that starts with a space' do
+    let(:options) { recording + ['ZSH_AUTOSUGGEST_SKIP_FAILED=1'] }
+
+    it 'records nothing for it' do
+      run_and_wait(' echo hidden', 'echo shown')
+      expect(File.read(records)).not_to include('hidden')
+      expect(File.read(records)).to include("\techo shown")
+    end
+  end
+end

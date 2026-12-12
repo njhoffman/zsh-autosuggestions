@@ -55,12 +55,13 @@ _zsh_autosuggest_strategy_match_prev_cmd() {
 	[[ $ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS == (-|)<-> ]] && max=$ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS
 	(( max < 0 )) && max=${#history_match_keys}
 
-	# With ZSH_AUTOSUGGEST_EXISTING_PATHS, keep only entries whose path exists
-	if (( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} )); then
+	# With ZSH_AUTOSUGGEST_EXISTING_PATHS or ZSH_AUTOSUGGEST_SKIP_FAILED, keep
+	# only entries that may be suggested
+	if _zsh_autosuggest_filtering; then
 		local -a existing
 		local k
 		for k in "${(@)history_match_keys[1,max]}"; do
-			_zsh_autosuggest_paths_exist "${history[$k]}" && existing+=($k)
+			_zsh_autosuggest_usable "${history[$k]}" && existing+=($k)
 		done
 		history_match_keys=($existing)
 		histkey=${history_match_keys[1]}

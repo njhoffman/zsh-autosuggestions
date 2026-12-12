@@ -24,6 +24,11 @@ typeset -g ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
 (( ! ${+ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX} )) &&
 typeset -g ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX=autosuggest-orig-
 
+# Where the command recorder keeps each command's directory and exit status
+# (the directory strategy and ZSH_AUTOSUGGEST_SKIP_FAILED)
+(( ! ${+ZSH_AUTOSUGGEST_RECORDER_FILE} )) &&
+typeset -g ZSH_AUTOSUGGEST_RECORDER_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh-autosuggestions/commands"
+
 # Strategies to use to fetch a suggestion
 # Will try each strategy in order until a suggestion is returned
 (( ! ${+ZSH_AUTOSUGGEST_STRATEGY} )) && {
