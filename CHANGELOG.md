@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-12
+
 ### Added
 - `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES`: a highlight style per strategy (#600).
 - `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES`: strategies for a command, used once its name is typed (#690).
