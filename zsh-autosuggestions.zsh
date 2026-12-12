@@ -225,8 +225,8 @@ _zsh_autosuggest_bind_widget() {
 _zsh_autosuggest_bind_widgets() {
 	emulate -L zsh
 
- 	local widget
-	local ignore_widgets
+	local widget
+	local -a ignore_widgets all_widgets listed_widgets bind_widgets
 
 	ignore_widgets=(
 		.\*
@@ -236,8 +236,26 @@ _zsh_autosuggest_bind_widgets() {
 		$ZSH_AUTOSUGGEST_IGNORE_WIDGETS
 	)
 
-	# Find every widget we might want to bind and bind it appropriately
-	for widget in ${${(f)"$(builtin zle -la)"}:#${(j:|:)~ignore_widgets}}; do
+	all_widgets=(${(f)"$(builtin zle -la)"})
+	bind_widgets=(${all_widgets:#${(j:|:)~ignore_widgets}})
+
+	# Widgets whose names start with `_` (completion helpers, other plugins'
+	# internals) are ignored as a group, except those listed in one of the
+	# action arrays that exist and are not in the user's ignore list
+	listed_widgets=(
+		$ZSH_AUTOSUGGEST_CLEAR_WIDGETS
+		$ZSH_AUTOSUGGEST_ACCEPT_WIDGETS
+		$ZSH_AUTOSUGGEST_EXECUTE_WIDGETS
+		$ZSH_AUTOSUGGEST_PARTIAL_ACCEPT_WIDGETS
+	)
+	listed_widgets=(${(M)${listed_widgets:*all_widgets}:#_*})
+	if (( ${#ZSH_AUTOSUGGEST_IGNORE_WIDGETS} )); then
+		listed_widgets=(${listed_widgets:#${(j:|:)~ZSH_AUTOSUGGEST_IGNORE_WIDGETS}})
+	fi
+	bind_widgets+=(${(u)listed_widgets})
+
+	# Bind every widget we might want to bind appropriately
+	for widget in $bind_widgets; do
 		if [[ -n ${ZSH_AUTOSUGGEST_CLEAR_WIDGETS[(r)$widget]} ]]; then
 			_zsh_autosuggest_bind_widget $widget clear
 		elif [[ -n ${ZSH_AUTOSUGGEST_ACCEPT_WIDGETS[(r)$widget]} ]]; then

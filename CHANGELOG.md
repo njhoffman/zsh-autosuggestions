@@ -8,6 +8,11 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Fixed
+- Widgets whose names start with `_` (for example `_history-complete-older`) are wrapped when they
+  are listed in one of the clear, accept, execute or partial-accept arrays; before, every `_`
+  widget was skipped (#737, #531).
+
 ## [0.11.0] - 2026-12-11
 
 ### Fixed

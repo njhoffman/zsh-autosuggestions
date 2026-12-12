@@ -119,3 +119,28 @@ describe 'a modification to the widget lists' do
     end
   end
 end
+
+describe 'a zle widget whose name starts with an underscore' do
+  let(:widget) { '_my-widget' }
+  let(:before_sourcing) { -> { session.run_command("#{widget}() {}; zle -N #{widget}; bindkey ^B #{widget}") } }
+
+  context 'when added to ZSH_AUTOSUGGEST_CLEAR_WIDGETS' do
+    let(:options) { ["ZSH_AUTOSUGGEST_CLEAR_WIDGETS+=(#{widget})"] }
+
+    it 'clears the suggestion when invoked' do
+      with_history('echo hello') do
+        session.send_string('e')
+        wait_for { session.content }.to eq('echo hello')
+        session.send_keys('C-b')
+        wait_for { session.content }.to eq('e')
+      end
+    end
+  end
+
+  context 'when not added to any of the widget lists' do
+    it 'is not wrapped' do
+      session.run_command("zle -lL #{widget}")
+      wait_for { session.content }.to end_with("\nzle -N #{widget}")
+    end
+  end
+end

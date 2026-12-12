@@ -112,7 +112,7 @@ Categories: bug feature refactor docs test chore perf compat
 - [x] **IFS-dependent eval wrapping completion widgets.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 23:26) `IFS=$'\n'` gives "zle: not enough arguments for -C" (#825, #732, #509; PR #832 is built-file only).
     `src/bind.zsh`: replace the eval with `local -a w=("${(@s.:.)widgets[$widget]}");
     zle -C -- "$prefix$bind_count-$widget" "$w[2]" "$w[3]"`. Spec with `IFS=$'\n'` set before sourcing.
-- [ ] **Widgets starting with `_` can never be wrapped.** (p2) [bug] (added 2026-12-11) `_\*` is always ignored, even for widgets listed in CLEAR/ACCEPT/... (#737, #531; PRs #749, #718).
+- [x] **Widgets starting with `_` can never be wrapped.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 23:34) `_\*` is always ignored, even for widgets listed in CLEAR/ACCEPT/... (#737, #531; PRs #749, #718).
     `_zsh_autosuggest_bind_widgets`: drop a `_*` widget from the ignore set when it is listed in one of the action
     arrays. Do not take #749 (wraps every `_` widget) or #718 (forks `$(bindkey)` every precmd).
 - [ ] **run-help and which-command include the suggestion.** (p2) [bug] (added 2026-12-11) Ignored by default, so POSTDISPLAY lands in the pushed line (`run-help gitatus`) (#854).
