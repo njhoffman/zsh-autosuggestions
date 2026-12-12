@@ -9,9 +9,17 @@
 # and stores entries as given, so the text still matches.
 is-at-least 5.9 && typeset -g _ZSH_AUTOSUGGEST_HIGHLIGHT_MEMO=zsh-autosuggestions
 
+# zle's -f nolast (zsh 5.9 and later), checked once here rather than on each
+# async response
+if is-at-least 5.9; then
+	typeset -ga _ZSH_AUTOSUGGEST_ZLE_NOLAST=(-f nolast)
+else
+	typeset -ga _ZSH_AUTOSUGGEST_ZLE_NOLAST=()
+fi
+
 # If there was a highlight, remove it
 _zsh_autosuggest_highlight_reset() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -g _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT
 
@@ -27,7 +35,7 @@ _zsh_autosuggest_highlight_reset() {
 
 # If there's a suggestion, highlight it
 _zsh_autosuggest_highlight_apply() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -g _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT
 

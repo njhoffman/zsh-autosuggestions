@@ -97,10 +97,10 @@ _zsh_autosuggest_async_read_all() {
 # First arg will be fd ready for reading
 # Second arg will be passed in case of error
 _zsh_autosuggest_async_response() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -g _ZSH_AUTOSUGGEST_ASYNC_FD _ZSH_AUTOSUGGEST_CHILD_PID
-	local suggestion strategy
+	local suggestion strategy REPLY
 
 	# Always remove the handler
 	zle -F $1
@@ -114,10 +114,8 @@ _zsh_autosuggest_async_response() {
 		fi
 
 		# Don't become $LASTWIDGET, so widgets that compare it with their
-		# own name still see the user's last widget. Needs zsh 5.9.
-		local -a nolast
-		is-at-least 5.9 && nolast=(-f nolast)
-		zle autosuggest-suggest $nolast -- "$suggestion" "$strategy"
+		# own name still see the user's last widget (zsh 5.9 and later)
+		zle autosuggest-suggest $_ZSH_AUTOSUGGEST_ZLE_NOLAST -- "$suggestion" "$strategy"
 	fi
 
 	# Close the fd on every path but an invalid one (nval: already closed),

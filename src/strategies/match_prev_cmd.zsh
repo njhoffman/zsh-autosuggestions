@@ -22,7 +22,7 @@
 
 _zsh_autosuggest_strategy_match_prev_cmd() {
 	# Reset options to defaults and enable LOCAL_OPTIONS
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	# Enable the (x~y) glob operator for the ignore pattern
 	setopt EXTENDED_GLOB

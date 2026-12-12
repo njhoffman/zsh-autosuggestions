@@ -45,13 +45,20 @@ ZSH_SYNTAX_HIGHLIGHTING_REV := 0c549153c86faeac6078497c9c34a4abb11da001
 FAST_SYNTAX_HIGHLIGHTING_REV := 3d574ccf48804b10dca52625df13da5edae7f553
 ZSH_AUTOCOMPLETE_REV := 750cf53b56a2484ae2a3ab8892098d29b2755174
 
+# Fetch plugin $(1) from github.com/$(2) at commit $(3), unless it is there
+# already. The check reads a stamp file, not git, so a checkout git can't read
+# (no git in a container, another uid) is kept; a new fetch goes to a temporary
+# directory and replaces the old copy only when it succeeds.
 define fetch_plugin
-	@test "$$(git -C $(PLUGINS_DIR)/$(1) rev-parse HEAD 2>/dev/null)" = "$(3)" || { \
-		rm -rf $(PLUGINS_DIR)/$(1) && mkdir -p $(PLUGINS_DIR)/$(1) && \
-		git -C $(PLUGINS_DIR)/$(1) init -q && \
-		git -C $(PLUGINS_DIR)/$(1) fetch -q --depth 1 https://github.com/$(2) $(3) && \
-		git -C $(PLUGINS_DIR)/$(1) checkout -q FETCH_HEAD; } || \
-		echo "warning: could not fetch $(2); its specs will be skipped"
+	@test "$$(cat $(PLUGINS_DIR)/$(1)/.zas-rev 2>/dev/null)" = "$(3)" || { \
+		tmp=$(PLUGINS_DIR)/.fetch-$(1) && rm -rf $$tmp && mkdir -p $$tmp && \
+		git -C $$tmp init -q && \
+		git -C $$tmp fetch -q --depth 1 https://github.com/$(2) $(3) && \
+		git -C $$tmp checkout -q FETCH_HEAD && \
+		echo $(3) > $$tmp/.zas-rev && \
+		rm -rf $(PLUGINS_DIR)/$(1) && mv $$tmp $(PLUGINS_DIR)/$(1); } || { \
+		rm -rf $(PLUGINS_DIR)/.fetch-$(1); \
+		echo "warning: could not fetch $(2); its specs will be skipped"; }
 endef
 
 .PHONY: plugins

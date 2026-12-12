@@ -9,7 +9,7 @@
 
 _zsh_autosuggest_strategy_directory() {
 	# Reset options to defaults and enable LOCAL_OPTIONS
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	# Enable the (x~y) and # glob operators
 	setopt EXTENDED_GLOB

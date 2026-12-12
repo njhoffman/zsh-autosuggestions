@@ -8,6 +8,16 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Fixed
+- With `ZSH_AUTOSUGGEST_EXISTING_PATHS` or `ZSH_AUTOSUGGEST_SKIP_FAILED` in sync mode, a command the filters
+  rejected was not suggested again once its path existed or it succeeded, until the next history entry (0.17.2).
+- `$REPLY` is no longer overwritten by an async suggestion (0.17.2) or by the command recorder's hooks.
+- A suggestion request still running when a line is accepted is cancelled instead of running beside the command.
+- With `set -x`, typing no longer prints dozens of trace lines per key (#817): the plugin's functions trace only
+  their first line.
+- `make deps` no longer deletes the interop plugins when git can't read them (no git in a container, another
+  uid); a new fetch replaces a copy only when it succeeds.
+
 ## [0.17.3] - 2026-12-12
 
 ### Added

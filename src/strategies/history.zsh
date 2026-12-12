@@ -8,7 +8,7 @@
 
 _zsh_autosuggest_strategy_history() {
 	# Reset options to defaults and enable LOCAL_OPTIONS
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	# Enable the (x~y) glob operator for the ignore pattern
 	setopt EXTENDED_GLOB
@@ -32,7 +32,7 @@ _zsh_autosuggest_strategy_history() {
 	# options, return at once. Kept only
 	# where the strategy runs in the shell itself (sync mode); an async
 	# child's cache dies with it. (From the samhvw8 fork.)
-	local miss_key="$HISTCMD"$'\0'"${history[$(( HISTCMD - 1 ))]-}"$'\0'"$ZSH_AUTOSUGGEST_HISTORY_IGNORE"$'\0'"${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE}${+ZSH_AUTOSUGGEST_EXISTING_PATHS}${+ZSH_AUTOSUGGEST_SKIP_FAILED}"
+	local miss_key="$HISTCMD"$'\0'"${history[$(( HISTCMD - 1 ))]-}"$'\0'"$ZSH_AUTOSUGGEST_HISTORY_IGNORE"$'\0'"${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE}"
 	if [[ -n "${_ZSH_AUTOSUGGEST_HISTORY_MISS_PREFIX-}" && "${_ZSH_AUTOSUGGEST_HISTORY_MISS_KEY-}" == "$miss_key" &&
 		"$1" == "${(b)_ZSH_AUTOSUGGEST_HISTORY_MISS_PREFIX}"* ]]; then
 		return
@@ -54,6 +54,7 @@ _zsh_autosuggest_strategy_history() {
 	# Give the first history item matching the pattern as the suggestion
 	# - (r) subscript flag makes the pattern match on values
 	suggestion="${history[(r)$pattern]}"
+	local -i unfiltered_miss=$(( ${#suggestion} == 0 ))
 
 	# With ZSH_AUTOSUGGEST_EXISTING_PATHS or ZSH_AUTOSUGGEST_SKIP_FAILED, the
 	# first of the 200 most recent matches that may be suggested
@@ -68,7 +69,9 @@ _zsh_autosuggest_strategy_history() {
 		done
 	fi
 
-	if [[ -z "$suggestion" ]]; then
+	# Cache only a miss of the pattern itself: a miss the filters caused
+	# depends on $PWD, the filesystem and exit statuses, not on the history
+	if [[ -z "$suggestion" && $unfiltered_miss == 1 ]]; then
 		typeset -g _ZSH_AUTOSUGGEST_HISTORY_MISS_PREFIX="$1" _ZSH_AUTOSUGGEST_HISTORY_MISS_KEY="$miss_key"
 	fi
 }

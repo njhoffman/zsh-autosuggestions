@@ -63,3 +63,24 @@ describe 'ZSH_AUTOSUGGEST_EXISTING_PATHS' do
     end
   end
 end
+
+describe 'ZSH_AUTOSUGGEST_EXISTING_PATHS in sync mode (the history miss cache)' do
+  let(:path) { "/tmp/zas-miss-cache-#{Process.pid}-#{rand(1 << 30)}" }
+  let(:options) { ['unset ZSH_AUTOSUGGEST_USE_ASYNC', 'ZSH_AUTOSUGGEST_EXISTING_PATHS=1'] }
+
+  after { FileUtils.rm_f(path) }
+
+  it 'suggests a command once its path exists, though the history is the same' do
+    with_history("cat #{path}") do
+      session.send_string('cat')
+      sleep 0.5
+      expect(session.content).to eq('cat')
+      session.send_string(' ')
+      sleep 0.5
+      expect(session.content).to eq('cat')
+      File.write(path, '')
+      session.send_string('/')
+      wait_for { session.content }.to eq("cat #{path}")
+    end
+  end
+end

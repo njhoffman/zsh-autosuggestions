@@ -9,14 +9,14 @@
 
 # True while POSTDISPLAY holds the plugin's suggestion
 _zsh_autosuggest_showing() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	(( ${#POSTDISPLAY} )) && [[ "$POSTDISPLAY" == "${_ZSH_AUTOSUGGEST_SHOWN-}" ]]
 }
 
 # True while POSTDISPLAY holds text the plugin did not put there
 _zsh_autosuggest_foreign() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	(( ${#POSTDISPLAY} )) && ! _zsh_autosuggest_showing
 }
@@ -24,7 +24,7 @@ _zsh_autosuggest_foreign() {
 # Show $1 as the suggestion, unless another plugin's text is in POSTDISPLAY;
 # an empty $1 removes the suggestion
 _zsh_autosuggest_show() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	if [[ -z "$1" ]]; then
 		_zsh_autosuggest_hide
@@ -39,7 +39,7 @@ _zsh_autosuggest_show() {
 
 # Remove the suggestion, leaving another plugin's text in POSTDISPLAY alone
 _zsh_autosuggest_hide() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	_zsh_autosuggest_showing && POSTDISPLAY=
 	typeset -g _ZSH_AUTOSUGGEST_SHOWN=
@@ -94,7 +94,7 @@ _zsh_autosuggest_modify() {
 	_zsh_autosuggest_invoke_original_widget "$@"
 	retval=$?
 
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	# Don't fetch a new suggestion if there's more input to be read immediately
 	if (( $PENDING > 0 || $KEYS_QUEUED_COUNT > 0 )); then
@@ -169,7 +169,7 @@ _zsh_autosuggest_fetch() {
 
 # Offer a suggestion
 _zsh_autosuggest_suggest() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	local suggestion="$1"
 
@@ -192,7 +192,7 @@ _zsh_autosuggest_suggest() {
 # After the whole suggestion was added to the buffer: take the line as the
 # suggestion had it, which differs only in case
 _zsh_autosuggest_full_line() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	if [[ -n "${_ZSH_AUTOSUGGEST_FULL-}" && "$BUFFER" != "$_ZSH_AUTOSUGGEST_FULL" && \
 		"${(L)BUFFER}" == "${(L)_ZSH_AUTOSUGGEST_FULL}" ]]; then
@@ -204,7 +204,7 @@ _zsh_autosuggest_full_line() {
 # autosuggest-previous): most recent first, each once, starting from the
 # suggestion shown. A changed buffer or a newly fetched suggestion starts over.
 _zsh_autosuggest_cycle() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 	setopt EXTENDED_GLOB
 
 	typeset -g _ZSH_AUTOSUGGEST_CYCLE_BUFFER
@@ -299,7 +299,7 @@ _zsh_autosuggest_accept() {
 	retval=$?
 
 	# The original widget ran with the user's options; ours run with zsh's
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	# Move the cursor to the end of the buffer
 	if [[ "$KEYMAP" = "vicmd" ]] && (( ${#BUFFER} )); then
@@ -349,7 +349,7 @@ _zsh_autosuggest_partial_accept() {
 	retval=$?
 
 	# The original widget ran with the user's options; ours run with zsh's
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	# Normalize cursor location across vi/emacs modes
 	cursor_loc=$CURSOR
@@ -375,7 +375,7 @@ _zsh_autosuggest_partial_accept() {
 
 () {
 	# The plugin may be loaded with any options set (e.g. KSH_ARRAYS)
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -ga _ZSH_AUTOSUGGEST_BUILTIN_ACTIONS
 

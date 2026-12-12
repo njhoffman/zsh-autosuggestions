@@ -36,7 +36,7 @@ _zsh_autosuggest_recorder_encode() {
 # Read the file into memory, trimming it when it has grown past twice
 # ZSH_AUTOSUGGEST_RECORDER_SIZE
 _zsh_autosuggest_recorder_load() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -ga _ZSH_AUTOSUGGEST_RECORDS
 	typeset -g _ZSH_AUTOSUGGEST_RECORDER_MTIME
@@ -73,7 +73,8 @@ _zsh_autosuggest_recorder_mtime() {
 
 # Remember the command about to run and where (preexec)
 _zsh_autosuggest_recorder_preexec() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
+	local REPLY
 
 	typeset -g _ZSH_AUTOSUGGEST_RECORDER_PENDING=
 
@@ -92,7 +93,8 @@ _zsh_autosuggest_recorder_preexec() {
 _zsh_autosuggest_recorder_precmd() {
 	local -i exit_status=$?
 
-	emulate -L zsh
+	emulate -L zsh +o xtrace
+	local REPLY
 
 	(( ${+_ZSH_AUTOSUGGEST_RECORDS} )) || {
 		_zsh_autosuggest_recorder_wanted && [[ -n $HISTFILE ]] || return 0
@@ -122,7 +124,7 @@ _zsh_autosuggest_recorder_precmd() {
 
 # True if the last recorded run of command $1 failed
 _zsh_autosuggest_recorder_failed() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 	setopt EXTENDED_GLOB
 
 	(( ${#_ZSH_AUTOSUGGEST_RECORDS} )) || return 1

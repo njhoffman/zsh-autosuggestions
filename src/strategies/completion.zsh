@@ -75,7 +75,7 @@ _zsh_autosuggest_capture_completion_async() {
 
 _zsh_autosuggest_strategy_completion() {
 	# Reset options to defaults and enable LOCAL_OPTIONS
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	# Enable extended glob for completion ignore pattern
 	setopt EXTENDED_GLOB

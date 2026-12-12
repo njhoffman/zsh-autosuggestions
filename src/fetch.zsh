@@ -10,7 +10,7 @@
 # that has no strategy function. Runs in the shell itself: in async mode
 # the strategies run in a subshell, which cannot remember the warning.
 _zsh_autosuggest_warn_unknown_strategies() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -gA _ZSH_AUTOSUGGEST_WARNED_STRATEGIES
 	local strategy
@@ -51,7 +51,7 @@ _zsh_autosuggest_starts_with() {
 _zsh_autosuggest_paths_exist() {
 	(( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} )) || return 0
 
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 	setopt EXTENDED_GLOB
 
 	local -a words

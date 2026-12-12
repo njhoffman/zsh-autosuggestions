@@ -231,7 +231,7 @@ _zsh_autosuggest_bind_widget() {
 
 # Map all configured widgets to the right autosuggest widgets
 _zsh_autosuggest_bind_widgets() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	local widget
 	local -a ignore_widgets all_widgets listed_widgets bind_widgets
@@ -308,9 +308,17 @@ _zsh_autosuggest_invoke_original_widget() {
 # and stores entries as given, so the text still matches.
 is-at-least 5.9 && typeset -g _ZSH_AUTOSUGGEST_HIGHLIGHT_MEMO=zsh-autosuggestions
 
+# zle's -f nolast (zsh 5.9 and later), checked once here rather than on each
+# async response
+if is-at-least 5.9; then
+	typeset -ga _ZSH_AUTOSUGGEST_ZLE_NOLAST=(-f nolast)
+else
+	typeset -ga _ZSH_AUTOSUGGEST_ZLE_NOLAST=()
+fi
+
 # If there was a highlight, remove it
 _zsh_autosuggest_highlight_reset() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -g _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT
 
@@ -326,7 +334,7 @@ _zsh_autosuggest_highlight_reset() {
 
 # If there's a suggestion, highlight it
 _zsh_autosuggest_highlight_apply() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -g _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT
 
@@ -357,14 +365,14 @@ _zsh_autosuggest_highlight_apply() {
 
 # True while POSTDISPLAY holds the plugin's suggestion
 _zsh_autosuggest_showing() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	(( ${#POSTDISPLAY} )) && [[ "$POSTDISPLAY" == "${_ZSH_AUTOSUGGEST_SHOWN-}" ]]
 }
 
 # True while POSTDISPLAY holds text the plugin did not put there
 _zsh_autosuggest_foreign() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	(( ${#POSTDISPLAY} )) && ! _zsh_autosuggest_showing
 }
@@ -372,7 +380,7 @@ _zsh_autosuggest_foreign() {
 # Show $1 as the suggestion, unless another plugin's text is in POSTDISPLAY;
 # an empty $1 removes the suggestion
 _zsh_autosuggest_show() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	if [[ -z "$1" ]]; then
 		_zsh_autosuggest_hide
@@ -387,7 +395,7 @@ _zsh_autosuggest_show() {
 
 # Remove the suggestion, leaving another plugin's text in POSTDISPLAY alone
 _zsh_autosuggest_hide() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	_zsh_autosuggest_showing && POSTDISPLAY=
 	typeset -g _ZSH_AUTOSUGGEST_SHOWN=
@@ -442,7 +450,7 @@ _zsh_autosuggest_modify() {
 	_zsh_autosuggest_invoke_original_widget "$@"
 	retval=$?
 
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	# Don't fetch a new suggestion if there's more input to be read immediately
 	if (( $PENDING > 0 || $KEYS_QUEUED_COUNT > 0 )); then
@@ -517,7 +525,7 @@ _zsh_autosuggest_fetch() {
 
 # Offer a suggestion
 _zsh_autosuggest_suggest() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	local suggestion="$1"
 
@@ -540,7 +548,7 @@ _zsh_autosuggest_suggest() {
 # After the whole suggestion was added to the buffer: take the line as the
 # suggestion had it, which differs only in case
 _zsh_autosuggest_full_line() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	if [[ -n "${_ZSH_AUTOSUGGEST_FULL-}" && "$BUFFER" != "$_ZSH_AUTOSUGGEST_FULL" && \
 		"${(L)BUFFER}" == "${(L)_ZSH_AUTOSUGGEST_FULL}" ]]; then
@@ -552,7 +560,7 @@ _zsh_autosuggest_full_line() {
 # autosuggest-previous): most recent first, each once, starting from the
 # suggestion shown. A changed buffer or a newly fetched suggestion starts over.
 _zsh_autosuggest_cycle() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 	setopt EXTENDED_GLOB
 
 	typeset -g _ZSH_AUTOSUGGEST_CYCLE_BUFFER
@@ -647,7 +655,7 @@ _zsh_autosuggest_accept() {
 	retval=$?
 
 	# The original widget ran with the user's options; ours run with zsh's
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	# Move the cursor to the end of the buffer
 	if [[ "$KEYMAP" = "vicmd" ]] && (( ${#BUFFER} )); then
@@ -697,7 +705,7 @@ _zsh_autosuggest_partial_accept() {
 	retval=$?
 
 	# The original widget ran with the user's options; ours run with zsh's
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	# Normalize cursor location across vi/emacs modes
 	cursor_loc=$CURSOR
@@ -723,7 +731,7 @@ _zsh_autosuggest_partial_accept() {
 
 () {
 	# The plugin may be loaded with any options set (e.g. KSH_ARRAYS)
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -ga _ZSH_AUTOSUGGEST_BUILTIN_ACTIONS
 
@@ -800,7 +808,7 @@ _zsh_autosuggest_recorder_encode() {
 # Read the file into memory, trimming it when it has grown past twice
 # ZSH_AUTOSUGGEST_RECORDER_SIZE
 _zsh_autosuggest_recorder_load() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -ga _ZSH_AUTOSUGGEST_RECORDS
 	typeset -g _ZSH_AUTOSUGGEST_RECORDER_MTIME
@@ -837,7 +845,8 @@ _zsh_autosuggest_recorder_mtime() {
 
 # Remember the command about to run and where (preexec)
 _zsh_autosuggest_recorder_preexec() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
+	local REPLY
 
 	typeset -g _ZSH_AUTOSUGGEST_RECORDER_PENDING=
 
@@ -856,7 +865,8 @@ _zsh_autosuggest_recorder_preexec() {
 _zsh_autosuggest_recorder_precmd() {
 	local -i exit_status=$?
 
-	emulate -L zsh
+	emulate -L zsh +o xtrace
+	local REPLY
 
 	(( ${+_ZSH_AUTOSUGGEST_RECORDS} )) || {
 		_zsh_autosuggest_recorder_wanted && [[ -n $HISTFILE ]] || return 0
@@ -886,7 +896,7 @@ _zsh_autosuggest_recorder_precmd() {
 
 # True if the last recorded run of command $1 failed
 _zsh_autosuggest_recorder_failed() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 	setopt EXTENDED_GLOB
 
 	(( ${#_ZSH_AUTOSUGGEST_RECORDS} )) || return 1
@@ -974,7 +984,7 @@ _zsh_autosuggest_capture_completion_async() {
 
 _zsh_autosuggest_strategy_completion() {
 	# Reset options to defaults and enable LOCAL_OPTIONS
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	# Enable extended glob for completion ignore pattern
 	setopt EXTENDED_GLOB
@@ -1031,7 +1041,7 @@ _zsh_autosuggest_strategy_completion() {
 
 _zsh_autosuggest_strategy_directory() {
 	# Reset options to defaults and enable LOCAL_OPTIONS
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	# Enable the (x~y) and # glob operators
 	setopt EXTENDED_GLOB
@@ -1127,7 +1137,7 @@ _zsh_autosuggest_histdb_query() {
 # starts with $1, preferring one run in this directory or below it, then
 # one run on this host; equal start times go to the newer row.
 _zsh_autosuggest_strategy_histdb_top_recent() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -g suggestion
 	local REPLY prefix here host
@@ -1150,7 +1160,7 @@ _zsh_autosuggest_strategy_histdb_top_recent() {
 # The command starting with $1 run most often in this directory or below
 # it; ties go to the most recent.
 _zsh_autosuggest_strategy_histdb_recent_here() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -g suggestion
 	local REPLY prefix here
@@ -1170,7 +1180,7 @@ _zsh_autosuggest_strategy_histdb_recent_here() {
 # The command starting with $1 run most often in exactly this directory,
 # else most often in any one directory; ties go to the most recent.
 _zsh_autosuggest_strategy_histdb_frequent_any() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -g suggestion
 	local REPLY prefix dir
@@ -1197,7 +1207,7 @@ _zsh_autosuggest_strategy_histdb_frequent_any() {
 
 _zsh_autosuggest_strategy_history() {
 	# Reset options to defaults and enable LOCAL_OPTIONS
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	# Enable the (x~y) glob operator for the ignore pattern
 	setopt EXTENDED_GLOB
@@ -1221,7 +1231,7 @@ _zsh_autosuggest_strategy_history() {
 	# options, return at once. Kept only
 	# where the strategy runs in the shell itself (sync mode); an async
 	# child's cache dies with it. (From the samhvw8 fork.)
-	local miss_key="$HISTCMD"$'\0'"${history[$(( HISTCMD - 1 ))]-}"$'\0'"$ZSH_AUTOSUGGEST_HISTORY_IGNORE"$'\0'"${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE}${+ZSH_AUTOSUGGEST_EXISTING_PATHS}${+ZSH_AUTOSUGGEST_SKIP_FAILED}"
+	local miss_key="$HISTCMD"$'\0'"${history[$(( HISTCMD - 1 ))]-}"$'\0'"$ZSH_AUTOSUGGEST_HISTORY_IGNORE"$'\0'"${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE}"
 	if [[ -n "${_ZSH_AUTOSUGGEST_HISTORY_MISS_PREFIX-}" && "${_ZSH_AUTOSUGGEST_HISTORY_MISS_KEY-}" == "$miss_key" &&
 		"$1" == "${(b)_ZSH_AUTOSUGGEST_HISTORY_MISS_PREFIX}"* ]]; then
 		return
@@ -1243,6 +1253,7 @@ _zsh_autosuggest_strategy_history() {
 	# Give the first history item matching the pattern as the suggestion
 	# - (r) subscript flag makes the pattern match on values
 	suggestion="${history[(r)$pattern]}"
+	local -i unfiltered_miss=$(( ${#suggestion} == 0 ))
 
 	# With ZSH_AUTOSUGGEST_EXISTING_PATHS or ZSH_AUTOSUGGEST_SKIP_FAILED, the
 	# first of the 200 most recent matches that may be suggested
@@ -1257,7 +1268,9 @@ _zsh_autosuggest_strategy_history() {
 		done
 	fi
 
-	if [[ -z "$suggestion" ]]; then
+	# Cache only a miss of the pattern itself: a miss the filters caused
+	# depends on $PWD, the filesystem and exit statuses, not on the history
+	if [[ -z "$suggestion" && $unfiltered_miss == 1 ]]; then
 		typeset -g _ZSH_AUTOSUGGEST_HISTORY_MISS_PREFIX="$1" _ZSH_AUTOSUGGEST_HISTORY_MISS_KEY="$miss_key"
 	fi
 }
@@ -1285,7 +1298,7 @@ _zsh_autosuggest_strategy_history() {
 
 _zsh_autosuggest_strategy_match_prev_cmd() {
 	# Reset options to defaults and enable LOCAL_OPTIONS
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	# Enable the (x~y) glob operator for the ignore pattern
 	setopt EXTENDED_GLOB
@@ -1360,7 +1373,7 @@ _zsh_autosuggest_strategy_match_prev_cmd() {
 # that has no strategy function. Runs in the shell itself: in async mode
 # the strategies run in a subshell, which cannot remember the warning.
 _zsh_autosuggest_warn_unknown_strategies() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -gA _ZSH_AUTOSUGGEST_WARNED_STRATEGIES
 	local strategy
@@ -1401,7 +1414,7 @@ _zsh_autosuggest_starts_with() {
 _zsh_autosuggest_paths_exist() {
 	(( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} )) || return 0
 
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 	setopt EXTENDED_GLOB
 
 	local -a words
@@ -1594,10 +1607,10 @@ _zsh_autosuggest_async_read_all() {
 # First arg will be fd ready for reading
 # Second arg will be passed in case of error
 _zsh_autosuggest_async_response() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -g _ZSH_AUTOSUGGEST_ASYNC_FD _ZSH_AUTOSUGGEST_CHILD_PID
-	local suggestion strategy
+	local suggestion strategy REPLY
 
 	# Always remove the handler
 	zle -F $1
@@ -1611,10 +1624,8 @@ _zsh_autosuggest_async_response() {
 		fi
 
 		# Don't become $LASTWIDGET, so widgets that compare it with their
-		# own name still see the user's last widget. Needs zsh 5.9.
-		local -a nolast
-		is-at-least 5.9 && nolast=(-f nolast)
-		zle autosuggest-suggest $nolast -- "$suggestion" "$strategy"
+		# own name still see the user's last widget (zsh 5.9 and later)
+		zle autosuggest-suggest $_ZSH_AUTOSUGGEST_ZLE_NOLAST -- "$suggestion" "$strategy"
 	fi
 
 	# Close the fd on every path but an invalid one (nval: already closed),
@@ -1637,7 +1648,7 @@ _zsh_autosuggest_async_response() {
 # Set REPLY to a string that changes whenever a widget is defined, removed or
 # redefined, or one of the widget lists changes
 _zsh_autosuggest_bind_fingerprint() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	REPLY="${(j: :)${(@kv)widgets}}"
 	REPLY+=$'\0'"$ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX"
@@ -1651,7 +1662,7 @@ _zsh_autosuggest_bind_fingerprint() {
 
 # Start the autosuggestion widgets
 _zsh_autosuggest_start() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	# By default we re-bind widgets on every precmd to ensure we wrap other
 	# wrappers. Specifically, highlighting breaks if our widgets are wrapped by
@@ -1679,7 +1690,11 @@ _zsh_autosuggest_start() {
 # named after the widget, so they cannot be wrapped; the suggestion would stay
 # drawn after the line they run (`run-help gitatus`).
 _zsh_autosuggest_line_finish() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
+
+	# A request still running would hand its pipe to the command about to run
+	# and keep running beside it; its answer would be dropped anyway
+	(( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )) && _zsh_autosuggest_async_cancel
 
 	(( ${#LASTWIDGET} && ${#ZSH_AUTOSUGGEST_IGNORE_WIDGETS} )) || return 0
 	_zsh_autosuggest_showing || return 0
@@ -1691,7 +1706,7 @@ _zsh_autosuggest_line_finish() {
 
 # With ZSH_AUTOSUGGEST_EMPTY_BUFFER, suggest at a new prompt
 _zsh_autosuggest_line_init() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	(( ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} && ! ${+_ZSH_AUTOSUGGEST_DISABLED} )) || return 0
 	[[ -z $BUFFER ]] || return 0

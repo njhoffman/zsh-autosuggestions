@@ -6,7 +6,7 @@
 # Set REPLY to a string that changes whenever a widget is defined, removed or
 # redefined, or one of the widget lists changes
 _zsh_autosuggest_bind_fingerprint() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	REPLY="${(j: :)${(@kv)widgets}}"
 	REPLY+=$'\0'"$ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX"
@@ -20,7 +20,7 @@ _zsh_autosuggest_bind_fingerprint() {
 
 # Start the autosuggestion widgets
 _zsh_autosuggest_start() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	# By default we re-bind widgets on every precmd to ensure we wrap other
 	# wrappers. Specifically, highlighting breaks if our widgets are wrapped by
@@ -48,7 +48,11 @@ _zsh_autosuggest_start() {
 # named after the widget, so they cannot be wrapped; the suggestion would stay
 # drawn after the line they run (`run-help gitatus`).
 _zsh_autosuggest_line_finish() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
+
+	# A request still running would hand its pipe to the command about to run
+	# and keep running beside it; its answer would be dropped anyway
+	(( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )) && _zsh_autosuggest_async_cancel
 
 	(( ${#LASTWIDGET} && ${#ZSH_AUTOSUGGEST_IGNORE_WIDGETS} )) || return 0
 	_zsh_autosuggest_showing || return 0
@@ -60,7 +64,7 @@ _zsh_autosuggest_line_finish() {
 
 # With ZSH_AUTOSUGGEST_EMPTY_BUFFER, suggest at a new prompt
 _zsh_autosuggest_line_init() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	(( ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} && ! ${+_ZSH_AUTOSUGGEST_DISABLED} )) || return 0
 	[[ -z $BUFFER ]] || return 0

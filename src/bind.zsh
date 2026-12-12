@@ -88,7 +88,7 @@ _zsh_autosuggest_bind_widget() {
 
 # Map all configured widgets to the right autosuggest widgets
 _zsh_autosuggest_bind_widgets() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	local widget
 	local -a ignore_widgets all_widgets listed_widgets bind_widgets

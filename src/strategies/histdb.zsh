@@ -57,7 +57,7 @@ _zsh_autosuggest_histdb_query() {
 # starts with $1, preferring one run in this directory or below it, then
 # one run on this host; equal start times go to the newer row.
 _zsh_autosuggest_strategy_histdb_top_recent() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -g suggestion
 	local REPLY prefix here host
@@ -80,7 +80,7 @@ _zsh_autosuggest_strategy_histdb_top_recent() {
 # The command starting with $1 run most often in this directory or below
 # it; ties go to the most recent.
 _zsh_autosuggest_strategy_histdb_recent_here() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -g suggestion
 	local REPLY prefix here
@@ -100,7 +100,7 @@ _zsh_autosuggest_strategy_histdb_recent_here() {
 # The command starting with $1 run most often in exactly this directory,
 # else most often in any one directory; ties go to the most recent.
 _zsh_autosuggest_strategy_histdb_frequent_any() {
-	emulate -L zsh
+	emulate -L zsh +o xtrace
 
 	typeset -g suggestion
 	local REPLY prefix dir

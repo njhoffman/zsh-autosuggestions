@@ -124,6 +124,7 @@ unless marked unverified.
 - [ ] **No suggestion for a line restored by push-line.** (p3) [bug] (added 2026-12-12) After `M-q`, the pushed line comes
     back at the next prompt without a suggestion. Related cosmetic: Ctrl-C leaves the grey suggestion on the abandoned
     line; with EMPTY_BUFFER, `Down` back to an empty line shows none (a clear widget). Check upstream behavior first.
+    A line-finish hook that clears POSTDISPLAY doesn't fix the Ctrl-C part (#851): nothing redraws after send-break.
 
 ## 10. Upstream, zsh and compatibility
 
@@ -185,6 +186,66 @@ neighbouring plugins.
     next, completion is exempt, `~`/`~/x`; empty buffer with BUFFER_MIN_SIZE and `(completion history)`;
     `autosuggest-fetch` ignoring the size limits; command strategies with two strategies and an unknown name;
     `ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME`; histdb with CASE_INSENSITIVE.
+
+## 14. Review 2026-12-12, second pass
+
+- [x] **The history miss cache keeps misses the filters caused.** (p1) [bug] (added 2026-12-12) (done 2026-12-12 08:49) 0.17.2's cache stores a miss
+    when EXISTING_PATHS or SKIP_FAILED rejected every match, though that depends on $PWD, the filesystem and exit
+    statuses: a file created, a cd from a widget, or a command that later succeeds stays unsuggested until the next
+    history entry. Cache only a miss of the pattern itself.
+- [x] **Async responses and the recorder overwrite `$REPLY`.** (p1) [bug] (added 2026-12-12) (done 2026-12-12 08:49) `_zsh_autosuggest_async_read_all`
+    (0.17.2) and the recorder's encode/mtime helpers set a global REPLY: after `read`, `$REPLY` is empty or holds the
+    command line. Declare it local in the response handler and both hooks.
+- [x] **A pending request keeps running beside the command.** (p2) [bug] (added 2026-12-12) (done 2026-12-12 08:49) accept-line doesn't cancel a
+    request still running, so its child runs on beside the command and its answer is dropped at the next prompt.
+    Cancel in `_zsh_autosuggest_line_finish`. (The reported fd leak into the command didn't reproduce: the command
+    gets fds 0 to 3 only.)
+- [x] **`set -x` floods the screen.** (p2) [bug] (added 2026-12-12) (done 2026-12-12 08:49) #817: every keystroke prints dozens of trace lines
+    (`is-at-least`, the response handler, bind_widgets at precmd). `setopt localoptions noxtrace` in the entry
+    points; compute the `is-at-least 5.9` check in the response handler once at load.
+- [ ] **A suggestion that arrives inside a nested key loop goes stale.** (p2) [bug] (added 2026-12-12) zle runs `zle -F`
+    handlers during isearch, quoted-insert and execute-named-cmd; with a strategy slower than the keystrokes, the
+    suggestion arriving there survives the widget and can be accepted onto another line (`ls /tmpit status`).
+    Hide again after the original widget returns, or refuse to accept a suggestion that doesn't extend `$BUFFER`.
+- [ ] **SKIP_FAILED scans every record twice per keystroke.** (p2) [perf] (added 2026-12-12) `_failed` walks all records for a
+    command never recorded (5 ms at 10k, 12 ms at 20k), and fetch checks the strategy's hit again. Keep a command to
+    last-status associative array, built at load and updated at precmd; skip the re-check for strategies that filter.
+- [ ] **The recorder reloads the whole file after another shell writes.** (p2) [perf] (added 2026-12-12) 28 to 36 ms at 20k
+    lines on every prompt while other shells are busy. Read only the appended bytes (sysseek, sysread) when the file
+    grew; reload fully when it shrank. Also: a trim rewrites with `>|` (not atomic), and an append by another shell
+    between the mtime check and our own append is never loaded; write the trim to a temp file and mv it.
+- [ ] **match_prev_cmd scans all of history per keystroke.** (p3) [perf] (added 2026-12-12) `${(k)history[(R)...]}` costs 11 to 17 ms
+    at 50k entries (31 ms with EXISTING_PATHS). Walk event numbers down from HISTCMD and stop after the limit.
+    `MATCH_PREV_MAX_CMDS=0` with a filter suggests nothing, without one the newest match: reject 0 or treat it as 1.
+- [ ] **EXISTING_PATHS misjudges ordinary words.** (p3) [bug] (added 2026-12-12) Brace expansions (`ls real/{a,b}`) count as
+    missing paths; a trailing redirection is taken as the last word (`ls ./gone 2>/dev/null` is kept, `cmd > ./out.log`
+    dropped); git ranges and dots (`git log ..origin/main`, `echo ...`) count as paths. Copy/move destinations the
+    command creates are inherent to the last-word rule: document.
+- [ ] **histdb strategies ignore HISTORY_IGNORE and can't fall back.** (p3) [bug] (added 2026-12-12) They return one row, so
+    neither ZSH_AUTOSUGGEST_HISTORY_IGNORE nor the existing-paths/skip-failed filters have an older row to use. Fetch
+    a few rows and filter in zsh, or document it.
+- [ ] **Spec harness: quotes, load output, leaks.** (p2) [test] (added 2026-12-12) `send_string` mangles `'` (`it's` arrives as
+    `itss`; send through an argv, not sh); `clear_screen` before each example hides anything printed while the plugin
+    loads (expect an empty screen first); a failure in setup leaks the tmux server (`ensure session.destroy`);
+    `plugin_missing` raises at load time, so REQUIRE_PLUGINS stops the whole run (raise in `before(:all)`);
+    histdb_spec still skips silently without sqlite3. Specs missing: RECORDER_SIZE trimming, a custom kill widget,
+    the directory strategy with CASE_INSENSITIVE and HISTORY_IGNORE.
+- [ ] **CI hardening.** (p3) [ci] (added 2026-12-12) `fail-fast: false` so one zsh failing doesn't hide the others;
+    `timeout-minutes` and `permissions: contents: read`; `install_test_zsh.sh` curls api.github.com without `-f` (a
+    rate limit reaches tar as "not in gzip format"; use `-fsSL` and codeload, with a checksum); the floating
+    `ruby:3.3-alpine` base and unpinned apk packages drift under a cache key that doesn't change; running `make test`
+    in the image leaves root-owned files in vendor/plugins on the host (run as the host uid); shellcheck and
+    `ruby -c` in `just lint`.
+- [ ] **Docs and build nits.** (p3) [docs] (added 2026-12-12) README says HISTORY_IGNORE affects only history and match_prev_cmd
+    (directory and autosuggest-next too), CASE_INSENSITIVE omits directory, zpty "since 4.0.1" is noise, the Oh My
+    Zsh link is the old wiki; CHANGELOG lacks link references; `.rubocop.yml` is dead (no rubocop, removed cop
+    names); blank LICENSE lines become `# ` with a trailing space in the header; a new `src/*.zsh` missing from the
+    Makefile's list goes unnoticed; `clean` uses `rm` without `-f`.
+- [ ] **Clipboard strategy.** (p3) [feature] (added 2026-12-12) marksmanalo fork e2b4b69361: suggest the clipboard's first line
+    when it extends the buffer (wl-paste, xclip, xsel, pbpaste). Opt-in; needs the prefix escaped,
+    CASE_INSENSITIVE, specs with a stub xclip.
+- [ ] **FAQ: accept and keep the cursor.** (p3) [docs] (added 2026-12-12) #728: a few lines of user config (save CURSOR, accept,
+    restore), not a widget.
 
 ## Completed
 
