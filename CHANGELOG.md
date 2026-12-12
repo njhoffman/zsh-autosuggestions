@@ -14,6 +14,10 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 - `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS=0` suggests the latest match (the latest usable one with
   `ZSH_AUTOSUGGEST_EXISTING_PATHS` or `ZSH_AUTOSUGGEST_SKIP_FAILED`, which used to suggest nothing).
 
+### Fixed
+- `ZSH_AUTOSUGGEST_EXISTING_PATHS` checks the word before trailing redirections (`ls ./x 2>/dev/null`, and nothing for
+  `cmd > out`), and keeps brace expansions (`mkdir -p a/{b,c}`) and git ranges (`git log ..origin/main`).
+
 ## [0.17.5] - 2026-12-12
 
 ### Changed

@@ -63,6 +63,13 @@ _zsh_autosuggest_paths_exist() {
 		[[ ${words[i]} == (\;|\&\&|\|\||\||\&|\|\&) ]] && break
 	done
 	words=("${(@)words[i+1,-1]}")
+
+	# Drop trailing redirections with their targets: the argument is the
+	# word before them (`ls ./x 2>/dev/null` checks ./x, `cmd > out` nothing)
+	local redirection='[0-9]#(<|>|>>|>[|!]|[<>]&|&>|&>>|<>|<<|<<-|<<<)'
+	while (( ${#words} > 2 )) && [[ ${words[-2]} == ${~redirection} ]]; do
+		words[-2,-1]=()
+	done
 	(( ${#words} > 1 )) || return 0
 
 	local cmd=${(Q)words[1]} word=${(Q)words[-1]}
@@ -75,7 +82,10 @@ _zsh_autosuggest_paths_exist() {
 		[[ $word == */* && -e ${word%%/*} ]] || return 0
 	fi
 
+	# Words it can't check: parameters, globs, brace expansions, URLs, and
+	# words starting with .. that aren't ../ (git ranges such as ..origin/main)
 	[[ $word == *'$'* || $word == *[*?\[]* || $word == *://* ]] && return 0
+	[[ $word == *\{*(,|..)*\}* || ( $word == ..?* && $word != ../* ) ]] && return 0
 	[[ $word == (-|[-+]<->) || $word == \~[^/]* ]] && return 0
 
 	[[ $word == \~ || $word == \~/* ]] && word=$HOME${word#\~}

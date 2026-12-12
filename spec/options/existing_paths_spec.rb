@@ -47,6 +47,28 @@ describe 'ZSH_AUTOSUGGEST_EXISTING_PATHS' do
         end
       end
 
+      it 'keeps brace expansions and git ranges' do
+        with_history('mkdir -p /tmp/zas-gone/{a,b}') do
+          session.send_string('mkdir ')
+          wait_for { session.content }.to eq('mkdir -p /tmp/zas-gone/{a,b}')
+        end
+        with_history('git log ..origin/main') do
+          session.send_string('git ')
+          wait_for { session.content }.to eq('git log ..origin/main')
+        end
+      end
+
+      it 'checks the word before trailing redirections' do
+        with_history('cat /etc/hostname', 'cat /zas-gone/file 2>/dev/null') do
+          session.send_string('cat ')
+          wait_for { session.content }.to eq('cat /etc/hostname')
+        end
+        with_history('echo x > /tmp/zas-gone-out') do
+          session.send_string('echo ')
+          wait_for { session.content }.to eq('echo x > /tmp/zas-gone-out')
+        end
+      end
+
       it 'checks the last command of a list' do
         with_history('cd /tmp && ls') do
           session.send_string('cd ')

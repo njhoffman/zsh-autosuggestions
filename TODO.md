@@ -217,14 +217,14 @@ neighbouring plugins.
 - [x] **match_prev_cmd scans all of history per keystroke.** (p3) [perf] (added 2026-12-12) (done 2026-12-12 09:16) `${(k)history[(R)...]}` costs 11 to 17 ms
     at 50k entries (31 ms with EXISTING_PATHS). Walk event numbers down from HISTCMD and stop after the limit.
     `MATCH_PREV_MAX_CMDS=0` with a filter suggests nothing, without one the newest match: reject 0 or treat it as 1.
-- [~] **EXISTING_PATHS misjudges ordinary words.** (p3) [bug] (added 2026-12-12) Brace expansions (`ls real/{a,b}`) count as
+- [x] **EXISTING_PATHS misjudges ordinary words.** (p3) [bug] (added 2026-12-12) (done 2026-12-12 09:23) Input redirections (`sort < ./gone`) are not checked; copy destinations documented. Brace expansions (`ls real/{a,b}`) count as
     missing paths; a trailing redirection is taken as the last word (`ls ./gone 2>/dev/null` is kept, `cmd > ./out.log`
     dropped); git ranges and dots (`git log ..origin/main`, `echo ...`) count as paths. Copy/move destinations the
     command creates are inherent to the last-word rule: document.
 - [ ] **histdb strategies ignore HISTORY_IGNORE and can't fall back.** (p3) [bug] (added 2026-12-12) They return one row, so
     neither ZSH_AUTOSUGGEST_HISTORY_IGNORE nor the existing-paths/skip-failed filters have an older row to use. Fetch
     a few rows and filter in zsh, or document it.
-- [ ] **Spec harness: quotes, load output, leaks.** (p2) [test] (added 2026-12-12) `send_string` mangles `'` (`it's` arrives as
+- [~] **Spec harness: quotes, load output, leaks.** (p2) [test] (added 2026-12-12) `send_string` mangles `'` (`it's` arrives as
     `itss`; send through an argv, not sh); `clear_screen` before each example hides anything printed while the plugin
     loads (expect an empty screen first); a failure in setup leaks the tmux server (`ensure session.destroy`);
     `plugin_missing` raises at load time, so REQUIRE_PLUGINS stops the whole run (raise in `before(:all)`);
