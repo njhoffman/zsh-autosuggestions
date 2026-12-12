@@ -31,7 +31,7 @@ _zsh_autosuggest_highlight_apply() {
 
 	typeset -g _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT
 
-	if (( ${#POSTDISPLAY} )); then
+	if _zsh_autosuggest_showing; then
 		typeset -g _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT="${#BUFFER} $((${#BUFFER} + ${#POSTDISPLAY})) $ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE"
 		if [[ -n "$_ZSH_AUTOSUGGEST_HIGHLIGHT_MEMO" ]]; then
 			_ZSH_AUTOSUGGEST_LAST_HIGHLIGHT+=" memo=$_ZSH_AUTOSUGGEST_HIGHLIGHT_MEMO"

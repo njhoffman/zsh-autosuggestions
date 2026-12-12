@@ -13,6 +13,11 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
   out of history (`HIST_IGNORE_SPACE`), and suggesting there matched odd history entries (#558, #480,
   #553).
 
+### Fixed
+- Text another plugin puts in `POSTDISPLAY` is no longer treated as a suggestion: it is not accepted,
+  cleared, replaced or styled. The plugin tracks the suggestion it shows and acts only while
+  `POSTDISPLAY` still holds it (#661).
+
 ## [0.13.2] - 2026-12-12
 
 ### Fixed

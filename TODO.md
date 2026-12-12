@@ -58,7 +58,7 @@ Categories: bug feature refactor docs test chore perf compat
 - [x] **Disabled branch returns the wrong status.** (p3) [bug] (added 2026-12-11) (done 2026-12-12 00:39) `_zsh_autosuggest_modify` returns `$?` (the `if` test) instead of `$retval` when suggestions are disabled.
     `src/widgets.zsh`, "Bail out if suggestions are disabled": a wrapped widget that fails (status 1) reports success
     while `autosuggest-disable` is on. Fix: `return $retval`; spec with a widget that returns 1.
-- [ ] **Plugin assumes it owns POSTDISPLAY.** (p3) [bug] (added 2026-12-11) Accept/partial-accept/modify treat any POSTDISPLAY as a suggestion (#661).
+- [x] **Plugin assumes it owns POSTDISPLAY.** (p3) [bug] (added 2026-12-11) (done 2026-12-12 05:04) Accept/partial-accept/modify treat any POSTDISPLAY as a suggestion (#661).
     Keep the last suggestion in a variable and act only while POSTDISPLAY equals it. This also hardens the stale
     suggestion fix.
 - [x] **Leading whitespace suggests odd history.** (p3) [bug] (added 2026-12-11) (done 2026-12-12 04:59) A leading space matches entries that start with a space (#558, #480, #553).

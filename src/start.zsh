@@ -50,11 +50,12 @@ _zsh_autosuggest_start() {
 _zsh_autosuggest_line_finish() {
 	emulate -L zsh
 
-	(( ${#POSTDISPLAY} && ${#LASTWIDGET} && ${#ZSH_AUTOSUGGEST_IGNORE_WIDGETS} )) || return 0
+	(( ${#LASTWIDGET} && ${#ZSH_AUTOSUGGEST_IGNORE_WIDGETS} )) || return 0
+	_zsh_autosuggest_showing || return 0
 	[[ $LASTWIDGET == (${(j:|:)~ZSH_AUTOSUGGEST_IGNORE_WIDGETS}) ]] || return 0
 
 	_zsh_autosuggest_highlight_reset
-	POSTDISPLAY=
+	_zsh_autosuggest_hide
 }
 
 # Mark for auto-loading the functions that we use

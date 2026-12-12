@@ -3,6 +3,48 @@
 # Autosuggest Widget Implementations                                 #
 #--------------------------------------------------------------------#
 
+# POSTDISPLAY may also hold another plugin's text (#661). The plugin keeps the
+# suggestion it shows in _ZSH_AUTOSUGGEST_SHOWN and treats POSTDISPLAY as a
+# suggestion only while it still holds that text.
+
+# True while POSTDISPLAY holds the plugin's suggestion
+_zsh_autosuggest_showing() {
+	emulate -L zsh
+
+	(( ${#POSTDISPLAY} )) && [[ "$POSTDISPLAY" == "${_ZSH_AUTOSUGGEST_SHOWN-}" ]]
+}
+
+# True while POSTDISPLAY holds text the plugin did not put there
+_zsh_autosuggest_foreign() {
+	emulate -L zsh
+
+	(( ${#POSTDISPLAY} )) && ! _zsh_autosuggest_showing
+}
+
+# Show $1 as the suggestion, unless another plugin's text is in POSTDISPLAY;
+# an empty $1 removes the suggestion
+_zsh_autosuggest_show() {
+	emulate -L zsh
+
+	if [[ -z "$1" ]]; then
+		_zsh_autosuggest_hide
+		return
+	fi
+
+	_zsh_autosuggest_foreign && return
+
+	typeset -g _ZSH_AUTOSUGGEST_SHOWN="$1"
+	POSTDISPLAY="$1"
+}
+
+# Remove the suggestion, leaving another plugin's text in POSTDISPLAY alone
+_zsh_autosuggest_hide() {
+	emulate -L zsh
+
+	_zsh_autosuggest_showing && POSTDISPLAY=
+	typeset -g _ZSH_AUTOSUGGEST_SHOWN=
+}
+
 # Disable suggestions
 _zsh_autosuggest_disable() {
 	typeset -g _ZSH_AUTOSUGGEST_DISABLED
@@ -30,7 +72,7 @@ _zsh_autosuggest_toggle() {
 # Clear the suggestion
 _zsh_autosuggest_clear() {
 	# Remove the suggestion
-	POSTDISPLAY=
+	_zsh_autosuggest_hide
 
 	_zsh_autosuggest_invoke_original_widget "$@"
 }
@@ -39,12 +81,13 @@ _zsh_autosuggest_clear() {
 _zsh_autosuggest_modify() {
 	local -i retval
 
-	# Save the contents of the buffer/postdisplay
+	# Save the buffer and the suggestion shown
 	local orig_buffer="$BUFFER"
-	local orig_postdisplay="$POSTDISPLAY"
+	local orig_postdisplay=
+	_zsh_autosuggest_showing && orig_postdisplay="$POSTDISPLAY"
 
 	# Clear suggestion while waiting for next one
-	POSTDISPLAY=
+	_zsh_autosuggest_hide
 
 	# Original widget may modify the buffer
 	_zsh_autosuggest_invoke_original_widget "$@"
@@ -59,14 +102,14 @@ _zsh_autosuggest_modify() {
 		# append stale text and run a different command
 		local orig_suggestion="$orig_buffer$orig_postdisplay"
 		if [[ -n "$orig_postdisplay" && "$orig_suggestion" = "$BUFFER"* ]]; then
-			POSTDISPLAY="${orig_suggestion:${#BUFFER}}"
+			_zsh_autosuggest_show "${orig_suggestion:${#BUFFER}}"
 		fi
 		return $retval
 	fi
 
 	# Optimize if manually typing in the suggestion or if buffer hasn't changed
 	if [[ "$BUFFER" = "$orig_buffer"* && "$orig_postdisplay" = "${BUFFER:${#orig_buffer}}"* ]]; then
-		POSTDISPLAY="${orig_postdisplay:$((${#BUFFER} - ${#orig_buffer}))}"
+		_zsh_autosuggest_show "${orig_postdisplay:$((${#BUFFER} - ${#orig_buffer}))}"
 		return $retval
 	fi
 
@@ -121,9 +164,9 @@ _zsh_autosuggest_suggest() {
 	local suggestion="$1"
 
 	if [[ -n "$suggestion" ]] && (( ${#BUFFER} )); then
-		POSTDISPLAY="${suggestion#$BUFFER}"
+		_zsh_autosuggest_show "${suggestion#$BUFFER}"
 	else
-		POSTDISPLAY=
+		_zsh_autosuggest_hide
 	fi
 }
 
@@ -139,7 +182,7 @@ _zsh_autosuggest_accept() {
 
 	# If we're not in a valid state to accept a suggestion, just run the
 	# original widget and bail out
-	if (( $CURSOR != $max_cursor_pos || !${#POSTDISPLAY} )); then
+	if (( $CURSOR != $max_cursor_pos )) || ! _zsh_autosuggest_showing; then
 		_zsh_autosuggest_invoke_original_widget "$@"
 		return
 	fi
@@ -149,7 +192,7 @@ _zsh_autosuggest_accept() {
 	BUFFER="$BUFFER$POSTDISPLAY"
 
 	# Remove the suggestion
-	POSTDISPLAY=
+	_zsh_autosuggest_hide
 
 	# Run the original widget before manually moving the cursor so that the
 	# cursor movement doesn't make the widget do something unexpected
@@ -171,11 +214,11 @@ _zsh_autosuggest_accept() {
 
 # Accept the entire suggestion and execute it
 _zsh_autosuggest_execute() {
-	# Add the suggestion to the buffer
-	BUFFER="$BUFFER$POSTDISPLAY"
-
-	# Remove the suggestion
-	POSTDISPLAY=
+	# Add the suggestion to the buffer, and remove it
+	if _zsh_autosuggest_showing; then
+		BUFFER="$BUFFER$POSTDISPLAY"
+		_zsh_autosuggest_hide
+	fi
 
 	# Call the original `accept-line` to handle syntax highlighting or
 	# other potential custom behavior
@@ -186,6 +229,12 @@ _zsh_autosuggest_execute() {
 _zsh_autosuggest_partial_accept() {
 	local -i retval cursor_loc
 
+	# Without a suggestion of ours there is nothing to accept
+	if ! _zsh_autosuggest_showing; then
+		_zsh_autosuggest_invoke_original_widget "$@"
+		return
+	fi
+
 	# Save the buffer and suggestion so we can restore them later if needed
 	local original_buffer="$BUFFER"
 	local original_postdisplay="$POSTDISPLAY"
@@ -193,7 +242,7 @@ _zsh_autosuggest_partial_accept() {
 	# Temporarily accept the suggestion. Clear it while the original widget
 	# runs, so a wrapped widget it calls doesn't append it a second time.
 	BUFFER="$BUFFER$POSTDISPLAY"
-	POSTDISPLAY=
+	_zsh_autosuggest_hide
 
 	# Original widget moves the cursor
 	_zsh_autosuggest_invoke_original_widget "$@"
@@ -210,15 +259,15 @@ _zsh_autosuggest_partial_accept() {
 
 	# If we've moved past the end of the original buffer
 	if (( $cursor_loc > ${#original_buffer} )); then
-		# Set POSTDISPLAY to text right of the cursor
-		POSTDISPLAY="${BUFFER[$(($cursor_loc + 1)),${#BUFFER}]}"
+		# Show the text right of the cursor as the suggestion
+		_zsh_autosuggest_show "${BUFFER[$(($cursor_loc + 1)),${#BUFFER}]}"
 
 		# Clip the buffer at the cursor
 		BUFFER="${BUFFER[1,$cursor_loc]}"
 	else
 		# Restore the original buffer and suggestion
 		BUFFER="$original_buffer"
-		POSTDISPLAY="$original_postdisplay"
+		_zsh_autosuggest_show "$original_postdisplay"
 	fi
 
 	return $retval
