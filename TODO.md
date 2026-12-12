@@ -214,10 +214,10 @@ neighbouring plugins.
     lines on every prompt while other shells are busy. Read only the appended bytes (sysseek, sysread) when the file
     grew; reload fully when it shrank. Also: a trim rewrites with `>|` (not atomic), and an append by another shell
     between the mtime check and our own append is never loaded; write the trim to a temp file and mv it.
-- [~] **match_prev_cmd scans all of history per keystroke.** (p3) [perf] (added 2026-12-12) `${(k)history[(R)...]}` costs 11 to 17 ms
+- [x] **match_prev_cmd scans all of history per keystroke.** (p3) [perf] (added 2026-12-12) (done 2026-12-12 09:16) `${(k)history[(R)...]}` costs 11 to 17 ms
     at 50k entries (31 ms with EXISTING_PATHS). Walk event numbers down from HISTCMD and stop after the limit.
     `MATCH_PREV_MAX_CMDS=0` with a filter suggests nothing, without one the newest match: reject 0 or treat it as 1.
-- [ ] **EXISTING_PATHS misjudges ordinary words.** (p3) [bug] (added 2026-12-12) Brace expansions (`ls real/{a,b}`) count as
+- [~] **EXISTING_PATHS misjudges ordinary words.** (p3) [bug] (added 2026-12-12) Brace expansions (`ls real/{a,b}`) count as
     missing paths; a trailing redirection is taken as the last word (`ls ./gone 2>/dev/null` is kept, `cmd > ./out.log`
     dropped); git ranges and dots (`git log ..origin/main`, `echo ...`) count as paths. Copy/move destinations the
     command creates are inherent to the last-word rule: document.

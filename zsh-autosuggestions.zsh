@@ -1350,6 +1350,47 @@ _zsh_autosuggest_strategy_match_prev_cmd() {
 		pattern="($pattern)~($ZSH_AUTOSUGGEST_HISTORY_IGNORE)"
 	fi
 
+	# Get the previously executed command
+	local prev_cmd="${history[$((HISTCMD-1))]-}"
+
+	# How many of the most recent matches to look at (default 200; a negative
+	# number means all of them; 0 means suggest the newest match)
+	local -i max=200
+	[[ $ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS == (-|)<-> ]] && max=$ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS
+
+	local -i filtering=0
+	_zsh_autosuggest_filtering && filtering=1
+
+	# Walk the newest 128 events one by one first: lookups by event number
+	# are cheap, while any access to the whole of $history costs time in
+	# proportion to its size. It settles the suggestion when it finds a match
+	# that followed the previous command, or when the window holds all the
+	# matches to look at (or all of history).
+	local -i k n=0 first=0 settled=0
+	local entry
+	for (( k = HISTCMD; k > 0 && k > HISTCMD - 128; k-- )); do
+		entry=${history[$k]-}
+		[[ -n $entry && $entry == $~pattern ]] || continue
+		if (( max > 0 && n >= max )); then
+			settled=1
+			break
+		fi
+		(( n++ ))
+		(( filtering )) && ! _zsh_autosuggest_usable "$entry" && continue
+		(( first )) || first=$k
+		(( max == 0 )) && break
+		if (( k > 1 )) && [[ "${history[$((k - 1))]-}" == "$prev_cmd" ]]; then
+			typeset -g suggestion=$entry
+			return
+		fi
+	done
+	(( k <= 0 || first && max == 0 )) && settled=1
+	if (( settled )); then
+		typeset -g suggestion=
+		(( first )) && suggestion=${history[$first]}
+		return
+	fi
+
 	# Get all history event numbers that correspond to history
 	# entries that match the pattern
 	local history_match_keys
@@ -1358,21 +1399,14 @@ _zsh_autosuggest_strategy_match_prev_cmd() {
 	# By default we use the first history number (most recent history entry)
 	local histkey="${history_match_keys[1]}"
 
-	# Get the previously executed command
-	local prev_cmd="${history[$((HISTCMD-1))]}"
-
-	# How many of the most recent matches to look at (default 200; a negative
-	# number means all of them)
-	local -i max=200
-	[[ $ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS == (-|)<-> ]] && max=$ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS
 	(( max < 0 )) && max=${#history_match_keys}
+	local -i limit=$(( max > 0 ? max : ${#history_match_keys} ))
 
 	# With ZSH_AUTOSUGGEST_EXISTING_PATHS or ZSH_AUTOSUGGEST_SKIP_FAILED, keep
 	# only entries that may be suggested
-	if _zsh_autosuggest_filtering; then
+	if (( filtering )); then
 		local -a existing
-		local k
-		for k in "${(@)history_match_keys[1,max]}"; do
+		for k in "${(@)history_match_keys[1,limit]}"; do
 			_zsh_autosuggest_usable "${history[$k]}" && existing+=($k)
 		done
 		history_match_keys=($existing)

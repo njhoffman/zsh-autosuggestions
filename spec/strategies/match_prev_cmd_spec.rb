@@ -57,6 +57,7 @@ describe 'ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS' do
 
   {
     '2' => 'ls b',    # looks at 'ls b' and 'ls a' only: the latest match
+    '0' => 'ls b',    # no previous-command matching: the latest match
     '3' => 'ls foo',
     '-1' => 'ls foo', # every match
     'x' => 'ls foo'   # not a number: the default, 200
@@ -70,6 +71,19 @@ describe 'ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS' do
           wait_for { session.content }.to eq(expected)
         end
       end
+    end
+  end
+end
+
+describe 'ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS set to 0 with ZSH_AUTOSUGGEST_EXISTING_PATHS' do
+  let(:options) do
+    ['ZSH_AUTOSUGGEST_STRATEGY=match_prev_cmd', 'ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS=0', 'ZSH_AUTOSUGGEST_EXISTING_PATHS=1']
+  end
+
+  it 'suggests the latest match that names an existing path' do
+    with_history('cat /etc/hostname', 'echo x', 'cat /zas-gone/file') do
+      session.send_string('cat ')
+      wait_for { session.content }.to eq('cat /etc/hostname')
     end
   end
 end

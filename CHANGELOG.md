@@ -8,6 +8,12 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Changed
+- `match_prev_cmd` checks the newest 128 history events one by one before scanning the whole history: a recent
+  match that followed the previous command takes 0.1 ms instead of 11 ms at 50k entries.
+- `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS=0` suggests the latest match (the latest usable one with
+  `ZSH_AUTOSUGGEST_EXISTING_PATHS` or `ZSH_AUTOSUGGEST_SKIP_FAILED`, which used to suggest nothing).
+
 ## [0.17.5] - 2026-12-12
 
 ### Changed
