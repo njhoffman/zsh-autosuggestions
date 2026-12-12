@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-12
+
 ### Added
 - Sourcing the plugin while zle is active (deferred loaders such as zsh-defer or zinit turbo mode)
   binds the widgets at once, so the current command line gets suggestions; before, they started at
