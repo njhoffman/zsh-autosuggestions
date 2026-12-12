@@ -8,6 +8,11 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Added
+- Strategies `histdb_top_recent`, `histdb_recent_here` and `histdb_frequent_any` suggest from the
+  zsh-histdb database by directory, host, exit status, frequency and recency. Typed `%` and `_` are
+  literal and case matters. They need zsh-histdb loaded.
+
 ### Changed
 - A command line that starts with whitespace gets no suggestion: a leading space keeps a command
   out of history (`HIST_IGNORE_SPACE`), and suggesting there matched odd history entries (#558, #480,

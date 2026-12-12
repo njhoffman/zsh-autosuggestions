@@ -176,12 +176,14 @@ Categories: bug feature refactor docs test chore perf compat
 
 ## 7. Features
 
-- [ ] **histdb-backed strategy.** (p2) [feature] (added 2026-12-11) Rank history by cwd, parent dir, decayed frequency, recency and exit status from zsh-histdb (ytret fork, `histdb_fish_like`).
+- [x] **histdb-backed strategy.** (p2) [feature] (added 2026-12-11) (done 2026-12-12 05:05) Moved in from the shell config's histdb.zsh, names kept; ranking by directory, host, exit status, count and recency. Rank history by cwd, parent dir, decayed frequency, recency and exit status from zsh-histdb (ytret fork, `histdb_fish_like`).
     Fits this setup (histdb is in use). Caveats from the fork review: its SQL `LIKE` does not escape `%`/`_`, and it
     starts sqlite on every keystroke, so it needs async mode. Port with escaping, a fallback to `history`, and specs.
 - [ ] **Directory-aware history strategy.** (p2) [feature] (added 2026-12-11) Suggest commands last run in `$PWD` first (#697, #844, #812; adamatom fork).
     `$history` has no cwd: needs a recorder (zshaddhistory/precmd hook writing `pwd<TAB>status<TAB>cmd` under
     `$XDG_STATE_HOME`) or the histdb strategy above. Decide one source of context first.
+    With zsh-histdb, `histdb_top_recent` and `histdb_recent_here` do this (2026-12-12); still open for plain history,
+    which records no directory.
 - [ ] **Case-insensitive suggestions.** (p2) [feature] (added 2026-12-11) Opt-in `ZSH_AUTOSUGGEST_CASE_INSENSITIVE` (#239, #542, #596; Zarainia fork, PR #818).
     History strategies use `(#i)`; the completion strategy keeps the user's matcher-list. Accepting must take the
     suggestion's case for the typed part, since `_zsh_autosuggest_suggest` strips `${suggestion#$BUFFER}`. Do not
