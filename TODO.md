@@ -137,7 +137,7 @@ neighbouring plugins.
     `layer=`/`faint` (a layer could keep highlighters from overriding the suggestion; `faint` as a default style,
     guarded), terminal queries at ZLE start waiting up to `.term.querywait` (check the completion pty doesn't pay
     it), and vi cursor shapes (`zle_cursorform`, see #823).
-- [ ] **Completion strategy runs the user's zle hooks in the pty.** (p3) [compat] (added 2026-12-12) #823: with completion,
+- [x] **Completion strategy runs the user's zle hooks in the pty.** (p3) [compat] (added 2026-12-12) (done 2026-12-12 09:57) Not reproduced on 5.9, sync or async: a paste in vi normal mode fires no zle-keymap-select beyond Escape's, and hooks in the pty writing to $TTY don't reach the terminal. No change. #823: with completion,
     pasting in vi normal mode changes the cursor to the insert shape. Remove `zle-line-init`/`zle-keymap-select`/
     `zle-line-finish` hooks in `_zsh_autosuggest_capture_setup`. Needs a repro.
 - [x] **WARN_CREATE_GLOBAL warnings.** (p3) [compat] (added 2026-12-12) (done 2026-12-12 08:34) Arrays are assigned in typeset (config.zsh, precmd_functions); spec sources from a function under both options. rwe fork (3f3f2a4, d168f25) fixes warnings, also when
