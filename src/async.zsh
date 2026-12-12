@@ -15,9 +15,11 @@ _zsh_autosuggest_async_cancel() {
 		{ builtin exec {_ZSH_AUTOSUGGEST_ASYNC_FD}<&- } 2>/dev/null
 
 		# We won't know the pid unless the user has zsh/system module
-		# installed. A negative pid is a process group (see below).
+		# installed. A negative pid is a process group (see below); when the
+		# child doesn't lead one (zsh after 5.9), signal the child alone.
 		if (( _ZSH_AUTOSUGGEST_CHILD_PID )); then
-			builtin kill -TERM -- $_ZSH_AUTOSUGGEST_CHILD_PID 2>/dev/null
+			builtin kill -TERM -- $_ZSH_AUTOSUGGEST_CHILD_PID 2>/dev/null ||
+				builtin kill -TERM -- ${_ZSH_AUTOSUGGEST_CHILD_PID#-} 2>/dev/null
 		fi
 	fi
 
@@ -50,9 +52,10 @@ _zsh_autosuggest_async_request() {
 	# Read the pid from the child process
 	_zsh_autosuggest_async_read_pid
 
-	# Zsh makes a new process group for the child process only if job control
-	# is enabled (MONITOR option). Then signal the whole group when cancelling,
-	# to also stop any processes the suggestion strategy forked.
+	# Zsh up to 5.9 makes a new process group for the child process if job
+	# control is enabled (MONITOR option). Then signal the whole group when
+	# cancelling, to also stop any processes the suggestion strategy forked;
+	# later zsh keeps the child in the shell's group (cancel falls back).
 	if [[ -o MONITOR ]]; then
 		_ZSH_AUTOSUGGEST_CHILD_PID=${_ZSH_AUTOSUGGEST_CHILD_PID:+-$_ZSH_AUTOSUGGEST_CHILD_PID}
 	fi

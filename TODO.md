@@ -133,7 +133,7 @@ neighbouring plugins.
 
 - [x] **Test zsh 5.9.2 in CI.** (p2) [ci] (added 2026-12-12) (done 2026-12-12 08:01) 5.9.1 and 5.9.2 are out; `ZSH_VERSIONS` had 5.8.1
     and 5.9. Added 5.9.2: the full suite passes (272 examples).
-- [ ] **Test zsh master (5.10).** (p3) [ci] (added 2026-12-12) Master changes what we touch: `read -d ''` NUL handling (the async response), region_highlight
+- [x] **Test zsh master (5.10).** (p3) [ci] (added 2026-12-12) (done 2026-12-12 11:22) Non-blocking test-zsh-master CI job (built fresh, weekly cron too); image adds pcre2-dev. Master (5.9.999.3-test) found one break: process substitutions no longer lead their own process group, so cancelling a request missed the child; cancel now falls back to the pid. Suite passes on master; completion pty fetch 15 ms as on 5.9.2 (no querywait cost). Master changes what we touch: `read -d ''` NUL handling (the async response), region_highlight
     `layer=`/`faint` (a layer could keep highlighters from overriding the suggestion; `faint` as a default style,
     guarded), terminal queries at ZLE start waiting up to `.term.querywait` (check the completion pty doesn't pay
     it), and vi cursor shapes (`zle_cursorform`, see #823).

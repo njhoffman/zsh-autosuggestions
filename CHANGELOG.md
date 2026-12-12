@@ -8,7 +8,12 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Fixed
+- On zsh after 5.9 (master), where a process substitution stays in the shell's process group, a request cancelled
+  by a newer one or by accepting the line is stopped; the group kill used to miss it.
+
 ### Changed
+- CI also runs the specs against zsh master, built fresh, without failing the run; and weekly.
 - README: on zsh 5.8 an asynchronous suggestion becomes `$LASTWIDGET`, so widgets that compare it (zsh-manydots-magic's
   Backspace) work there only in synchronous mode.
 

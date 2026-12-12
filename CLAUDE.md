@@ -13,7 +13,8 @@ Personal fork of [zsh-users/zsh-autosuggestions](https://github.com/zsh-users/zs
 - `spec/`: rspec integration tests. Each example starts `zsh -f` in a private tmux
   server (`tmux -L <random>`), sources the built file and drives it with send-keys.
 - `ZSH_VERSIONS`, `Dockerfile`, `install_test_zsh.sh`: the CI matrix (zsh 5.8.1, 5.9 and 5.9.2; 5.8 is the minimum),
-  one Docker image per zsh version.
+  one Docker image per zsh version. A separate, non-blocking job builds zsh master fresh (also weekly);
+  `just test-zsh master` runs it locally.
 
 ## Build and test
 
