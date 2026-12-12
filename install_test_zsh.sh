@@ -5,7 +5,11 @@ set -ex
 mkdir zsh-build
 cd zsh-build
 
-curl -L https://api.github.com/repos/zsh-users/zsh/tarball/zsh-$TEST_ZSH_VERSION | tar xz --strip=1
+# codeload is not rate limited like api.github.com; -f fails on an HTTP
+# error, rather than handing the error page to tar
+curl -fsSL --retry 3 -o ../zsh.tar.gz "https://codeload.github.com/zsh-users/zsh/tar.gz/refs/tags/zsh-$TEST_ZSH_VERSION"
+tar xzf ../zsh.tar.gz --strip=1
+rm -f ../zsh.tar.gz
 
 ./Util/preconfig
 

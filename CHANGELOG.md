@@ -13,6 +13,13 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
   match that followed the previous command takes 0.1 ms instead of 11 ms at 50k entries.
 - `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS=0` suggests the latest match (the latest usable one with
   `ZSH_AUTOSUGGEST_EXISTING_PATHS` or `ZSH_AUTOSUGGEST_SKIP_FAILED`, which used to suggest nothing).
+- Specs: the harness sends text to tmux as an argv (single quotes arrive as typed), fails an example whose plugin load
+  prints anything, always destroys its tmux server, and with `REQUIRE_PLUGINS` fails only the examples whose plugin
+  or sqlite3 is missing. New specs for a custom kill widget, the recorder's trim and the directory strategy with
+  `CASE_INSENSITIVE` and `HISTORY_IGNORE`.
+- CI: one zsh failing no longer cancels the others, jobs time out after 10 and 30 minutes, the token is read-only,
+  and the zsh source comes from codeload with `curl -f` (a rate limit no longer reaches tar). `just lint` also
+  parses the Ruby specs and shellchecks `install_test_zsh.sh`; `just test-zsh` runs as your uid.
 
 ### Fixed
 - `ZSH_AUTOSUGGEST_EXISTING_PATHS` checks the word before trailing redirections (`ls ./x 2>/dev/null`, and nothing for

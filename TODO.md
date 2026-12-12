@@ -224,13 +224,13 @@ neighbouring plugins.
 - [ ] **histdb strategies ignore HISTORY_IGNORE and can't fall back.** (p3) [bug] (added 2026-12-12) They return one row, so
     neither ZSH_AUTOSUGGEST_HISTORY_IGNORE nor the existing-paths/skip-failed filters have an older row to use. Fetch
     a few rows and filter in zsh, or document it.
-- [~] **Spec harness: quotes, load output, leaks.** (p2) [test] (added 2026-12-12) `send_string` mangles `'` (`it's` arrives as
+- [x] **Spec harness: quotes, load output, leaks.** (p2) [test] (added 2026-12-12) (done 2026-12-12 09:30) `send_string` mangles `'` (`it's` arrives as
     `itss`; send through an argv, not sh); `clear_screen` before each example hides anything printed while the plugin
     loads (expect an empty screen first); a failure in setup leaks the tmux server (`ensure session.destroy`);
     `plugin_missing` raises at load time, so REQUIRE_PLUGINS stops the whole run (raise in `before(:all)`);
     histdb_spec still skips silently without sqlite3. Specs missing: RECORDER_SIZE trimming, a custom kill widget,
     the directory strategy with CASE_INSENSITIVE and HISTORY_IGNORE.
-- [ ] **CI hardening.** (p3) [ci] (added 2026-12-12) `fail-fast: false` so one zsh failing doesn't hide the others;
+- [x] **CI hardening.** (p3) [ci] (added 2026-12-12) (done 2026-12-12 09:36) The ruby:3.3-alpine base stays floating: a pinned digest would need updating by hand for security fixes. `fail-fast: false` so one zsh failing doesn't hide the others;
     `timeout-minutes` and `permissions: contents: read`; `install_test_zsh.sh` curls api.github.com without `-f` (a
     rate limit reaches tar as "not in gzip format"; use `-fsSL` and codeload, with a checksum); the floating
     `ruby:3.3-alpine` base and unpinned apk packages drift under a cache key that doesn't change; running `make test`

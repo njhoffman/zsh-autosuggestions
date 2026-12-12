@@ -1,4 +1,6 @@
 on: [push, pull_request]
+permissions:
+  contents: read
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -9,11 +11,12 @@ jobs:
   lint:
     # just is packaged from Ubuntu 24.04 on
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
     - uses: actions/checkout@v4
-    - name: Install zsh and just
-      run: sudo apt-get update && sudo apt-get install -y zsh just
-    - name: Parse the zsh files and check the built file matches src/
+    - name: Install zsh, just, shellcheck and ruby
+      run: sudo apt-get update && sudo apt-get install -y zsh just shellcheck ruby
+    - name: Parse the zsh, shell and Ruby files and check the built file matches src/
       run: just lint
   determine-versions:
     runs-on: ubuntu-22.04
@@ -32,7 +35,11 @@ jobs:
   test:
     needs: determine-versions
     runs-on: ubuntu-22.04
+    # A hung zsh build or tmux would otherwise run for six hours
+    timeout-minutes: 30
     strategy:
+      # One zsh failing shouldn't cancel the others: see which versions fail
+      fail-fast: false
       matrix:
         version: ${{ fromJson(needs.determine-versions.outputs.versions) }}
     steps:
