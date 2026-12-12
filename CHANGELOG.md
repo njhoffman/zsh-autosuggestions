@@ -8,6 +8,10 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Changed
+- README: on zsh 5.8 an asynchronous suggestion becomes `$LASTWIDGET`, so widgets that compare it (zsh-manydots-magic's
+  Backspace) work there only in synchronous mode.
+
 ## [0.17.8] - 2026-12-12
 
 ### Fixed

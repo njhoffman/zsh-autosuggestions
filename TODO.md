@@ -143,7 +143,7 @@ neighbouring plugins.
 - [x] **WARN_CREATE_GLOBAL warnings.** (p3) [compat] (added 2026-12-12) (done 2026-12-12 08:34) Arrays are assigned in typeset (config.zsh, precmd_functions); spec sources from a function under both options. rwe fork (3f3f2a4, d168f25) fixes warnings, also when
     sourced inside a function. Add WARN_CREATE_GLOBAL to `spec/options/user_options_spec.rb` to see whether the
     fork has them.
-- [ ] **Retest crash and widget-name reports.** (p3) [compat] (added 2026-12-12) #745 `free(): invalid pointer` after
+- [x] **Retest crash and widget-name reports.** (p3) [compat] (added 2026-12-12) (done 2026-12-12 11:05) None reproduce on 5.8.1, 5.9 or 5.9.2 (probe in private tmux): #745 six backspaces after sourcing leave the shell alive; #775 no widget error, manydots expands and Backspace undoes it; #809 CJK input keeps cursor columns right (macOS IME composition not testable here); f-sy-h #65 both plugins sourced twice, no nesting error. Found instead: on 5.8 an async suggestion becomes $LASTWIDGET (no nolast), which breaks manydots' Backspace undo; a zle -F -w handler does too, so it is documented in README, not fixed. #745 `free(): invalid pointer` after
     backspaces (likely zsh; retest 5.9.2/master); #775 zsh-manydots-magic "No such widget ...orig.backward-delete-char";
     fast-syntax-highlighting #65 "maximum nested function level" in highlight_reset (the rebind fingerprint may
     already prevent it); #809 CJK input with a suggestion shown.
