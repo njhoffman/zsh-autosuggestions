@@ -131,7 +131,7 @@ Categories: bug feature refactor docs test chore perf compat
 - [ ] **zsh-autocomplete and menu-select interplay.** (p3) [compat] (added 2026-12-11) The completion strategy finds its widget via `widgets[(r)completion:.complete-word:_main_complete]`, empty under zsh-autocomplete (#751, #726, #201, #747, #816, #649, #664).
     In the pty, create a private `zle -C autosuggest-complete .complete-word _main_complete`. The rest (menu-select
     highlighting, suggestion after a menu selection) needs repros.
-- [ ] **zsh-syntax-highlighting interop.** (p3) [compat] (added 2026-12-11) Stale highlighting after accept; #529 asks for `add-zle-hook-widget zle-line-pre-redraw` (#483, #158, #529, #673).
+- [x] **zsh-syntax-highlighting interop.** (p3) [compat] (added 2026-12-11) (done 2026-12-12 06:23) Retested on zsh 5.9 and 5.8.1: no change needed; the redraw hook of #529 is not needed (z-sy-h uses its own on 5.9). The spec fails #483 on the v0.8.0 build. Stale highlighting after accept; #529 asks for `add-zle-hook-widget zle-line-pre-redraw` (#483, #158, #529, #673).
     Retest against current z-sy-h after the highlight and partial-accept fixes; consider the redraw hook for the
     highlight refresh instead of wrapping.
 - [x] **vi-mode accept edge cases.** (p3) [bug] (added 2026-12-11) (done 2026-12-12 00:52) #830 and #528 were the stale suggestion fixed in 0.10.0 (the 0.9.0 build fails the new specs); #709 does not reproduce on 5.9. `vi-forward-word` doubles a path; `l` drops a completion's trailing `/` (#709, #830, #528).

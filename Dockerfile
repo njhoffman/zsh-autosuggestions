@@ -22,5 +22,5 @@ ENV BUNDLE_PATH=/usr/local/bundle
 ADD Gemfile Gemfile.lock ./
 RUN bundle install
 
-# The histdb strategy specs
-RUN apk add --no-cache sqlite
+# The histdb strategy specs, and fetching the syntax highlighters (make deps)
+RUN apk add --no-cache sqlite git

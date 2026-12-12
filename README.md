@@ -174,6 +174,8 @@ If you have a problem, please search through the issues of [this fork](https://g
 
 **How do I accept a suggestion with another key?** Bind one of the `autosuggest-*` widgets, for example `bindkey '^ ' autosuggest-accept` (see [Key Bindings](#key-bindings)), or add the widget your key runs to `ZSH_AUTOSUGGEST_ACCEPT_WIDGETS`.
 
+**Does it work with zsh-syntax-highlighting or fast-syntax-highlighting?** Yes, sourced before or after this plugin, in either mode; the specs check both (pinned versions, fetched by `make deps`). Older reports of a duplicated word after partial accepts (#483) or stale colors after accepting (#158) are fixed.
+
 **How do I accept one character at a time?** Move `forward-char` from the accept widgets to the partial-accept widgets:
 
 ```sh

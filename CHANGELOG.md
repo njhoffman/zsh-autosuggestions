@@ -8,6 +8,12 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-12
+
+### Added
+- Specs for zsh-syntax-highlighting and fast-syntax-highlighting, either load order, sync and async (#483, #158);
+  `make deps` fetches both at pinned commits.
+
 ## [0.16.0] - 2026-12-12
 
 ### Added
