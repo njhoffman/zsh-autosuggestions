@@ -8,6 +8,13 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.13.2] - 2026-12-12
+
+### Fixed
+- `run-help` and `which-command` no longer show the suggestion after the line they run
+  (`run-help gitatus`): the suggestion is removed when a widget in `ZSH_AUTOSUGGEST_IGNORE_WIDGETS`
+  finishes the line (#854).
+
 ## [0.13.1] - 2026-12-12
 
 ### Fixed

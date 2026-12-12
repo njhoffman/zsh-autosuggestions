@@ -117,7 +117,7 @@ Categories: bug feature refactor docs test chore perf compat
 - [x] **Widgets starting with `_` can never be wrapped.** (p2) [bug] (added 2026-12-11) (done 2026-12-11 23:34) `_\*` is always ignored, even for widgets listed in CLEAR/ACCEPT/... (#737, #531; PRs #749, #718).
     `_zsh_autosuggest_bind_widgets`: drop a `_*` widget from the ignore set when it is listed in one of the action
     arrays. Do not take #749 (wraps every `_` widget) or #718 (forks `$(bindkey)` every precmd).
-- [ ] **run-help and which-command include the suggestion.** (p2) [bug] (added 2026-12-11) Ignored by default, so POSTDISPLAY lands in the pushed line (`run-help gitatus`) (#854).
+- [x] **run-help and which-command include the suggestion.** (p2) [bug] (added 2026-12-11) (done 2026-12-12 04:45) Ignored by default, so POSTDISPLAY lands in the pushed line (`run-help gitatus`) (#854).
     Moving them to CLEAR breaks them: they take the command from the widget name and run `.run-help`. Give them a
     wrapper that clears POSTDISPLAY and calls the original under its own name (`zle -A`), or clear in a
     `add-zle-hook-widget line-finish` hook. PR #864 was judged too fragile.

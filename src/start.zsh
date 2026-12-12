@@ -43,8 +43,22 @@ _zsh_autosuggest_start() {
 	typeset -g _ZSH_AUTOSUGGEST_BIND_FINGERPRINT="$REPLY"
 }
 
+# Remove the suggestion when a widget left unwrapped (ZSH_AUTOSUGGEST_IGNORE_WIDGETS)
+# finished the line. run-help and which-command push the line and run a command
+# named after the widget, so they cannot be wrapped; the suggestion would stay
+# drawn after the line they run (`run-help gitatus`).
+_zsh_autosuggest_line_finish() {
+	emulate -L zsh
+
+	(( ${#POSTDISPLAY} && ${#LASTWIDGET} && ${#ZSH_AUTOSUGGEST_IGNORE_WIDGETS} )) || return 0
+	[[ $LASTWIDGET == (${(j:|:)~ZSH_AUTOSUGGEST_IGNORE_WIDGETS}) ]] || return 0
+
+	_zsh_autosuggest_highlight_reset
+	POSTDISPLAY=
+}
+
 # Mark for auto-loading the functions that we use
-autoload -Uz add-zsh-hook
+autoload -Uz add-zsh-hook add-zle-hook-widget
 
 # Fetch suggestions asynchronously by default
 typeset -g ZSH_AUTOSUGGEST_USE_ASYNC=
@@ -53,6 +67,8 @@ typeset -g ZSH_AUTOSUGGEST_USE_ASYNC=
 # sourced while zle is active (deferred loaders such as zsh-defer), so the
 # current command line gets suggestions too
 add-zsh-hook precmd _zsh_autosuggest_start
+zle -N _zsh_autosuggest_line_finish
+add-zle-hook-widget line-finish _zsh_autosuggest_line_finish
 if zle; then
 	_zsh_autosuggest_start
 fi
