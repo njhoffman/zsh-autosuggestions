@@ -18,6 +18,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
   before, it always reported success.
 - A widget whose name contains `$` (`x$y`) was counted under another name when wrapped.
   Non-ASCII names, spaces and brackets are covered by a spec on zsh 5.8.1 and 5.9 (#585, #653).
+- A name in `ZSH_AUTOSUGGEST_STRATEGY` with no strategy function is skipped, with one warning below
+  the command line; before, it printed "command not found" on every keystroke.
 
 ## [0.12.1] - 2026-12-12
 

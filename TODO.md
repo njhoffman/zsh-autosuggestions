@@ -163,7 +163,7 @@ Categories: bug feature refactor docs test chore perf compat
     Baseline run 2026-12-11: 68 of the 71 examples that run pass; the third failure is the auto_cd PATH item. Find out whether this is the
     stty/onlcr handling in `_zsh_autosuggest_capture_completion_widget`, a zsh 5.9 change, or tmux capture; compare
     with the 5.9 Docker image from CI.
-- [ ] **Unknown strategy names error on every keystroke.** (p3) [bug] (added 2026-12-11) `_zsh_autosuggest_strategy_$strategy` is called without checking it exists.
+- [x] **Unknown strategy names error on every keystroke.** (p3) [bug] (added 2026-12-11) (done 2026-12-12 00:45) `_zsh_autosuggest_strategy_$strategy` is called without checking it exists.
     `src/fetch.zsh`: skip (and warn once) when `${+functions[_zsh_autosuggest_strategy_$strategy]}` is 0, so a typo in
     `ZSH_AUTOSUGGEST_STRATEGY` does not print "command not found" on each key.
 - [ ] **Completion-strategy ignore controls.** (p3) [docs] (added 2026-12-11) `ZSH_AUTOSUGGEST_COMPLETION_IGNORE` is one extended glob, not a list (#580, #719, #773, #657).

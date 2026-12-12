@@ -425,6 +425,8 @@ _zsh_autosuggest_modify() {
 
 # Fetch a new suggestion based on what's currently in the buffer
 _zsh_autosuggest_fetch() {
+	_zsh_autosuggest_warn_unknown_strategies
+
 	if (( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )); then
 		_zsh_autosuggest_async_request "$BUFFER"
 	else
@@ -804,6 +806,26 @@ _zsh_autosuggest_strategy_match_prev_cmd() {
 # from the first strategy to provide one.
 #
 
+# Show once, below the command line, each name in ZSH_AUTOSUGGEST_STRATEGY
+# that has no strategy function. Runs in the shell itself: in async mode
+# the strategies run in a subshell, which cannot remember the warning.
+_zsh_autosuggest_warn_unknown_strategies() {
+	emulate -L zsh
+
+	typeset -gA _ZSH_AUTOSUGGEST_WARNED_STRATEGIES
+	local strategy
+	local -a unknown
+
+	for strategy in ${=ZSH_AUTOSUGGEST_STRATEGY}; do
+		(( ${+functions[_zsh_autosuggest_strategy_$strategy]} )) && continue
+		(( ${+_ZSH_AUTOSUGGEST_WARNED_STRATEGIES[$strategy]} )) && continue
+		_ZSH_AUTOSUGGEST_WARNED_STRATEGIES[$strategy]=1
+		unknown+=($strategy)
+	done
+
+	(( ${#unknown} )) && zle -M "zsh-autosuggestions: unknown strategy: ${(j:, :)unknown}"
+}
+
 _zsh_autosuggest_fetch_suggestion() {
 	typeset -g suggestion
 	local -a strategies
@@ -814,6 +836,10 @@ _zsh_autosuggest_fetch_suggestion() {
 	strategies=(${=ZSH_AUTOSUGGEST_STRATEGY[@]})
 
 	for strategy in "${strategies[@]}"; do
+		# Skip names with no strategy function (warned about in
+		# _zsh_autosuggest_warn_unknown_strategies)
+		(( ${+functions[_zsh_autosuggest_strategy_$strategy]} )) || continue
+
 		# Try to get a suggestion from this strategy
 		_zsh_autosuggest_strategy_$strategy "$1"
 
