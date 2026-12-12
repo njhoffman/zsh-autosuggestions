@@ -86,7 +86,7 @@ zle -N _zsh_autosuggest_line_finish
 # The command recorder (directory strategy, ZSH_AUTOSUGGEST_SKIP_FAILED). Its
 # precmd hook goes first, to see the command's exit status.
 add-zsh-hook preexec _zsh_autosuggest_recorder_preexec
-precmd_functions=(_zsh_autosuggest_recorder_precmd ${precmd_functions:#_zsh_autosuggest_recorder_precmd})
+typeset -ga precmd_functions=(_zsh_autosuggest_recorder_precmd ${precmd_functions:#_zsh_autosuggest_recorder_precmd})
 add-zle-hook-widget line-finish _zsh_autosuggest_line_finish
 zle -N _zsh_autosuggest_line_init
 add-zle-hook-widget line-init _zsh_autosuggest_line_init

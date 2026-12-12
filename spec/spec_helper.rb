@@ -39,6 +39,16 @@ RSpec.shared_context 'terminal session' do
   end
 end
 
+# The skip reason for an interop spec whose plugin (vendor/plugins, fetched by
+# `make deps`) is missing, or false when it is there. With REQUIRE_PLUGINS set
+# (CI) a missing plugin is an error instead, so the specs can't skip silently.
+def plugin_missing(path)
+  return false if File.exist?(path)
+  raise "#{path} missing: make deps could not fetch it" if ENV['REQUIRE_PLUGINS']
+
+  "#{path} missing (make deps)"
+end
+
 RSpec.configure do |config|
   config.expect_with :rspec do |expectations|
     expectations.include_chain_clauses_in_custom_matcher_descriptions = true

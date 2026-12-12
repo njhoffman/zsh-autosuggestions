@@ -55,6 +55,7 @@ jobs:
     - name: Run the tests
       run: |
         docker run --rm \
+          -e REQUIRE_PLUGINS=1 \
           -v $PWD:/zsh-autosuggestions \
           $IMAGE_CACHE_NAME \
           make test

@@ -8,6 +8,17 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Added
+- README: the original-widget prefix, where `ZSH_AUTOSUGGEST_USE_ASYNC` is set, `histdb_top_recent`'s
+  100-character limit, and a FAQ entry for zsh-vi-mode's `A`.
+
+### Changed
+- CI fails when an interop plugin couldn't be fetched, instead of skipping its specs (`REQUIRE_PLUGINS`).
+
+### Fixed
+- Sourcing the plugin inside a function (as some plugin managers do) no longer prints `WARN_CREATE_GLOBAL` or
+  `WARN_NESTED_VAR` warnings.
+
 ## [0.17.2] - 2026-12-12
 
 ### Changed

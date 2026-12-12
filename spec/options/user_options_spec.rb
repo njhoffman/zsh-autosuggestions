@@ -37,7 +37,7 @@ describe 'with user shell options' do
     end
   end
 
-  %w[KSH_ARRAYS NOUNSET FORCE_FLOAT POSIX_IDENTIFIERS].each do |option|
+  %w[KSH_ARRAYS NOUNSET FORCE_FLOAT POSIX_IDENTIFIERS WARN_CREATE_GLOBAL WARN_NESTED_VAR].each do |option|
     context "when #{option} is set before loading" do
       let(:before_sourcing) { -> { session.run_command("setopt #{option}") } }
 
@@ -49,5 +49,15 @@ describe 'with user shell options' do
 
       it_behaves_like 'a working plugin'
     end
+  end
+end
+
+describe 'sourcing the plugin inside a function' do
+  it 'prints no warnings under WARN_CREATE_GLOBAL and WARN_NESTED_VAR' do
+    require 'open3'
+    script = 'setopt WARN_CREATE_GLOBAL WARN_NESTED_VAR; load() { source ./zsh-autosuggestions.zsh }; load; print -r -- $ZSH_AUTOSUGGEST_STRATEGY'
+    out, err, = Open3.capture3({ 'HISTFILE' => '' }, TerminalSession::ZSH_BIN, '-f', '-c', script)
+    expect(err).to eq('')
+    expect(out).to eq("history\n")
   end
 end

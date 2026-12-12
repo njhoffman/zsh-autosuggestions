@@ -31,7 +31,7 @@ A command line that starts with a space gets no suggestion: the space marks a co
 
 ## Configuration
 
-You may want to override the default global config variables. Default values of these variables can be found [here](src/config.zsh).
+You may want to override the default global config variables. Default values of these variables can be found [here](src/config.zsh), except `ZSH_AUTOSUGGEST_USE_ASYNC`, which [src/start.zsh](src/start.zsh) sets when the plugin is sourced (see [Asynchronous Mode](#asynchronous-mode)).
 
 **Note:** If you are using Oh My Zsh, you can put this configuration in a file in the `$ZSH_CUSTOM` directory. See their comments on [overriding internals](https://github.com/robbyrussell/oh-my-zsh/wiki/Customization#overriding-internals).
 
@@ -66,7 +66,7 @@ For more info, read the Character Highlighting section of the zsh manual: `man z
 - `match_prev_cmd`: Like `history`, but chooses the most recent match whose preceding history item matches the most recently executed command ([more info](src/strategies/match_prev_cmd.zsh)). Note that this strategy won't work as expected with ZSH options that don't preserve the history order such as `HIST_IGNORE_ALL_DUPS` or `HIST_EXPIRE_DUPS_FIRST`. It looks at the 200 most recent matches; set `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS` to another number, or to `-1` for all of them.
 - `directory`: Chooses the most recent match run in the current directory, else in a directory below it. It reads the command recorder (see [Recording directories and exit status](#recording-directories-and-exit-status)), so it knows only commands run since you started using it.
 - `histdb_top_recent`, `histdb_recent_here`, `histdb_frequent_any`: Suggest from the database of [zsh-histdb](https://github.com/larkery/zsh-histdb), which records each command's directory, host and exit status. They need zsh-histdb loaded and give no suggestion without it ([more info](src/strategies/histdb.zsh)):
-  - `histdb_top_recent`: the latest successful command, preferring one run in the current directory or below it, then one run on this host.
+  - `histdb_top_recent`: the latest successful command shorter than 100 characters, preferring one run in the current directory or below it, then one run on this host.
   - `histdb_recent_here`: the command run most often in the current directory or below it.
   - `histdb_frequent_any`: the command run most often in exactly the current directory, else most often in any one directory.
 
@@ -94,6 +94,8 @@ This plugin works by triggering custom behavior when certain [zle widgets](http:
 Widgets that modify the buffer and are not found in any of these arrays will fetch a new suggestion after they are invoked. Widgets whose names start with `_` are left alone unless they are listed in one of the first four arrays.
 
 **Note:** A widget shouldn't belong to more than one of the above arrays.
+
+The original widget a wrapper calls is kept under the name `$ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX` followed by the widget's name (default prefix `autosuggest-orig-`, so `autosuggest-orig-forward-char`). Set the prefix before sourcing the plugin if those names clash with another plugin's.
 
 `ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS` lists widgets that kill text (by default `kill-*`, `backward-kill-*`, `vi-kill-*` and `copy-region-as-kill`). Their wrappers keep zle's kill flag, so consecutive kills append to the same cut buffer entry. Add any custom kill widgets you bind. In async mode no suggestion is fetched after these widgets (a suggestion arriving between two kills would end the kill sequence); it comes back with the next widget that is not a kill.
 
@@ -184,6 +186,8 @@ If you have a problem, please search through the issues of [this fork](https://g
 **Does it work with zsh-syntax-highlighting or fast-syntax-highlighting?** Yes, sourced before or after this plugin, in either mode; the specs check both (pinned versions, fetched by `make deps`). Older reports of a duplicated word after partial accepts (#483) or stale colors after accepting (#158) are fixed.
 
 **Does the `completion` strategy work with zsh-autocomplete?** Yes: it completes with a widget of its own, so zsh-autocomplete replacing `complete-word` doesn't stop it (#751, #726). The suggestion also hides while a `menu select` menu is open and comes back after the selection.
+
+**With zsh-vi-mode, `A` puts typed text before the suggestion's last character.** That happens when this plugin binds its widgets before zsh-vi-mode starts and doesn't re-bind them (`ZSH_AUTOSUGGEST_MANUAL_REBIND`, or some plugin manager load orders). zsh-vi-mode 0.13.0 fixes it on its side (jeffreytse/zsh-vi-mode#434); with an older one, load this plugin after it or re-bind with `_zsh_autosuggest_bind_widgets` in `zvm_after_init`.
 
 **How do I accept one character at a time?** Move `forward-char` from the accept widgets to the partial-accept widgets:
 

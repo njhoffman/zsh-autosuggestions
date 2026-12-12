@@ -139,7 +139,7 @@ neighbouring plugins.
 - [ ] **Completion strategy runs the user's zle hooks in the pty.** (p3) [compat] (added 2026-12-12) #823: with completion,
     pasting in vi normal mode changes the cursor to the insert shape. Remove `zle-line-init`/`zle-keymap-select`/
     `zle-line-finish` hooks in `_zsh_autosuggest_capture_setup`. Needs a repro.
-- [ ] **WARN_CREATE_GLOBAL warnings.** (p3) [compat] (added 2026-12-12) rwe fork (3f3f2a4, d168f25) fixes warnings, also when
+- [x] **WARN_CREATE_GLOBAL warnings.** (p3) [compat] (added 2026-12-12) (done 2026-12-12 08:34) Arrays are assigned in typeset (config.zsh, precmd_functions); spec sources from a function under both options. rwe fork (3f3f2a4, d168f25) fixes warnings, also when
     sourced inside a function. Add WARN_CREATE_GLOBAL to `spec/options/user_options_spec.rb` to see whether the
     fork has them.
 - [ ] **Retest crash and widget-name reports.** (p3) [compat] (added 2026-12-12) #745 `free(): invalid pointer` after
@@ -173,10 +173,10 @@ neighbouring plugins.
 
 - [x] **check-built misses drift on a fresh checkout.** (p2) [ci] (added 2026-12-12) (done 2026-12-12 07:33) Git writes the built file after `src/`,
     so `make` in the `check-built` recipe does nothing and the lint job passes a stale built file. Use `make -B`.
-- [ ] **Interop specs skip silently in CI.** (p3) [ci] (added 2026-12-12) When `make plugins` can't fetch a plugin (or
+- [x] **Interop specs skip silently in CI.** (p3) [ci] (added 2026-12-12) (done 2026-12-12 08:34) When `make plugins` can't fetch a plugin (or
     zsh-autocomplete can't clone zsh-async at run time), the specs skip and CI stays green. Fail instead when
     `REQUIRE_PLUGINS=1`, set in CI.
-- [ ] **README gaps.** (p3) [docs] (added 2026-12-12) `ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX` is undocumented; the README says
+- [x] **README gaps.** (p3) [docs] (added 2026-12-12) (done 2026-12-12 08:34) `ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX` is undocumented; the README says
     defaults live in `src/config.zsh`, but `ZSH_AUTOSUGGEST_USE_ASYNC` is set in `src/start.zsh`; the existing-paths
     fallback says "200 most recent", which for match_prev_cmd is `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS`;
     `histdb_top_recent`'s 100-character limit isn't mentioned; a FAQ note on zsh-vi-mode `A` (fixed in zvm #434).
