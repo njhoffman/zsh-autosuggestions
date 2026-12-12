@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.17.5] - 2026-12-12
+
 ### Changed
 - `ZSH_AUTOSUGGEST_SKIP_FAILED` looks a command up in a map from command to last status instead of scanning every
   record: 0.03 ms instead of 3 to 12 ms per check at 10k to 20k records.
