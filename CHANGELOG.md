@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.17.9] - 2026-12-12
+
 ### Fixed
 - On zsh after 5.9 (master), where a process substitution stays in the shell's process group, a request cancelled
   by a newer one or by accepting the line is stopped; the group kill used to miss it.
@@ -561,7 +563,8 @@ documentation changes).
 ### Changed
 - Start of changelog.
 
-[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.8...HEAD
+[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.9...HEAD
+[0.17.9]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.8...v0.17.9
 [0.17.8]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.7...v0.17.8
 [0.17.7]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.6...v0.17.7
 [0.17.6]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.5...v0.17.6
