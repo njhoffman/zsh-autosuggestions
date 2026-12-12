@@ -663,7 +663,9 @@ _zsh_autosuggest_strategy_completion() {
 		zpty $ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME _zsh_autosuggest_capture_completion_sync
 	else
 		zpty $ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME _zsh_autosuggest_capture_completion_async "\$1"
-		zpty -w $ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME $'\t'
+		# -n: send only the tab; a trailing newline would run whatever the
+		# user bound to ^J in the pty's shell (#814)
+		zpty -wn $ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME $'\t'
 	fi
 
 	{

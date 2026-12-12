@@ -64,6 +64,28 @@ describe 'the `completion` suggestion strategy' do
     end
   end
 
+  context 'when ^J is bound to a widget with side effects' do
+    let(:marker) { File.join(Dir.tmpdir, "zsh-autosuggest-ctrl-j-#{SecureRandom.hex(4)}") }
+    let(:options) do
+      [
+        'ZSH_AUTOSUGGEST_STRATEGY=completion',
+        'ZSH_AUTOSUGGEST_USE_ASYNC=',
+        "mark() { print -n > #{marker} }",
+        'zle -N mark',
+        'bindkey "^J" mark'
+      ]
+    end
+
+    after { File.delete(marker) if File.exist?(marker) }
+
+    it 'does not run it while capturing completions' do
+      session.send_string('baz ')
+      wait_for { session.content }.to eq('baz bar')
+      sleep 0.5
+      expect(File.exist?(marker)).to be(false)
+    end
+  end
+
   context 'when async mode is enabled' do
     let(:options) { ['ZSH_AUTOSUGGEST_USE_ASYNC=true', 'ZSH_AUTOSUGGEST_STRATEGY=completion'] }
 
