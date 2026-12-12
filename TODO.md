@@ -51,7 +51,7 @@ Categories: bug feature refactor docs test chore perf compat
     Tag the entry with `memo=zsh-autosuggestions` on zsh >= 5.9 and remove by memo; keep the string match for older
     zsh. #850 does this with specs (`spec/highlight_spec.rb`); rebase it on the POSIX_IDENTIFIERS item, drop its
     CHANGELOG hunk, and tighten its `<= 1` negative checks. Supersedes #790.
-- [ ] **Partial accept duplicates the last word.** (p1) [bug] (added 2026-12-11) Seen with custom `forward-word` widgets and zsh-syntax-highlighting (#483, #158; PR #507 by the upstream maintainer).
+- [x] **Partial accept duplicates the last word.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 23:02) Seen with custom `forward-word` widgets and zsh-syntax-highlighting (#483, #158; PR #507 by the upstream maintainer).
     Clear POSTDISPLAY while the original widget runs and restore it if the cursor did not pass the buffer.
     Change #507's `unset POSTDISPLAY` to `POSTDISPLAY=` (as in #634) and add a spec with a custom widget calling
     `zle vi-forward-word` on the last word.

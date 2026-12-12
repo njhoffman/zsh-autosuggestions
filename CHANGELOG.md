@@ -16,6 +16,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
   `fg=1`: zsh 5.9 rewrites stored highlight entries, so the old one was never found again. On zsh
   5.9 the plugin now tags its entry with `memo=zsh-autosuggestions` and removes it by that tag
   (#698, #688, #820, #559, #789; idea from upstream PR #850).
+- A custom partial-accept widget that calls a wrapped widget (for example `zle forward-word`) no
+  longer inserts the accepted word twice (#483, #158; from upstream PR #507).
 - Suggestions work with `setopt POSIX_IDENTIFIERS` (#838, #679; upstream PR #870).
 
 ## [0.9.0] - 2026-12-11
