@@ -19,6 +19,10 @@ HEADER_FILES := \
 
 PLUGIN_TARGET := zsh-autosuggestions.zsh
 
+# Install test gems inside the repo unless the environment says otherwise
+# (the Docker image sets its own BUNDLE_PATH)
+export BUNDLE_PATH ?= $(CURDIR)/vendor/bundle
+
 all: $(PLUGIN_TARGET)
 
 $(PLUGIN_TARGET): $(HEADER_FILES) $(SRC_FILES)
@@ -29,7 +33,11 @@ $(PLUGIN_TARGET): $(HEADER_FILES) $(SRC_FILES)
 clean:
 	rm $(PLUGIN_TARGET)
 
+.PHONY: deps
+deps:
+	@bundle check >/dev/null 2>&1 || bundle install
+
 .PHONY: test
-test: all
+test: all deps
 	@test -n "$$TEST_ZSH_BIN" && echo "Testing zsh binary: $(TEST_ZSH_BIN)" || true
 	bundle exec rspec $(TESTS)

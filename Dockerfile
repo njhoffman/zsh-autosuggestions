@@ -1,4 +1,4 @@
-FROM ruby:2.5.3-alpine
+FROM ruby:3.3-alpine
 
 ARG TEST_ZSH_VERSION
 RUN : "${TEST_ZSH_VERSION:?}"
@@ -16,6 +16,8 @@ WORKDIR /zsh-autosuggestions
 
 ADD install_test_zsh.sh ./
 RUN ./install_test_zsh.sh
+
+ENV BUNDLE_PATH=/usr/local/bundle
 
 ADD Gemfile Gemfile.lock ./
 RUN bundle install

@@ -2,7 +2,7 @@
 #   Enabled: true
 
 AllCops:
-  TargetRubyVersion: 2.3
+  TargetRubyVersion: 3.3
   Include:
     - '**/Rakefile'
     - '**/config.ru'

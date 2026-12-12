@@ -1,2 +1,6 @@
 # zsh word code files
 *.zwc
+
+# Test gems (make deps)
+/vendor/
+/.bundle/

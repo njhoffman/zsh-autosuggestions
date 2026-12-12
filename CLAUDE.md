@@ -17,15 +17,15 @@ Personal fork of [zsh-users/zsh-autosuggestions](https://github.com/zsh-users/zs
 
 ## Build and test
 
-- `make` rebuilds `zsh-autosuggestions.zsh`; `make test` rebuilds, then runs `bundle exec rspec`.
+- `make` rebuilds `zsh-autosuggestions.zsh`; `make test` rebuilds, installs missing gems
+  (`make deps`), then runs `bundle exec rspec`.
+- Gems go to `vendor/bundle` in the repo (gitignored; the Makefile sets `BUNDLE_PATH` unless it
+  is already set). Bundler 4 no longer falls back to the user gem dir when the system one is
+  read-only, so a plain `bundle install` outside make fails here. Ruby 3.3.
 - One file: `make test TESTS=spec/strategies/history_spec.rb`. Another zsh: `TEST_ZSH_BIN=/path/zsh`.
-- The committed `Gemfile.lock` (Ruby 2.5, rspec 3.5, byebug 9) does not install on a current
-  Ruby. Until it is refreshed, run against a scratch bundle:
-  `BUNDLE_GEMFILE=<dir>/Gemfile BUNDLE_PATH=<dir>/vendor make test`, with a copy of `Gemfile`
-  installed there.
 - Full suite: run through `~/.shell/scripts/test-progress -C . --pane` under Monitor.
-- Test shells must not touch real history: `spec/terminal_session.rb` starts them with
-  `HISTFILE= SHELL_HISTORY=off`. Keep it that way.
+- Test shells must not touch real history or pick up the vi keymap: `spec/terminal_session.rb`
+  starts them with `HISTFILE= SHELL_HISTORY=off EDITOR= VISUAL=`. Keep it that way.
 
 ## Conventions
 

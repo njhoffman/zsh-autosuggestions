@@ -16,7 +16,7 @@ Categories: bug feature refactor docs test chore perf compat
 - [x] **Pin the test shell environment.** (p1) [test] (added 2026-12-11) (done 2026-12-11 22:31) `HISTFILE= SHELL_HISTORY=off EDITOR= VISUAL=` in `spec/terminal_session.rb`.
     Test shells could write to an inherited `HISTFILE`, and `EDITOR=nvim` put `zsh -f` in vi mode, failing
     4 specs (kill ring, bracketed paste, 2 wrapped-widget specs).
-- [~] **Refresh the Ruby test toolchain.** (p1) [chore] (added 2026-12-11) `Gemfile.lock` (2016: rspec 3.5, byebug 9, bundler 1.13) does not install on Ruby 3.3.
+- [x] **Refresh the Ruby test toolchain.** (p1) [chore] (added 2026-12-11) (done 2026-12-11 22:56) `Gemfile.lock` (2016: rspec 3.5, byebug 9, bundler 1.13) does not install on Ruby 3.3.
     Also `.ruby-version` 2.5.3, `Dockerfile` `ruby:2.5.3-alpine`, `.rubocop.yml` TargetRubyVersion 2.3.
     Today the suite runs only against a scratch bundle (see CLAUDE.md). Fix: `bundle lock --update`
     on Ruby 3.3, drop `pry-byebug` (only `require 'pry'` is used: keep `pry`), move the Dockerfile to a
