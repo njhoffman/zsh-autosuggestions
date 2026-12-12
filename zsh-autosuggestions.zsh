@@ -1,5 +1,5 @@
 # Fish-like fast/unobtrusive autosuggestions for zsh.
-# https://github.com/zsh-users/zsh-autosuggestions
+# https://github.com/njhoffman/zsh-autosuggestions
 # v0.8.0
 # Copyright (c) 2013 Thiago de Arruda
 # Copyright (c) 2016-2021 Eric Freese
@@ -24,6 +24,17 @@
 # WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 # OTHER DEALINGS IN THE SOFTWARE.
+
+#--------------------------------------------------------------------#
+# Version Check                                                      #
+#--------------------------------------------------------------------#
+
+autoload -Uz is-at-least
+
+if ! is-at-least 5.8; then
+	print -ru2 -- "zsh-autosuggestions: zsh 5.8 or later is required (found $ZSH_VERSION)"
+	return 1
+fi
 
 #--------------------------------------------------------------------#
 # Global Configuration Variables                                     #
@@ -303,9 +314,6 @@ _zsh_autosuggest_clear() {
 _zsh_autosuggest_modify() {
 	local -i retval
 
-	# Only available in zsh >= 5.4
-	local -i KEYS_QUEUED_COUNT
-
 	# Save the contents of the buffer/postdisplay
 	local orig_buffer="$BUFFER"
 	local orig_postdisplay="$POSTDISPLAY"
@@ -523,15 +531,10 @@ _zsh_autosuggest_capture_completion_widget() {
 	# after autosuggestions is initialized.
 	zle -- ${(k)widgets[(r)completion:.complete-word:_main_complete]}
 
-	if is-at-least 5.0.3; then
-		# Don't do any cr/lf transformations. We need to do this immediately before
-		# output because if we do it in setup, onlcr will be re-enabled when we enter
-		# vared in the async code path. There is a bug in zpty module in older versions
-		# where the tty is not properly attached to the pty slave, resulting in stty
-		# getting stopped with a SIGTTOU. See zsh-workers thread 31660 and upstream
-		# commit f75904a38
-		stty -onlcr -ocrnl -F /dev/tty
-	fi
+	# Don't do any cr/lf transformations. We need to do this immediately before
+	# output because if we do it in setup, onlcr will be re-enabled when we enter
+	# vared in the async code path.
+	stty -onlcr -ocrnl -F /dev/tty
 
 	# The completion has been added, print the buffer as the suggestion
 	echo -nE - $'\0'$BUFFER$'\0'
@@ -540,22 +543,6 @@ _zsh_autosuggest_capture_completion_widget() {
 zle -N autosuggest-capture-completion _zsh_autosuggest_capture_completion_widget
 
 _zsh_autosuggest_capture_setup() {
-	# There is a bug in zpty module in older zsh versions by which a
-	# zpty that exits will kill all zpty processes that were forked
-	# before it. Here we set up a zsh exit hook to SIGKILL the zpty
-	# process immediately, before it has a chance to kill any other
-	# zpty processes.
-	if ! is-at-least 5.4; then
-		zshexit() {
-			# The zsh builtin `kill` fails sometimes in older versions
-			# https://unix.stackexchange.com/a/477647/156673
-			kill -KILL $$ 2>&- || command kill -KILL $$
-
-			# Block for long enough for the signal to come through
-			sleep 1
-		}
-	fi
-
 	# Try to avoid any suggestions that wouldn't match the prefix
 	zstyle ':completion:*' matcher-list ''
 	zstyle ':completion:*' path-completion false
@@ -620,10 +607,7 @@ _zsh_autosuggest_strategy_completion() {
 		# content between the first two null bytes.
 		zpty -r $ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME line '*'$'\0''*'$'\0'
 
-		# Extract the suggestion from between the null bytes.  On older
-		# versions of zsh (older than 5.3), we sometimes get extra bytes after
-		# the second null byte, so trim those off the end.
-		# See http://www.zsh.org/mla/workers/2015/msg03290.html
+		# Extract the suggestion from between the null bytes
 		suggestion="${${(@0)line}[2]}"
 	} always {
 		# Destroy the pty
@@ -642,14 +626,11 @@ _zsh_autosuggest_strategy_history() {
 	# Reset options to defaults and enable LOCAL_OPTIONS
 	emulate -L zsh
 
-	# Enable globbing flags so that we can use (#m) and (x~y) glob operator
+	# Enable the (x~y) glob operator for the ignore pattern
 	setopt EXTENDED_GLOB
 
-	# Escape backslashes and all of the glob operators so we can use
-	# this string as a pattern to search the $history associative array.
-	# - (#m) globbing flag enables setting references for match data
-	# TODO: Use (b) flag when we can drop support for zsh older than v5.0.8
-	local prefix="${1//(#m)[\\*?[\]<>()|^~#]/\\$MATCH}"
+	# Quote the pattern characters in the prefix so it matches literally
+	local prefix="${(b)1}"
 
 	# Get the history items that match the prefix, excluding those that match
 	# the ignore pattern
@@ -688,11 +669,11 @@ _zsh_autosuggest_strategy_match_prev_cmd() {
 	# Reset options to defaults and enable LOCAL_OPTIONS
 	emulate -L zsh
 
-	# Enable globbing flags so that we can use (#m) and (x~y) glob operator
+	# Enable the (x~y) glob operator for the ignore pattern
 	setopt EXTENDED_GLOB
 
-	# TODO: Use (b) flag when we can drop support for zsh older than v5.0.8
-	local prefix="${1//(#m)[\\*?[\]<>()|^~#]/\\$MATCH}"
+	# Quote the pattern characters in the prefix so it matches literally
+	local prefix="${(b)1}"
 
 	# Get the history items that match the prefix, excluding those that match
 	# the ignore pattern
@@ -799,11 +780,6 @@ _zsh_autosuggest_async_request() {
 		echo -nE "$suggestion"
 	)
 
-	# There's a weird bug here where ^C stops working unless we force a fork
-	# See https://github.com/zsh-users/zsh-autosuggestions/issues/364
-	autoload -Uz is-at-least
-	is-at-least 5.8 || command true
-
 	# Read the pid from the child process
 	read _ZSH_AUTOSUGGEST_CHILD_PID <&$_ZSH_AUTOSUGGEST_ASYNC_FD
 
@@ -853,15 +829,10 @@ _zsh_autosuggest_start() {
 }
 
 # Mark for auto-loading the functions that we use
-autoload -Uz add-zsh-hook is-at-least
+autoload -Uz add-zsh-hook
 
-# Automatically enable asynchronous mode in newer versions of zsh. Disable for
-# older versions because there is a bug when using async mode where ^C does not
-# work immediately after fetching a suggestion.
-# See https://github.com/zsh-users/zsh-autosuggestions/issues/364
-if is-at-least 5.0.8; then
-	typeset -g ZSH_AUTOSUGGEST_USE_ASYNC=
-fi
+# Fetch suggestions asynchronously by default
+typeset -g ZSH_AUTOSUGGEST_USE_ASYNC=
 
 # Start the autosuggestion widgets on the next precmd
 add-zsh-hook precmd _zsh_autosuggest_start

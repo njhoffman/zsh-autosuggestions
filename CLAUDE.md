@@ -12,7 +12,7 @@ Personal fork of [zsh-users/zsh-autosuggestions](https://github.com/zsh-users/zs
 - `zsh-autosuggestions.plugin.zsh`: the oh-my-zsh/antigen entry point, sources the built file.
 - `spec/`: rspec integration tests. Each example starts `zsh -f` in a private tmux
   server (`tmux -L <random>`), sources the built file and drives it with send-keys.
-- `ZSH_VERSIONS`, `Dockerfile`, `install_test_zsh.sh`: the CI matrix (zsh 4.3.11 to 5.9),
+- `ZSH_VERSIONS`, `Dockerfile`, `install_test_zsh.sh`: the CI matrix (zsh 5.8.1 and 5.9; 5.8 is the minimum),
   one Docker image per zsh version.
 
 ## Build and test
@@ -30,8 +30,8 @@ Personal fork of [zsh-users/zsh-autosuggestions](https://github.com/zsh-users/zs
 ## Conventions
 
 - Tabs in zsh, 2 spaces in Ruby (`.editorconfig`).
-- Code must keep working on every zsh in `ZSH_VERSIONS` unless the minimum is raised on purpose
-  (see TODO.md). Guard newer features with `is-at-least`.
+- Code must keep working on every zsh in `ZSH_VERSIONS` (5.8 and later); the version check at the top of
+  `src/config.zsh` refuses older shells. Guard features newer than 5.8 with `is-at-least`.
 - Functions run with `emulate -L zsh` where they touch options; never leak globals
   (declare loop variables `local`).
 - Internal names are `_zsh_autosuggest_*` / `_ZSH_AUTOSUGGEST_*`; user options are

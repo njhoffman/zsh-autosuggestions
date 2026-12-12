@@ -17,7 +17,6 @@ describe 'the `completion` suggestion strategy' do
   end
 
   it 'does not add extra carriage returns when prefix has a line feed' do
-    skip '`stty` does not work inside zpty below zsh version 5.0.3' if session.zsh_version < Gem::Version.new('5.0.3')
     session.send_string('baz \\').send_keys('C-v', 'C-j')
     wait_for { session.content }.to eq("baz \\\nbar")
   end
@@ -63,7 +62,6 @@ describe 'the `completion` suggestion strategy' do
     end
 
     it 'does not add extra carriage returns when prefix has a line feed' do
-      skip '`stty` does not work inside zpty below zsh version 5.0.3' if session.zsh_version < Gem::Version.new('5.0.3')
       session.send_string('baz \\').send_keys('C-v', 'C-j')
       wait_for { session.content }.to eq("baz \\\nbar")
     end

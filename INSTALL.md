@@ -8,6 +8,9 @@
 
 ## Packages
 
+These packages install the upstream [zsh-users/zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions)
+releases, not this fork. To get the fork, use Antigen, Oh My Zsh or a manual clone below.
+
 | System  | Package |
 | ------------- | ------------- |
 | Alpine Linux | [zsh-autosuggestions](https://pkgs.alpinelinux.org/packages?name=zsh-autosuggestions) |
@@ -26,7 +29,7 @@
 1. Add the following to your `.zshrc`:
 
     ```sh
-    antigen bundle zsh-users/zsh-autosuggestions
+    antigen bundle njhoffman/zsh-autosuggestions
     ```
 
 2. Start a new terminal session.
@@ -36,7 +39,7 @@
 1. Clone this repository into `$ZSH_CUSTOM/plugins` (by default `~/.oh-my-zsh/custom/plugins`)
 
     ```sh
-    git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
+    git clone https://github.com/njhoffman/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
     ```
 
 2. Add the plugin to the list of plugins for Oh My Zsh to load (inside `~/.zshrc`):
@@ -51,6 +54,8 @@
 3. Start a new terminal session.
 
 ## Homebrew
+
+Homebrew installs the upstream release, not this fork.
 
 1. Install command: 
     ```sh
@@ -70,7 +75,7 @@
 1. Clone this repository somewhere on your machine. This guide will assume `~/.zsh/zsh-autosuggestions`.
 
     ```sh
-    git clone https://github.com/zsh-users/zsh-autosuggestions ~/.zsh/zsh-autosuggestions
+    git clone https://github.com/njhoffman/zsh-autosuggestions ~/.zsh/zsh-autosuggestions
     ```
 
 2. Add the following to your `.zshrc`:

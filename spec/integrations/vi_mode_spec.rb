@@ -66,7 +66,6 @@ describe 'when using vi mode' do
 
   describe '`vi-delete`' do
     it 'should be able to remove the last character in the buffer' do
-      skip 'deleting last char did not work below zsh version 5.0.8' if session.zsh_version < Gem::Version.new('5.0.8')
 
       session.
         send_string('echo foo').

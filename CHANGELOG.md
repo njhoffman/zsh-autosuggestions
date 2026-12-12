@@ -8,6 +8,19 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Changed
+- **Breaking:** zsh 5.8 or later is required. On an older zsh, sourcing the plugin prints an error
+  and returns 1 without loading anything. Async mode is now always on by default.
+- The plugin URL, README and install instructions point at this fork
+  (https://github.com/njhoffman/zsh-autosuggestions). Distribution packages and Homebrew still
+  install upstream.
+
+### Removed
+- Workarounds for zsh older than 5.8: the forced fork after each async request, the zpty
+  `zshexit` hack, the version checks around `stty` in the completion strategy, and the manual
+  escaping of the history prefix (the `(b)` flag replaces it).
+- The CI matrix tests zsh 5.8.1 and 5.9 only.
+
 ## [0.8.0] - 2026-12-11
 
 First release of the fork. The plugin behaves exactly as upstream master (v0.7.1 plus

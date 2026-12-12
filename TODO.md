@@ -16,7 +16,7 @@ Categories: bug feature refactor docs test chore perf compat
 - [x] **Pin the test shell environment.** (p1) [test] (added 2026-12-11) (done 2026-12-11 22:31) `HISTFILE= SHELL_HISTORY=off EDITOR= VISUAL=` in `spec/terminal_session.rb`.
     Test shells could write to an inherited `HISTFILE`, and `EDITOR=nvim` put `zsh -f` in vi mode, failing
     4 specs (kill ring, bracketed paste, 2 wrapped-widget specs).
-- [ ] **Refresh the Ruby test toolchain.** (p1) [chore] (added 2026-12-11) `Gemfile.lock` (2016: rspec 3.5, byebug 9, bundler 1.13) does not install on Ruby 3.3.
+- [~] **Refresh the Ruby test toolchain.** (p1) [chore] (added 2026-12-11) `Gemfile.lock` (2016: rspec 3.5, byebug 9, bundler 1.13) does not install on Ruby 3.3.
     Also `.ruby-version` 2.5.3, `Dockerfile` `ruby:2.5.3-alpine`, `.rubocop.yml` TargetRubyVersion 2.3.
     Today the suite runs only against a scratch bundle (see CLAUDE.md). Fix: `bundle lock --update`
     on Ruby 3.3, drop `pry-byebug` (only `require 'pry'` is used: keep `pry`), move the Dockerfile to a
@@ -29,10 +29,10 @@ Categories: bug feature refactor docs test chore perf compat
     (each zsh is built from source in Docker; cached, but slow on a cold cache).
 - [ ] **CI check that the built file matches src.** (p2) [chore] (added 2026-12-11) Run `make` and fail on a diff in `zsh-autosuggestions.zsh` (#444).
     Every upstream PR that edited only the built file (#832, #725, #757, #724) shows how easy drift is.
-- [ ] **Point URL and README at the fork.** (p3) [docs] (added 2026-12-11) `URL` (copied into the built file's header) and the install docs still name zsh-users.
+- [x] **Point URL and README at the fork.** (p3) [docs] (added 2026-12-11) (done 2026-12-11 22:39) `URL` (copied into the built file's header) and the install docs still name zsh-users.
     Decide whether the fork is installed from njhoffman/zsh-autosuggestions; if so update `URL`, README install
     snippets and INSTALL.md clone URLs, and keep the upstream credit.
-- [ ] **Decide the minimum zsh version.** (p3) [refactor] (added 2026-12-11) `ZSH_VERSIONS` starts at 4.3.11; most workarounds in src exist for zsh < 5.4.
+- [x] **Decide the minimum zsh version.** (p3) [refactor] (added 2026-12-11) (done 2026-12-11 22:39) Raised to 5.8. `ZSH_VERSIONS` starts at 4.3.11; most workarounds in src exist for zsh < 5.4.
     Raising the floor to 5.0.8 allows the `(b)` flag (TODOs in `src/strategies/history.zsh:19`,
     `match_prev_cmd.zsh:30`); to 5.4 drops the zpty `zshexit` hack and the `KEYS_QUEUED_COUNT` fallback; to 5.8
     drops the `command true` fork in `src/async.zsh`. Fewer versions also make CI cheaper.
@@ -88,7 +88,7 @@ Categories: bug feature refactor docs test chore perf compat
     `alias echo='echo -n'` kills every suggestion; a suggestion starting with `-` is read as an option. Use
     `builtin print -r -- $sysparams[pid]` and `builtin print -rn -- "$suggestion"`, and `builtin` for `read`/`kill` in
     `src/async.zsh`, `src/util.zsh` and `src/strategies/completion.zsh`. Spec: suggestion `-x foo`, and `alias echo=false`.
-- [ ] **Ctrl-C sometimes keeps the line on zsh < 5.8.** (p3) [bug] (added 2026-12-11) The `is-at-least 5.8 || command true` workaround races with the terminal (#861).
+- [x] **Ctrl-C sometimes keeps the line on zsh < 5.8.** (p3) [bug] (added 2026-12-11) (done 2026-12-11 22:39) Moot: zsh 5.8 is the minimum. The `is-at-least 5.8 || command true` workaround races with the terminal (#861).
     Only RHEL 8-era zsh. Moot if the minimum zsh is raised to 5.8; otherwise skip (PR #868 was judged no gain on 5.9).
 
 ## 4. Widget wrapping and binding
@@ -164,8 +164,8 @@ Categories: bug feature refactor docs test chore perf compat
     `_zsh_autosuggest_start` re-evals about 200 wrappers each precmd, and re-sourcing .zshrc stacks
     `_zsh_autosuggest_bound_N_*` layers. Keep a fingerprint of `${(kv)widgets}` plus the action arrays and skip the
     rebind when unchanged; this keeps wrapping late-loaded plugins. Measure with zprof before and after.
-- [ ] **Async request forks and blocks per keystroke.** (p3) [perf] (added 2026-12-11) The parent waits on `read` for the child's pid, and `autoload is-at-least` runs on every request.
-    `src/async.zsh`: decide `is-at-least 5.8` once at load time. Debounce while typing fast (seletskiy fork) and a
+- [ ] **Async request forks and blocks per keystroke.** (p3) [perf] (added 2026-12-11) The parent waits on `read` for the child's pid before returning to zle.
+    `src/async.zsh`: measure the cost of that wait. Debounce while typing fast (seletskiy fork) and a
     hard timeout for slow strategies (PythonNut fork) are ideas worth measuring.
 
 ## 7. Features

@@ -4,9 +4,11 @@ _[Fish](http://fishshell.com/)-like fast/unobtrusive autosuggestions for zsh._
 
 It suggests commands as you type based on history and completions.
 
-Requirements: Zsh v4.3.11 or later
+Requirements: Zsh v5.8 or later
 
-[![Chat on Gitter](https://img.shields.io/gitter/room/zsh-users/zsh-autosuggestions.svg)](https://gitter.im/zsh-users/zsh-autosuggestions)
+This is [njhoffman's fork](https://github.com/njhoffman/zsh-autosuggestions) of
+[zsh-users/zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions). It carries fixes and
+features that are not in an upstream release; see [CHANGELOG.md](CHANGELOG.md) and [TODO.md](TODO.md).
 
 <a href="https://asciinema.org/a/37390" target="_blank"><img src="https://asciinema.org/a/37390.png" width="400" /></a>
 
@@ -80,9 +82,7 @@ This can be useful when pasting large amount of text in the terminal, to avoid t
 
 ### Asynchronous Mode
 
-Suggestions are fetched asynchronously by default in zsh versions 5.0.8 and greater. To disable asynchronous suggestions and fetch them synchronously instead, `unset ZSH_AUTOSUGGEST_USE_ASYNC` after sourcing the plugin.
-
-Alternatively, if you are using a version of zsh older than 5.0.8 and want to enable asynchronous mode, set the `ZSH_AUTOSUGGEST_USE_ASYNC` variable after sourcing the plugin (it can be set to anything). Note that there is [a bug](https://github.com/zsh-users/zsh-autosuggestions/issues/364#issuecomment-481423232) in versions of zsh older than 5.0.8 where <kbd>ctrl</kbd> + <kbd>c</kbd> will fail to reset the prompt immediately after fetching a suggestion asynchronously.
+Suggestions are fetched asynchronously by default. To disable asynchronous suggestions and fetch them synchronously instead, `unset ZSH_AUTOSUGGEST_USE_ASYNC` after sourcing the plugin.
 
 ### Disabling automatic widget re-binding
 
@@ -122,7 +122,7 @@ bindkey '^ ' autosuggest-accept
 
 ## Troubleshooting
 
-If you have a problem, please search through [the list of issues on GitHub](https://github.com/zsh-users/zsh-autosuggestions/issues?q=) to see if someone else has already reported it.
+If you have a problem, please search through the issues of [this fork](https://github.com/njhoffman/zsh-autosuggestions/issues?q=) and of [upstream](https://github.com/zsh-users/zsh-autosuggestions/issues?q=) to see if someone else has already reported it.
 
 ### Reporting an Issue
 
@@ -157,7 +157,7 @@ Edit the source files in `src/`. Run `make` to build `zsh-autosuggestions.zsh` f
 
 Pull requests are welcome! If you send a pull request, please:
 
-- Request to merge into the `develop` branch (*NOT* `master`)
+- Request to merge into the `main` branch.
 - Match the existing coding conventions.
 - Include helpful comments to keep the barrier-to-entry low for people new to the project.
 - Write tests that cover your code as much as possible.

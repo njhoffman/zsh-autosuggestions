@@ -51,10 +51,6 @@ context 'with asynchronous suggestions enabled' do
   end
 
   describe 'pressing ^C after fetching a suggestion' do
-    before do
-      skip 'Workaround does not work below v5.0.8' if session.zsh_version < Gem::Version.new('5.0.8')
-    end
-
     it 'terminates the prompt and begins a new one' do
       session.send_keys('e')
       sleep 0.5
