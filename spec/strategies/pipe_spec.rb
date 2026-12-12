@@ -1,0 +1,96 @@
+describe 'the `pipe` strategy' do
+  let(:history) { ['ps aux | grep -i foo | wc -l', 'ls | sort | uniq -c; echo done', "echo 'a|b' | tr a b"] }
+
+  [['unset ZSH_AUTOSUGGEST_USE_ASYNC'], []].each do |async|
+    context(async.empty? ? 'asynchronously' : 'synchronously') do
+      let(:options) { async + ['ZSH_AUTOSUGGEST_STRATEGY=(history pipe)'] }
+
+      it 'suggests the rest of a pipeline that followed the typed command' do
+        with_history(*history) do
+          session.send_string('cat x | gr')
+          wait_for { session.content }.to eq('cat x | grep -i foo | wc -l')
+        end
+      end
+
+      it 'stops at the end of that pipeline' do
+        with_history(*history) do
+          session.send_string('cat x | so')
+          wait_for { session.content }.to eq('cat x | sort | uniq -c')
+        end
+      end
+
+      it 'suggests the newest pipe after a bare pipe, with a space' do
+        with_history(*history) do
+          session.send_string('cat x |')
+          wait_for { session.content }.to eq('cat x | tr a b')
+        end
+      end
+
+      it 'matches after the last pipe of the buffer' do
+        with_history(*history) do
+          session.send_string('cat x | sort | u')
+          wait_for { session.content }.to eq('cat x | sort | uniq -c')
+        end
+      end
+
+      it 'leaves a buffer without a pipe to the other strategies' do
+        with_history(*history) do
+          session.send_string('ps')
+          wait_for { session.content }.to eq('ps aux | grep -i foo | wc -l')
+          session.send_keys('C-u')
+          session.send_string("echo '|' w")
+          sleep 0.5
+          expect(session.content).to eq("echo '|' w")
+        end
+      end
+
+      it 'suggests nothing for a command that never followed a pipe' do
+        with_history(*history) do
+          session.send_string('cat x | zz')
+          sleep 0.3
+          session.send_string('z')
+          sleep 0.5
+          expect(session.content).to eq('cat x | zzz')
+          session.send_keys('BSpace', 'BSpace', 'BSpace')
+          session.send_string('w')
+          wait_for { session.content }.to eq('cat x | wc -l')
+        end
+      end
+    end
+  end
+
+  context 'with ZSH_AUTOSUGGEST_HISTORY_IGNORE' do
+    let(:options) { ['ZSH_AUTOSUGGEST_STRATEGY=pipe', 'ZSH_AUTOSUGGEST_HISTORY_IGNORE="ps *"'] }
+
+    it 'skips ignored entries' do
+      with_history('ls | grep old', 'ps aux | grep -i foo') do
+        session.send_string('cat x | gr')
+        wait_for { session.content }.to eq('cat x | grep old')
+      end
+    end
+  end
+
+  context 'with ZSH_AUTOSUGGEST_CASE_INSENSITIVE' do
+    let(:options) { ['ZSH_AUTOSUGGEST_STRATEGY=pipe', 'ZSH_AUTOSUGGEST_CASE_INSENSITIVE=1'] }
+
+    it 'matches in any case' do
+      with_history('ps aux | grep -i foo') do
+        session.send_string('cat x | GR')
+        wait_for { session.content }.to eq('cat x | GRep -i foo')
+        session.send_keys('C-e')
+        wait_for { session.content }.to eq('cat x | grep -i foo')
+      end
+    end
+  end
+
+  context 'with ZSH_AUTOSUGGEST_EXISTING_COMMANDS' do
+    let(:options) { ['ZSH_AUTOSUGGEST_STRATEGY=pipe', 'ZSH_AUTOSUGGEST_EXISTING_COMMANDS=1'] }
+
+    it 'falls back past a pipeline running a command that is gone' do
+      with_history('ls | grep a | sort', 'ls | grep b | zasgone') do
+        session.send_string('cat x | gr')
+        wait_for { session.content }.to eq('cat x | grep a | sort')
+      end
+    end
+  end
+end

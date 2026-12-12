@@ -8,6 +8,10 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Added
+- The `pipe` strategy (#784): after a `|`, suggests the rest of a pipeline that followed the typed command in history
+  (`ZSH_AUTOSUGGEST_STRATEGY=(history pipe)`).
+
 ## [0.19.0] - 2026-12-12
 
 ### Added

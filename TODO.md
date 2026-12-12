@@ -163,7 +163,7 @@ neighbouring plugins.
     instead of inserting the first match.
 - [ ] **Less specific suggestions.** (p3) [feature] (added 2026-12-12) #705: suggest only to the end of the next word, or the
     common prefix of the matches.
-- [ ] **Suggest within a pipeline.** (p3) [feature] (added 2026-12-12) #784: after `|`, match against earlier pipe segments.
+- [x] **Suggest within a pipeline.** (p3) [feature] (added 2026-12-12) (done 2026-12-12 13:51) New `pipe` strategy: after a top-level |, the rest of the newest pipeline whose segment after a pipe starts with the typed text, up to ; && || or newline. 128-event scan then one (r) lookup; miss cache (a miss costs 14 ms at 50k, then 0.05 ms). HISTORY_IGNORE, CASE_INSENSITIVE (history's case), filters. #784: after `|`, match against earlier pipe segments.
 - [x] **Command strategies see through prefixes.** (p3) [feature] (added 2026-12-12) (done 2026-12-12 11:53) _zsh_autosuggest_command_name walks the (z) words typed in full: an exact key wins, else past assignments, precommand modifiers, sudo/doas/env/nice/nohup/time with options, and aliases (5 levels). sudo -u USER hides the command (documented). `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES` keys
     on the first word: `FOO=1 git`, `sudo git` and aliases (`g` for git) don't match. Skip assignments and
     precommand modifiers; resolve aliases.
@@ -241,9 +241,6 @@ neighbouring plugins.
     Zsh link is the old wiki; CHANGELOG lacks link references; `.rubocop.yml` is dead (no rubocop, removed cop
     names); blank LICENSE lines become `# ` with a trailing space in the header; a new `src/*.zsh` missing from the
     Makefile's list goes unnoticed; `clean` uses `rm` without `-f`.
-- [ ] **Clipboard strategy.** (p3) [feature] (added 2026-12-12) marksmanalo fork e2b4b69361: suggest the clipboard's first line
-    when it extends the buffer (wl-paste, xclip, xsel, pbpaste). Opt-in; needs the prefix escaped,
-    CASE_INSENSITIVE, specs with a stub xclip.
 - [x] **FAQ: accept and keep the cursor.** (p3) [docs] (added 2026-12-12) (done 2026-12-12 09:40) #728: a few lines of user config (save CURSOR, accept,
     restore), not a widget.
 
