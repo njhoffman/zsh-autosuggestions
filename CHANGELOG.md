@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-12
+
 ### Added
 - A `justfile`: `just build`, `just test`, `just test-zsh VERSION` (the specs on one zsh built in
   Docker), `just check-built` and `just lint`.
