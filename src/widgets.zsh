@@ -42,12 +42,13 @@ _zsh_autosuggest_hide() {
 	emulate -L zsh
 
 	_zsh_autosuggest_showing && POSTDISPLAY=
-	typeset -g _ZSH_AUTOSUGGEST_SHOWN= _ZSH_AUTOSUGGEST_SHOWN_STRATEGY=
+	typeset -g _ZSH_AUTOSUGGEST_SHOWN=
 }
 
 # Disable suggestions
 _zsh_autosuggest_disable() {
 	typeset -g _ZSH_AUTOSUGGEST_DISABLED
+	(( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )) && _zsh_autosuggest_async_cancel
 	_zsh_autosuggest_clear
 }
 
@@ -121,17 +122,21 @@ _zsh_autosuggest_modify() {
 	# zle resets its kill state when an async suggestion is delivered, so a
 	# kill that fetched one would make the next kill start a new cut buffer
 	# entry. After a kill, wait for the next widget that is not a kill.
+	# (Drop a request a widget before the kill made, for the same reason.)
 	if (( ${+_zsh_autosuggest_kill_widget} && ${+ZSH_AUTOSUGGEST_USE_ASYNC} )); then
+		_zsh_autosuggest_async_cancel
 		return $retval
 	fi
 
 	# Get a new suggestion if the buffer is not empty after modification
 	# (or ZSH_AUTOSUGGEST_EMPTY_BUFFER is set), and within the size limits
 	if (( ${#BUFFER} > 0 || ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} )); then
-		if [[ -n "$ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE" ]] && (( ${#BUFFER} > ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE )); then
-			return $retval
-		fi
-		if [[ -n "$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE" ]] && (( ${#BUFFER} < ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE )); then
+		# Outside them, also drop a request made for an earlier buffer
+		local -i outside=0
+		[[ -n "$ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE" ]] && (( ${#BUFFER} > ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE )) && outside=1
+		[[ -n "$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE" ]] && (( ${#BUFFER} < ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE )) && outside=1
+		if (( outside )); then
+			(( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )) && _zsh_autosuggest_async_cancel
 			return $retval
 		fi
 		_zsh_autosuggest_fetch
@@ -174,10 +179,13 @@ _zsh_autosuggest_suggest() {
 	if [[ -n "$suggestion" ]] && (( ${#BUFFER} || ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} )) && _zsh_autosuggest_starts_with "$suggestion" "$BUFFER"; then
 		_zsh_autosuggest_show "${suggestion:${#BUFFER}}"
 		typeset -g _ZSH_AUTOSUGGEST_FULL="$suggestion"
-		# The strategy that gave it, for ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES
+		# The strategy that gave it, for ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES. Set
+		# only here: the widgets that hide and show the same suggestion again
+		# (typing into it, partial accept) keep it.
 		typeset -g _ZSH_AUTOSUGGEST_SHOWN_STRATEGY="${2-}"
 	else
 		_zsh_autosuggest_hide
+		typeset -g _ZSH_AUTOSUGGEST_SHOWN_STRATEGY=
 	fi
 }
 
@@ -200,7 +208,7 @@ _zsh_autosuggest_cycle() {
 	setopt EXTENDED_GLOB
 
 	typeset -g _ZSH_AUTOSUGGEST_CYCLE_BUFFER
-	typeset -ga _ZSH_AUTOSUGGEST_CYCLE_LIST
+	typeset -ga _ZSH_AUTOSUGGEST_CYCLE_LIST _ZSH_AUTOSUGGEST_CYCLE_STRATEGIES
 	typeset -gi _ZSH_AUTOSUGGEST_CYCLE_INDEX
 
 	(( ${+_ZSH_AUTOSUGGEST_DISABLED} )) && return
@@ -213,16 +221,31 @@ _zsh_autosuggest_cycle() {
 		(( ${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE} )) && pattern="(#i)$pattern"
 		[[ -n $ZSH_AUTOSUGGEST_HISTORY_IGNORE ]] && pattern="($pattern)~($ZSH_AUTOSUGGEST_HISTORY_IGNORE)"
 
-		# The suggestion shown first, then the 500 most recent matches
-		local -a list
+		# The suggestion shown first (with the strategy that gave it), then the
+		# 500 most recent matches
+		local -a list strategies
 		local candidate
-		_zsh_autosuggest_showing && list=("$_ZSH_AUTOSUGGEST_FULL")
+		if _zsh_autosuggest_showing; then
+			list=("$_ZSH_AUTOSUGGEST_FULL")
+			strategies=("${_ZSH_AUTOSUGGEST_SHOWN_STRATEGY-}")
+		fi
 		for candidate in "${(@)${(@v)history[(R)$~pattern]}[1,500]}"; do
-			_zsh_autosuggest_usable "$candidate" && list+=("$candidate")
+			(( ${list[(Ie)$candidate]} )) && continue
+			_zsh_autosuggest_usable "$candidate" || continue
+			list+=("$candidate")
+			strategies+=(history)
 		done
-		_ZSH_AUTOSUGGEST_CYCLE_LIST=("${(@u)list}")
+		_ZSH_AUTOSUGGEST_CYCLE_LIST=("${(@)list}")
+		_ZSH_AUTOSUGGEST_CYCLE_STRATEGIES=("${(@)strategies}")
 		_ZSH_AUTOSUGGEST_CYCLE_BUFFER=$BUFFER
-		_ZSH_AUTOSUGGEST_CYCLE_INDEX=0
+
+		# With nothing shown, the first step lands on the newest match (next)
+		# or the oldest (previous)
+		if _zsh_autosuggest_showing; then
+			_ZSH_AUTOSUGGEST_CYCLE_INDEX=0
+		else
+			_ZSH_AUTOSUGGEST_CYCLE_INDEX=$(( $1 > 0 ? -1 : 0 ))
+		fi
 	fi
 
 	local -i n=${#_ZSH_AUTOSUGGEST_CYCLE_LIST}
@@ -232,7 +255,8 @@ _zsh_autosuggest_cycle() {
 	(( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )) && _zsh_autosuggest_async_cancel
 
 	_ZSH_AUTOSUGGEST_CYCLE_INDEX=$(( (_ZSH_AUTOSUGGEST_CYCLE_INDEX + $1 + n) % n ))
-	_zsh_autosuggest_suggest "${_ZSH_AUTOSUGGEST_CYCLE_LIST[_ZSH_AUTOSUGGEST_CYCLE_INDEX + 1]}" history
+	_zsh_autosuggest_suggest "${_ZSH_AUTOSUGGEST_CYCLE_LIST[_ZSH_AUTOSUGGEST_CYCLE_INDEX + 1]}" \
+		"${_ZSH_AUTOSUGGEST_CYCLE_STRATEGIES[_ZSH_AUTOSUGGEST_CYCLE_INDEX + 1]}"
 }
 
 _zsh_autosuggest_next() {
@@ -249,7 +273,8 @@ _zsh_autosuggest_accept() {
 
 	# When vicmd keymap is active, the cursor can't move all the way
 	# to the end of the buffer
-	if [[ "$KEYMAP" = "vicmd" ]]; then
+	# to the end of the buffer (on an empty one it stays at 0)
+	if [[ "$KEYMAP" = "vicmd" ]] && (( max_cursor_pos > 0 )); then
 		max_cursor_pos=$((max_cursor_pos - 1))
 	fi
 
@@ -277,7 +302,7 @@ _zsh_autosuggest_accept() {
 	emulate -L zsh
 
 	# Move the cursor to the end of the buffer
-	if [[ "$KEYMAP" = "vicmd" ]]; then
+	if [[ "$KEYMAP" = "vicmd" ]] && (( ${#BUFFER} )); then
 		CURSOR=$((${#BUFFER} - 1))
 	else
 		CURSOR=${#BUFFER}

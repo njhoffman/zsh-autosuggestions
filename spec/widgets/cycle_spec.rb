@@ -4,6 +4,7 @@ describe 'the autosuggest-next and autosuggest-previous widgets' do
       session.
         run_command('bindkey "^N" autosuggest-next').
         run_command('bindkey "^P" autosuggest-previous').
+        run_command('bindkey "^O" autosuggest-clear').
         clear_screen
     end
   end
@@ -43,6 +44,28 @@ describe 'the autosuggest-next and autosuggest-previous widgets' do
           wait_for { session.content }.to eq('echo two')
           session.send_keys('C-n', 'C-e', 'enter')
           wait_for { session.content }.to match(/\Aecho three\nthree$/)
+        end
+      end
+
+      it 'starts at the newest match when nothing is shown' do
+        with_history(*history) do
+          session.send_string('echo ')
+          wait_for { session.content }.to eq('echo two')
+          session.send_keys('C-o')
+          wait_for { session.content }.to eq('echo')
+          session.send_keys('C-n')
+          wait_for { session.content }.to eq('echo two')
+        end
+      end
+
+      it 'starts at the oldest match going back when nothing is shown' do
+        with_history(*history) do
+          session.send_string('echo ')
+          wait_for { session.content }.to eq('echo two')
+          session.send_keys('C-o')
+          wait_for { session.content }.to eq('echo')
+          session.send_keys('C-p')
+          wait_for { session.content }.to eq('echo one')
         end
       end
 

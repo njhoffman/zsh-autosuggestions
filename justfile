@@ -26,7 +26,7 @@ test-zsh VERSION:
 
 # Fail when the committed zsh-autosuggestions.zsh does not match src/
 check-built:
-    make
+    make -B
     git diff --exit-code -- zsh-autosuggestions.zsh || { echo "zsh-autosuggestions.zsh is out of date: run make and commit it" >&2; exit 1; }
 
 # Parse every zsh file, and check the built file

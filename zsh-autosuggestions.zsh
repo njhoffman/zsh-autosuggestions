@@ -397,12 +397,13 @@ _zsh_autosuggest_hide() {
 	emulate -L zsh
 
 	_zsh_autosuggest_showing && POSTDISPLAY=
-	typeset -g _ZSH_AUTOSUGGEST_SHOWN= _ZSH_AUTOSUGGEST_SHOWN_STRATEGY=
+	typeset -g _ZSH_AUTOSUGGEST_SHOWN=
 }
 
 # Disable suggestions
 _zsh_autosuggest_disable() {
 	typeset -g _ZSH_AUTOSUGGEST_DISABLED
+	(( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )) && _zsh_autosuggest_async_cancel
 	_zsh_autosuggest_clear
 }
 
@@ -476,17 +477,21 @@ _zsh_autosuggest_modify() {
 	# zle resets its kill state when an async suggestion is delivered, so a
 	# kill that fetched one would make the next kill start a new cut buffer
 	# entry. After a kill, wait for the next widget that is not a kill.
+	# (Drop a request a widget before the kill made, for the same reason.)
 	if (( ${+_zsh_autosuggest_kill_widget} && ${+ZSH_AUTOSUGGEST_USE_ASYNC} )); then
+		_zsh_autosuggest_async_cancel
 		return $retval
 	fi
 
 	# Get a new suggestion if the buffer is not empty after modification
 	# (or ZSH_AUTOSUGGEST_EMPTY_BUFFER is set), and within the size limits
 	if (( ${#BUFFER} > 0 || ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} )); then
-		if [[ -n "$ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE" ]] && (( ${#BUFFER} > ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE )); then
-			return $retval
-		fi
-		if [[ -n "$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE" ]] && (( ${#BUFFER} < ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE )); then
+		# Outside them, also drop a request made for an earlier buffer
+		local -i outside=0
+		[[ -n "$ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE" ]] && (( ${#BUFFER} > ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE )) && outside=1
+		[[ -n "$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE" ]] && (( ${#BUFFER} < ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE )) && outside=1
+		if (( outside )); then
+			(( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )) && _zsh_autosuggest_async_cancel
 			return $retval
 		fi
 		_zsh_autosuggest_fetch
@@ -529,10 +534,13 @@ _zsh_autosuggest_suggest() {
 	if [[ -n "$suggestion" ]] && (( ${#BUFFER} || ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} )) && _zsh_autosuggest_starts_with "$suggestion" "$BUFFER"; then
 		_zsh_autosuggest_show "${suggestion:${#BUFFER}}"
 		typeset -g _ZSH_AUTOSUGGEST_FULL="$suggestion"
-		# The strategy that gave it, for ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES
+		# The strategy that gave it, for ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES. Set
+		# only here: the widgets that hide and show the same suggestion again
+		# (typing into it, partial accept) keep it.
 		typeset -g _ZSH_AUTOSUGGEST_SHOWN_STRATEGY="${2-}"
 	else
 		_zsh_autosuggest_hide
+		typeset -g _ZSH_AUTOSUGGEST_SHOWN_STRATEGY=
 	fi
 }
 
@@ -555,7 +563,7 @@ _zsh_autosuggest_cycle() {
 	setopt EXTENDED_GLOB
 
 	typeset -g _ZSH_AUTOSUGGEST_CYCLE_BUFFER
-	typeset -ga _ZSH_AUTOSUGGEST_CYCLE_LIST
+	typeset -ga _ZSH_AUTOSUGGEST_CYCLE_LIST _ZSH_AUTOSUGGEST_CYCLE_STRATEGIES
 	typeset -gi _ZSH_AUTOSUGGEST_CYCLE_INDEX
 
 	(( ${+_ZSH_AUTOSUGGEST_DISABLED} )) && return
@@ -568,16 +576,31 @@ _zsh_autosuggest_cycle() {
 		(( ${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE} )) && pattern="(#i)$pattern"
 		[[ -n $ZSH_AUTOSUGGEST_HISTORY_IGNORE ]] && pattern="($pattern)~($ZSH_AUTOSUGGEST_HISTORY_IGNORE)"
 
-		# The suggestion shown first, then the 500 most recent matches
-		local -a list
+		# The suggestion shown first (with the strategy that gave it), then the
+		# 500 most recent matches
+		local -a list strategies
 		local candidate
-		_zsh_autosuggest_showing && list=("$_ZSH_AUTOSUGGEST_FULL")
+		if _zsh_autosuggest_showing; then
+			list=("$_ZSH_AUTOSUGGEST_FULL")
+			strategies=("${_ZSH_AUTOSUGGEST_SHOWN_STRATEGY-}")
+		fi
 		for candidate in "${(@)${(@v)history[(R)$~pattern]}[1,500]}"; do
-			_zsh_autosuggest_usable "$candidate" && list+=("$candidate")
+			(( ${list[(Ie)$candidate]} )) && continue
+			_zsh_autosuggest_usable "$candidate" || continue
+			list+=("$candidate")
+			strategies+=(history)
 		done
-		_ZSH_AUTOSUGGEST_CYCLE_LIST=("${(@u)list}")
+		_ZSH_AUTOSUGGEST_CYCLE_LIST=("${(@)list}")
+		_ZSH_AUTOSUGGEST_CYCLE_STRATEGIES=("${(@)strategies}")
 		_ZSH_AUTOSUGGEST_CYCLE_BUFFER=$BUFFER
-		_ZSH_AUTOSUGGEST_CYCLE_INDEX=0
+
+		# With nothing shown, the first step lands on the newest match (next)
+		# or the oldest (previous)
+		if _zsh_autosuggest_showing; then
+			_ZSH_AUTOSUGGEST_CYCLE_INDEX=0
+		else
+			_ZSH_AUTOSUGGEST_CYCLE_INDEX=$(( $1 > 0 ? -1 : 0 ))
+		fi
 	fi
 
 	local -i n=${#_ZSH_AUTOSUGGEST_CYCLE_LIST}
@@ -587,7 +610,8 @@ _zsh_autosuggest_cycle() {
 	(( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )) && _zsh_autosuggest_async_cancel
 
 	_ZSH_AUTOSUGGEST_CYCLE_INDEX=$(( (_ZSH_AUTOSUGGEST_CYCLE_INDEX + $1 + n) % n ))
-	_zsh_autosuggest_suggest "${_ZSH_AUTOSUGGEST_CYCLE_LIST[_ZSH_AUTOSUGGEST_CYCLE_INDEX + 1]}" history
+	_zsh_autosuggest_suggest "${_ZSH_AUTOSUGGEST_CYCLE_LIST[_ZSH_AUTOSUGGEST_CYCLE_INDEX + 1]}" \
+		"${_ZSH_AUTOSUGGEST_CYCLE_STRATEGIES[_ZSH_AUTOSUGGEST_CYCLE_INDEX + 1]}"
 }
 
 _zsh_autosuggest_next() {
@@ -604,7 +628,8 @@ _zsh_autosuggest_accept() {
 
 	# When vicmd keymap is active, the cursor can't move all the way
 	# to the end of the buffer
-	if [[ "$KEYMAP" = "vicmd" ]]; then
+	# to the end of the buffer (on an empty one it stays at 0)
+	if [[ "$KEYMAP" = "vicmd" ]] && (( max_cursor_pos > 0 )); then
 		max_cursor_pos=$((max_cursor_pos - 1))
 	fi
 
@@ -632,7 +657,7 @@ _zsh_autosuggest_accept() {
 	emulate -L zsh
 
 	# Move the cursor to the end of the buffer
-	if [[ "$KEYMAP" = "vicmd" ]]; then
+	if [[ "$KEYMAP" = "vicmd" ]] && (( ${#BUFFER} )); then
 		CURSOR=$((${#BUFFER} - 1))
 	else
 		CURSOR=${#BUFFER}
@@ -914,7 +939,9 @@ _zsh_autosuggest_capture_completion_widget() {
 	builtin print -rn -- $'\0'"${(q+)BUFFER}"$'\0'
 }
 
-zle -N autosuggest-capture-completion _zsh_autosuggest_capture_completion_widget
+# Named with a leading underscore so binding never wraps it (a wrapped one
+# could start a fetch inside the completion pty)
+zle -N _zsh_autosuggest_capture_completion _zsh_autosuggest_capture_completion_widget
 
 _zsh_autosuggest_capture_setup() {
 	# Try to avoid any suggestions that wouldn't match the prefix
@@ -927,19 +954,17 @@ _zsh_autosuggest_capture_setup() {
 	# zsh-autocomplete redefines complete-word, and that one may list or menu.
 	zle -C _zsh_autosuggest_complete_word .complete-word _main_complete
 
-	bindkey '^I' autosuggest-capture-completion
+	bindkey '^I' _zsh_autosuggest_capture_completion
 }
 
 _zsh_autosuggest_capture_completion_sync() {
 	_zsh_autosuggest_capture_setup
 
-	zle autosuggest-capture-completion
+	zle _zsh_autosuggest_capture_completion
 }
 
 _zsh_autosuggest_capture_completion_async() {
 	_zsh_autosuggest_capture_setup
-
-	zmodload zsh/parameter 2>/dev/null || return # For `$functions`
 
 	# Make vared completion work as if for a normal command line
 	# https://stackoverflow.com/a/7057118/154703
@@ -996,7 +1021,7 @@ _zsh_autosuggest_strategy_completion() {
 
 		# A completion that adds nothing is no suggestion, so the next
 		# strategy gets a chance
-		[[ "$suggestion" == "$1" ]] && unset suggestion
+		[[ "$suggestion" == "$1" ]] && suggestion=
 	} always {
 		# Destroy the pty
 		zpty -d $ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME
@@ -1061,7 +1086,8 @@ _zsh_autosuggest_strategy_directory() {
 # them in async mode (the default).
 #
 # Strings are compared with substr rather than LIKE: `%` and `_` in the
-# typed text stay literal, and case matters.
+# typed text stay literal. Case matters unless ZSH_AUTOSUGGEST_CASE_INSENSITIVE
+# is set (then lower(), which folds only ASCII).
 
 # REPLY: $1 as a quoted SQL string literal
 _zsh_autosuggest_histdb_sql_str() {
@@ -1096,9 +1122,11 @@ _zsh_autosuggest_histdb_sql_under() {
 _zsh_autosuggest_histdb_query() {
 	(( ${+functions[_histdb_query]} )) || return
 
-	# _histdb_query prints "error in ..." when sqlite3 fails; the fetch
-	# drops any suggestion that does not start with the buffer
+	# _histdb_query prints "error in <SQL>" on stdout when sqlite3 fails
+	# (a lock past its timeout, another schema): not a suggestion
 	suggestion=$(_histdb_query "$1" 2>/dev/null)
+	[[ $suggestion == "error in "* ]] && suggestion=
+	return 0
 }
 
 # The latest successful command (exit status 0 or empty; an unfinished
@@ -1314,7 +1342,13 @@ _zsh_autosuggest_warn_unknown_strategies() {
 	local strategy
 	local -a unknown
 
-	for strategy in ${=ZSH_AUTOSUGGEST_STRATEGY}; do
+	local -a names
+	names=(${=ZSH_AUTOSUGGEST_STRATEGY})
+	if [[ ${(t)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES-} == association* ]]; then
+		names+=(${=${(v)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES}})
+	fi
+
+	for strategy in $names; do
 		(( ${+functions[_zsh_autosuggest_strategy_$strategy]} )) && continue
 		(( ${+_ZSH_AUTOSUGGEST_WARNED_STRATEGIES[$strategy]} )) && continue
 		_ZSH_AUTOSUGGEST_WARNED_STRATEGIES[$strategy]=1
@@ -1335,23 +1369,51 @@ _zsh_autosuggest_starts_with() {
 }
 
 # False if ZSH_AUTOSUGGEST_EXISTING_PATHS is set and the last word of the
-# command line $1 looks like a path (it holds a slash, starts with ~ or .,
-# or follows cd or pushd) that does not exist, relative to $PWD
+# last command in line $1 is a path that does not exist (relative to $PWD,
+# or through CDPATH for cd). A word is taken for a path when it starts with
+# /, ~ or ., when it holds a slash and its first part exists, or when it is
+# the argument of cd or pushd. Words that can't be checked count as existing:
+# parameters, globs, URLs, cd's - and +N, ~user.
 _zsh_autosuggest_paths_exist() {
 	(( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} )) || return 0
 
 	emulate -L zsh
+	setopt EXTENDED_GLOB
 
 	local -a words
 	words=(${(z)1})
-	(( $#words > 1 )) || return 0
 
-	local word=${(Q)words[-1]}
-	[[ $word == */* || $word == [~.]* || $words[1] == (cd|pushd) ]] || return 0
+	# The last command of a list or pipeline
+	local -i i
+	for (( i = ${#words}; i > 0; i-- )); do
+		[[ ${words[i]} == (\;|\&\&|\|\||\||\&|\|\&) ]] && break
+	done
+	words=("${(@)words[i+1,-1]}")
+	(( ${#words} > 1 )) || return 0
 
-	# Expand ~ and ~/..., not ~user
+	local cmd=${(Q)words[1]} word=${(Q)words[-1]}
+	local -i cd=0
+	[[ $cmd == (cd|pushd) ]] && cd=1
+
+	if [[ $word != [/~.]* ]] && (( ! cd )); then
+		# A relative word with a slash is a path only if its first part
+		# exists (else a branch name or the like)
+		[[ $word == */* && -e ${word%%/*} ]] || return 0
+	fi
+
+	[[ $word == *'$'* || $word == *[*?\[]* || $word == *://* ]] && return 0
+	[[ $word == (-|[-+]<->) || $word == \~[^/]* ]] && return 0
+
 	[[ $word == \~ || $word == \~/* ]] && word=$HOME${word#\~}
-	[[ -e $word ]]
+	[[ -e $word ]] && return 0
+
+	if (( cd )) && [[ $word != /* ]]; then
+		local dir
+		for dir in $cdpath; do
+			[[ -d $dir/$word ]] && return 0
+		done
+	fi
+	return 1
 }
 
 # True if command line $1 may be suggested: its paths exist
@@ -1381,7 +1443,7 @@ _zsh_autosuggest_fetch_suggestion() {
 	# Once the command name is typed in full (whitespace follows it), its own
 	# strategies from ZSH_AUTOSUGGEST_COMMAND_STRATEGIES replace those
 	local cmd="${1%%[[:space:]]*}"
-	if [[ "$cmd" != "$1" && ${(t)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES} == association* ]] &&
+	if [[ "$cmd" != "$1" && ${(t)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES-} == association* ]] &&
 		(( ${+ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[$cmd]} )); then
 		strategies=(${=ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[$cmd]})
 	fi
@@ -1570,6 +1632,8 @@ _zsh_autosuggest_line_finish() {
 
 # With ZSH_AUTOSUGGEST_EMPTY_BUFFER, suggest at a new prompt
 _zsh_autosuggest_line_init() {
+	emulate -L zsh
+
 	(( ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} && ! ${+_ZSH_AUTOSUGGEST_DISABLED} )) || return 0
 	[[ -z $BUFFER ]] || return 0
 	[[ -z "$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE" ]] || (( ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE <= 0 )) || return 0

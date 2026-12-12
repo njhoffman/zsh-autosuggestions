@@ -9,7 +9,8 @@
 # them in async mode (the default).
 #
 # Strings are compared with substr rather than LIKE: `%` and `_` in the
-# typed text stay literal, and case matters.
+# typed text stay literal. Case matters unless ZSH_AUTOSUGGEST_CASE_INSENSITIVE
+# is set (then lower(), which folds only ASCII).
 
 # REPLY: $1 as a quoted SQL string literal
 _zsh_autosuggest_histdb_sql_str() {
@@ -44,9 +45,11 @@ _zsh_autosuggest_histdb_sql_under() {
 _zsh_autosuggest_histdb_query() {
 	(( ${+functions[_histdb_query]} )) || return
 
-	# _histdb_query prints "error in ..." when sqlite3 fails; the fetch
-	# drops any suggestion that does not start with the buffer
+	# _histdb_query prints "error in <SQL>" on stdout when sqlite3 fails
+	# (a lock past its timeout, another schema): not a suggestion
 	suggestion=$(_histdb_query "$1" 2>/dev/null)
+	[[ $suggestion == "error in "* ]] && suggestion=
+	return 0
 }
 
 # The latest successful command (exit status 0 or empty; an unfinished

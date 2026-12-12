@@ -123,7 +123,7 @@ Set `ZSH_AUTOSUGGEST_EMPTY_BUFFER` (to any value) to fetch a suggestion at a new
 
 ### Suggesting only paths that exist
 
-Set `ZSH_AUTOSUGGEST_EXISTING_PATHS` (to any value) to skip suggestions whose last word is a path that no longer exists, relative to the current directory. A word counts as a path when it holds a `/`, starts with `~` or `.`, or is the argument of `cd` or `pushd`. `history` and `match_prev_cmd` then fall back to an older match (among the 200 most recent); other strategies give way to the next one. `completion` is not checked.
+Set `ZSH_AUTOSUGGEST_EXISTING_PATHS` (to any value) to skip suggestions whose last word is a path that no longer exists, relative to the current directory (and through `CDPATH` for `cd`). Only the last command of a list or pipeline is checked (`cd /tmp && ls` checks `ls`). A word counts as a path when it starts with `/`, `~` or `.`, when it holds a `/` and its first part exists (so a branch name like `origin/main` doesn't), or when it is the argument of `cd` or `pushd`. Words that can't be checked are kept: parameters (`$HOME/x`), globs, URLs, `cd -` and `cd +1`, `~user`. `history` and `match_prev_cmd` then fall back to an older match (among the 200 most recent, or `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS` for `match_prev_cmd`); other strategies give way to the next one. `completion` is not checked.
 
 ### Recording directories and exit status
 

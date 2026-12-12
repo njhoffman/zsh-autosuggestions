@@ -36,6 +36,24 @@ describe 'ZSH_AUTOSUGGEST_EXISTING_PATHS' do
         end
       end
 
+      it 'keeps words it cannot check or that are not paths' do
+        with_history('cd /zas-gone', 'cd -') do
+          session.send_string('cd ')
+          wait_for { session.content }.to eq('cd -')
+        end
+        with_history('git checkout zas-no-dir/main') do
+          session.send_string('git ')
+          wait_for { session.content }.to eq('git checkout zas-no-dir/main')
+        end
+      end
+
+      it 'checks the last command of a list' do
+        with_history('cd /tmp && ls') do
+          session.send_string('cd ')
+          wait_for { session.content }.to eq('cd /tmp && ls')
+        end
+      end
+
       it 'keeps commands whose last word is not a path' do
         with_history('echo hello') do
           session.send_string('echo ')

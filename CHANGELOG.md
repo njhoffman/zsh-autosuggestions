@@ -8,6 +8,22 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Fixed
+- `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES`: the style stays while typing into a suggestion and after a partial accept.
+- `autosuggest-next` starts at the newest match (and `autosuggest-previous` at the oldest) when nothing is shown, and
+  keeps the style of the strategy that gave the first suggestion.
+- `ZSH_AUTOSUGGEST_EXISTING_PATHS` keeps suggestions it can't check (`cd -`, `~user`, `$VAR` paths, globs, URLs,
+  branch names like `origin/main`), checks the last command of a list, and finds `cd` targets through `CDPATH`.
+- With `NO_UNSET`: `ZSH_AUTOSUGGEST_EMPTY_BUFFER` no longer prints an error at each prompt, and `completion` no longer
+  stops later strategies.
+- A request still running is dropped below `ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE`, above the max, after a kill and on
+  `autosuggest-disable`, so its answer can't show.
+- vi command mode accepts a suggestion on an empty line (`ZSH_AUTOSUGGEST_EMPTY_BUFFER`).
+- The histdb strategies never offer zsh-histdb's `error in ...` text.
+- The completion strategy's capture widget is no longer wrapped by the plugin.
+- Unknown names in `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES` are warned about.
+- `just check-built` rebuilds unconditionally, so CI catches a stale built file on a fresh checkout.
+
 ## [0.17.0] - 2026-12-12
 
 ### Added

@@ -33,7 +33,9 @@ _zsh_autosuggest_capture_completion_widget() {
 	builtin print -rn -- $'\0'"${(q+)BUFFER}"$'\0'
 }
 
-zle -N autosuggest-capture-completion _zsh_autosuggest_capture_completion_widget
+# Named with a leading underscore so binding never wraps it (a wrapped one
+# could start a fetch inside the completion pty)
+zle -N _zsh_autosuggest_capture_completion _zsh_autosuggest_capture_completion_widget
 
 _zsh_autosuggest_capture_setup() {
 	# Try to avoid any suggestions that wouldn't match the prefix
@@ -46,19 +48,17 @@ _zsh_autosuggest_capture_setup() {
 	# zsh-autocomplete redefines complete-word, and that one may list or menu.
 	zle -C _zsh_autosuggest_complete_word .complete-word _main_complete
 
-	bindkey '^I' autosuggest-capture-completion
+	bindkey '^I' _zsh_autosuggest_capture_completion
 }
 
 _zsh_autosuggest_capture_completion_sync() {
 	_zsh_autosuggest_capture_setup
 
-	zle autosuggest-capture-completion
+	zle _zsh_autosuggest_capture_completion
 }
 
 _zsh_autosuggest_capture_completion_async() {
 	_zsh_autosuggest_capture_setup
-
-	zmodload zsh/parameter 2>/dev/null || return # For `$functions`
 
 	# Make vared completion work as if for a normal command line
 	# https://stackoverflow.com/a/7057118/154703
@@ -115,7 +115,7 @@ _zsh_autosuggest_strategy_completion() {
 
 		# A completion that adds nothing is no suggestion, so the next
 		# strategy gets a chance
-		[[ "$suggestion" == "$1" ]] && unset suggestion
+		[[ "$suggestion" == "$1" ]] && suggestion=
 	} always {
 		# Destroy the pty
 		zpty -d $ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME

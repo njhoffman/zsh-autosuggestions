@@ -76,49 +76,51 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
 Found by a source review, live probing in private shells and a docs audit (four reviewers); each item reproduced
 unless marked unverified.
 
-- [ ] **Per-strategy style lost after typing into a suggestion.** (p2) [bug] (added 2026-12-12) `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES`
+- [x] **Per-strategy style lost after typing into a suggestion.** (p2) [bug] (added 2026-12-12) (done 2026-12-12 07:33) `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES`
     falls back to `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE` after typing the next suggested character, after a partial accept
     and in modify's PENDING branch: `_zsh_autosuggest_hide` clears `_ZSH_AUTOSUGGEST_SHOWN_STRATEGY` and those paths
     re-show without restoring it (`src/widgets.zsh`). Let only suggest and hide touch it, or save and restore.
     Spec: one typed character and `M-f` keep the style.
-- [ ] **autosuggest-next skips the newest match when nothing is showing.** (p2) [bug] (added 2026-12-12) With no suggestion
+- [x] **autosuggest-next skips the newest match when nothing is showing.** (p2) [bug] (added 2026-12-12) (done 2026-12-12 07:33) With no suggestion
     shown (cleared, strategies found nothing, or `^N` before the async response) the list has only history matches and
     the index starts at 0, so the first step shows the second match. Start at -1 when the list was not seeded.
-- [ ] **ZSH_AUTOSUGGEST_EXISTING_PATHS drops valid suggestions.** (p2) [bug] (added 2026-12-12) `_zsh_autosuggest_paths_exist`
+- [x] **ZSH_AUTOSUGGEST_EXISTING_PATHS drops valid suggestions.** (p2) [bug] (added 2026-12-12) (done 2026-12-12 07:33) `_zsh_autosuggest_paths_exist`
     tests literally: `cd -`, `pushd +1`, `cd ~root`, `ls $HOME/x`, `ls sub/*.zsh`, `curl https://...`,
     `git checkout origin/main`, and `cd /tmp && ls` (checks `ls` because the first word is cd) all count as missing.
     Check only the last command segment; count a word that can't be checked (`$`, globs, `://`, `-`/`+N`, `~user`)
     as existing, or expand `~user`; consider CDPATH for cd. Update the README rule.
-- [ ] **EMPTY_BUFFER line-init errors under NO_UNSET.** (p2) [bug] (added 2026-12-12) `_zsh_autosuggest_line_init` runs with
+- [x] **EMPTY_BUFFER line-init errors under NO_UNSET.** (p2) [bug] (added 2026-12-12) (done 2026-12-12 07:33) `_zsh_autosuggest_line_init` runs with
     the user's options and reads `$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` bare: every prompt prints `parameter not set` and
     nothing is suggested. Add `emulate -L zsh`; add NO_UNSET with EMPTY_BUFFER to the user-options spec.
-- [ ] **completion strategy aborts the fetch under NO_UNSET.** (p3) [bug] (added 2026-12-12) When it adds nothing it does
+- [x] **completion strategy aborts the fetch under NO_UNSET.** (p3) [bug] (added 2026-12-12) (done 2026-12-12 07:33) When it adds nothing it does
     `unset suggestion`; `_zsh_autosuggest_fetch_suggestion` then expands `$suggestion` with the user's options, so
     `(completion history)` never reaches history. Use `suggestion=`. (A reviewer also flagged
     `${(t)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES}` under NO_UNSET; not reproduced on 5.9, guard it with `${+...}` anyway
     and check 5.8.)
-- [ ] **Pending async request survives early returns.** (p3) [bug] (added 2026-12-12) `_zsh_autosuggest_modify` returns
+- [x] **Pending async request survives early returns.** (p3) [bug] (added 2026-12-12) (done 2026-12-12 07:33) `_zsh_autosuggest_modify` returns
     without cancelling below `ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` and on the async kill path, so a response for the
     longer buffer still lands (`git` then backspace shows a suggestion for `gi` below the minimum); likewise
     `autosuggest-disable` doesn't cancel and `_zsh_autosuggest_suggest` doesn't check `_ZSH_AUTOSUGGEST_DISABLED`.
     Unverified (reasoned).
-- [ ] **vi accept does nothing on an empty buffer.** (p3) [bug] (added 2026-12-12) With `ZSH_AUTOSUGGEST_EMPTY_BUFFER`, `l`,
+- [x] **vi accept does nothing on an empty buffer.** (p3) [bug] (added 2026-12-12) (done 2026-12-12 07:33) With `ZSH_AUTOSUGGEST_EMPTY_BUFFER`, `l`,
     `$` and `A` in vicmd on an empty line don't accept: `_zsh_autosuggest_accept` computes `max_cursor_pos` as -1.
-- [ ] **histdb error text can become the suggestion.** (p3) [bug] (added 2026-12-12) `_histdb_query` prints `error in <SQL>`
+- [x] **histdb error text can become the suggestion.** (p3) [bug] (added 2026-12-12) (done 2026-12-12 07:33) `_histdb_query` prints `error in <SQL>`
     on stdout when sqlite3 fails (lock timeout, schema); typing `e`/`er`... offers it. Reject that output, or call
     sqlite3 directly. Unverified (reasoned). Also: SQLite `lower()` folds only ASCII.
-- [ ] **autosuggest-capture-completion is wrapped.** (p3) [bug] (added 2026-12-12) Inherited: the widget's name doesn't start
+- [x] **autosuggest-capture-completion is wrapped.** (p3) [bug] (added 2026-12-12) (done 2026-12-12 07:33) Inherited: the widget's name doesn't start
     with `_`, so binding wraps it as a modify widget (`user:_zsh_autosuggest_bound_1_autosuggest-capture-completion`),
     which can start a fetch inside the completion pty in sync mode. Rename it `_zsh_autosuggest_capture_completion`.
-- [ ] **Cycling relabels a suggestion as history.** (p3) [bug] (added 2026-12-12) When `autosuggest-next` wraps back to the
+- [x] **Cycling relabels a suggestion as history.** (p3) [bug] (added 2026-12-12) (done 2026-12-12 07:33) When `autosuggest-next` wraps back to the
     first entry, a suggestion that came from completion or histdb is shown with the history style. Keep each entry's
     strategy in the list.
-- [ ] **Unknown names in COMMAND_STRATEGIES are not warned about.** (p3) [improvement] (added 2026-12-12)
+- [x] **Unknown names in COMMAND_STRATEGIES are not warned about.** (p3) [improvement] (added 2026-12-12) (done 2026-12-12 07:33)
     `_zsh_autosuggest_warn_unknown_strategies` walks only `ZSH_AUTOSUGGEST_STRATEGY`; a typo for `git` silently gives
     no suggestion on every git line.
-- [ ] **Small cleanups from the review.** (p3) [cleanup] (added 2026-12-12) Clear `_ZSH_AUTOSUGGEST_FULL` in hide; drop the
+- [x] **Small cleanups from the review.** (p3) [cleanup] (added 2026-12-12) (done 2026-12-12 07:33) Clear `_ZSH_AUTOSUGGEST_FULL` in hide; drop the
     always-true `zmodload zsh/parameter || return` (completion.zsh); `src/strategies/histdb.zsh` header still says
     "case matters".
+    Done but the first: hide must keep `_ZSH_AUTOSUGGEST_FULL` (and the shown strategy), because typing into a
+    suggestion hides and shows it again; `_zsh_autosuggest_suggest` owns both now.
 - [ ] **No suggestion for a line restored by push-line.** (p3) [bug] (added 2026-12-12) After `M-q`, the pushed line comes
     back at the next prompt without a suggestion. Related cosmetic: Ctrl-C leaves the grey suggestion on the abandoned
     line; with EMPTY_BUFFER, `Down` back to an empty line shows none (a clear widget). Check upstream behavior first.
@@ -168,7 +170,7 @@ neighbouring plugins.
 
 ## 13. Tests, docs and CI (review 2026-12-12)
 
-- [ ] **check-built misses drift on a fresh checkout.** (p2) [ci] (added 2026-12-12) Git writes the built file after `src/`,
+- [x] **check-built misses drift on a fresh checkout.** (p2) [ci] (added 2026-12-12) (done 2026-12-12 07:33) Git writes the built file after `src/`,
     so `make` in the `check-built` recipe does nothing and the lint job passes a stale built file. Use `make -B`.
 - [ ] **Interop specs skip silently in CI.** (p3) [ci] (added 2026-12-12) When `make plugins` can't fetch a plugin (or
     zsh-autocomplete can't clone zsh-async at run time), the specs skip and CI stays green. Fail instead when

@@ -44,10 +44,12 @@ describe 'the histdb strategies' do
     SQL
   end
 
-  def suggest(prefix, pwd, strategy = 'histdb_top_recent', host: 'here', define_query: true)
+  def suggest(prefix, pwd, strategy = 'histdb_top_recent', host: 'here', define_query: true, query: HISTDB_QUERY,
+              setup: '')
     script = <<~ZSH
       source ./zsh-autosuggestions.zsh
-      #{define_query ? HISTDB_QUERY : ''}
+      #{define_query ? query : ''}
+      #{setup}
       PWD=$1 HOST=$2
       suggestion=
       _zsh_autosuggest_strategy_#{strategy} "$3"
@@ -151,4 +153,18 @@ describe 'the histdb strategies' do
       wait_for { session.content }.to eq('echo from-histdb')
     end
   end
+
+  describe 'review fixes' do
+    it 'ignores case with ZSH_AUTOSUGGEST_CASE_INSENSITIVE' do
+      add('git status', '/w', 1)
+      expect(suggest('GIT s', '/w', setup: 'ZSH_AUTOSUGGEST_CASE_INSENSITIVE=1')).to eq('git status')
+      expect(suggest('GIT s', '/w')).to eq('')
+    end
+
+    it "does not offer zsh-histdb's error text" do
+      failing = '_histdb_query() { print -r -- "error in SELECT 1"; return 0 }'
+      expect(suggest('e', '/w', query: failing)).to eq('')
+    end
+  end
+
 end

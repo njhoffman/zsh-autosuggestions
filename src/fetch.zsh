@@ -16,7 +16,13 @@ _zsh_autosuggest_warn_unknown_strategies() {
 	local strategy
 	local -a unknown
 
-	for strategy in ${=ZSH_AUTOSUGGEST_STRATEGY}; do
+	local -a names
+	names=(${=ZSH_AUTOSUGGEST_STRATEGY})
+	if [[ ${(t)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES-} == association* ]]; then
+		names+=(${=${(v)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES}})
+	fi
+
+	for strategy in $names; do
 		(( ${+functions[_zsh_autosuggest_strategy_$strategy]} )) && continue
 		(( ${+_ZSH_AUTOSUGGEST_WARNED_STRATEGIES[$strategy]} )) && continue
 		_ZSH_AUTOSUGGEST_WARNED_STRATEGIES[$strategy]=1
@@ -37,23 +43,51 @@ _zsh_autosuggest_starts_with() {
 }
 
 # False if ZSH_AUTOSUGGEST_EXISTING_PATHS is set and the last word of the
-# command line $1 looks like a path (it holds a slash, starts with ~ or .,
-# or follows cd or pushd) that does not exist, relative to $PWD
+# last command in line $1 is a path that does not exist (relative to $PWD,
+# or through CDPATH for cd). A word is taken for a path when it starts with
+# /, ~ or ., when it holds a slash and its first part exists, or when it is
+# the argument of cd or pushd. Words that can't be checked count as existing:
+# parameters, globs, URLs, cd's - and +N, ~user.
 _zsh_autosuggest_paths_exist() {
 	(( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} )) || return 0
 
 	emulate -L zsh
+	setopt EXTENDED_GLOB
 
 	local -a words
 	words=(${(z)1})
-	(( $#words > 1 )) || return 0
 
-	local word=${(Q)words[-1]}
-	[[ $word == */* || $word == [~.]* || $words[1] == (cd|pushd) ]] || return 0
+	# The last command of a list or pipeline
+	local -i i
+	for (( i = ${#words}; i > 0; i-- )); do
+		[[ ${words[i]} == (\;|\&\&|\|\||\||\&|\|\&) ]] && break
+	done
+	words=("${(@)words[i+1,-1]}")
+	(( ${#words} > 1 )) || return 0
 
-	# Expand ~ and ~/..., not ~user
+	local cmd=${(Q)words[1]} word=${(Q)words[-1]}
+	local -i cd=0
+	[[ $cmd == (cd|pushd) ]] && cd=1
+
+	if [[ $word != [/~.]* ]] && (( ! cd )); then
+		# A relative word with a slash is a path only if its first part
+		# exists (else a branch name or the like)
+		[[ $word == */* && -e ${word%%/*} ]] || return 0
+	fi
+
+	[[ $word == *'$'* || $word == *[*?\[]* || $word == *://* ]] && return 0
+	[[ $word == (-|[-+]<->) || $word == \~[^/]* ]] && return 0
+
 	[[ $word == \~ || $word == \~/* ]] && word=$HOME${word#\~}
-	[[ -e $word ]]
+	[[ -e $word ]] && return 0
+
+	if (( cd )) && [[ $word != /* ]]; then
+		local dir
+		for dir in $cdpath; do
+			[[ -d $dir/$word ]] && return 0
+		done
+	fi
+	return 1
 }
 
 # True if command line $1 may be suggested: its paths exist
@@ -83,7 +117,7 @@ _zsh_autosuggest_fetch_suggestion() {
 	# Once the command name is typed in full (whitespace follows it), its own
 	# strategies from ZSH_AUTOSUGGEST_COMMAND_STRATEGIES replace those
 	local cmd="${1%%[[:space:]]*}"
-	if [[ "$cmd" != "$1" && ${(t)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES} == association* ]] &&
+	if [[ "$cmd" != "$1" && ${(t)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES-} == association* ]] &&
 		(( ${+ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[$cmd]} )); then
 		strategies=(${=ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[$cmd]})
 	fi

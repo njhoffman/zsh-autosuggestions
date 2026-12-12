@@ -60,6 +60,8 @@ _zsh_autosuggest_line_finish() {
 
 # With ZSH_AUTOSUGGEST_EMPTY_BUFFER, suggest at a new prompt
 _zsh_autosuggest_line_init() {
+	emulate -L zsh
+
 	(( ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} && ! ${+_ZSH_AUTOSUGGEST_DISABLED} )) || return 0
 	[[ -z $BUFFER ]] || return 0
 	[[ -z "$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE" ]] || (( ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE <= 0 )) || return 0
