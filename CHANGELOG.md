@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-11
+
 ### Added
 - `ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS`: widgets whose wrappers keep zle's kill flag (see README,
   Widget Mapping).
