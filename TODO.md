@@ -37,7 +37,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
 - [x] **Leading whitespace suggests odd history.** (p3) [bug] (added 2026-12-11) (done 2026-12-12 04:59) A leading space matches entries that start with a space (#558, #480, #553).
     Options: no suggestion while the buffer is only whitespace, and an opt-in to match ignoring leading spaces
     (HIST_IGNORE_SPACE users).
-- [~] **Holding Enter prints blank lines.** (p3) [bug] (added 2026-12-11) Probably the `zle -R` the clear wrapper issues after accept-line under key repeat (#821).
+- [x] **Holding Enter prints blank lines.** (p3) [bug] (added 2026-12-11) (done 2026-12-12 14:02) Reproduced in xterm on a private Xvfb (xdotool held Return and 40 at 30 ms; tmux never shows it): upstream 0.7.1 left blank lines in 3 of 6 runs, the fork in 0 of 8, no plugin 0. Upstream with ZSH_AUTOSUGGEST_MANUAL_REBIND 0 of 4, a 20 ms precmd without the plugin 0 of 4: the cause is upstream rebinding every widget at each prompt while Enters are queued; the fork's rebind-on-change (fingerprint) already fixes it. Probably the `zle -R` the clear wrapper issues after accept-line under key repeat (#821).
     Check whether skipping `zle -R` for accept-line fixes it.
     Not reproduced (2026-12-12): zsh 5.9 in tmux, 40 Enters in a burst and at 10 and 30 ms intervals print the
     same prompts with and without the plugin. Likely terminal-specific (the report is NixOS 25.05); check in a real terminal.
