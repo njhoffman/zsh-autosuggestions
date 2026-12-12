@@ -333,7 +333,13 @@ _zsh_autosuggest_highlight_apply() {
 	typeset -g _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT
 
 	if _zsh_autosuggest_showing; then
-		typeset -g _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT="${#BUFFER} $((${#BUFFER} + ${#POSTDISPLAY})) $ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE"
+		# The style for the strategy that gave the suggestion, if one is set
+		local style=$ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE
+		if [[ -n "${_ZSH_AUTOSUGGEST_SHOWN_STRATEGY-}" && ${(t)ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES} == association* ]] &&
+			(( ${+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES[$_ZSH_AUTOSUGGEST_SHOWN_STRATEGY]} )); then
+			style=${ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES[$_ZSH_AUTOSUGGEST_SHOWN_STRATEGY]}
+		fi
+		typeset -g _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT="${#BUFFER} $((${#BUFFER} + ${#POSTDISPLAY})) $style"
 		if [[ -n "$_ZSH_AUTOSUGGEST_HIGHLIGHT_MEMO" ]]; then
 			_ZSH_AUTOSUGGEST_LAST_HIGHLIGHT+=" memo=$_ZSH_AUTOSUGGEST_HIGHLIGHT_MEMO"
 		fi
@@ -386,7 +392,7 @@ _zsh_autosuggest_hide() {
 	emulate -L zsh
 
 	_zsh_autosuggest_showing && POSTDISPLAY=
-	typeset -g _ZSH_AUTOSUGGEST_SHOWN=
+	typeset -g _ZSH_AUTOSUGGEST_SHOWN= _ZSH_AUTOSUGGEST_SHOWN_STRATEGY=
 }
 
 # Disable suggestions
@@ -500,9 +506,9 @@ _zsh_autosuggest_fetch() {
 	if (( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )); then
 		_zsh_autosuggest_async_request "$BUFFER"
 	else
-		local suggestion
+		local suggestion suggestion_strategy
 		_zsh_autosuggest_fetch_suggestion "$BUFFER"
-		_zsh_autosuggest_suggest "$suggestion"
+		_zsh_autosuggest_suggest "$suggestion" "$suggestion_strategy"
 	fi
 }
 
@@ -518,6 +524,8 @@ _zsh_autosuggest_suggest() {
 	if [[ -n "$suggestion" ]] && (( ${#BUFFER} )) && _zsh_autosuggest_starts_with "$suggestion" "$BUFFER"; then
 		_zsh_autosuggest_show "${suggestion:${#BUFFER}}"
 		typeset -g _ZSH_AUTOSUGGEST_FULL="$suggestion"
+		# The strategy that gave it, for ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES
+		typeset -g _ZSH_AUTOSUGGEST_SHOWN_STRATEGY="${2-}"
 	else
 		_zsh_autosuggest_hide
 	fi
@@ -1053,14 +1061,23 @@ _zsh_autosuggest_starts_with() {
 	fi
 }
 
+# Sets suggestion, and suggestion_strategy to the strategy that gave it
 _zsh_autosuggest_fetch_suggestion() {
-	typeset -g suggestion
+	typeset -g suggestion suggestion_strategy=
 	local -a strategies
 	local strategy
 
 	# Ensure we are working with an array. Strategies run with the user's
 	# options, so index explicitly ([@]) to also work under KSH_ARRAYS.
 	strategies=(${=ZSH_AUTOSUGGEST_STRATEGY[@]})
+
+	# Once the command name is typed in full (whitespace follows it), its own
+	# strategies from ZSH_AUTOSUGGEST_COMMAND_STRATEGIES replace those
+	local cmd="${1%%[[:space:]]*}"
+	if [[ "$cmd" != "$1" && ${(t)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES} == association* ]] &&
+		(( ${+ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[$cmd]} )); then
+		strategies=(${=ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[$cmd]})
+	fi
 
 	for strategy in "${strategies[@]}"; do
 		# Skip names with no strategy function (warned about in
@@ -1074,7 +1091,10 @@ _zsh_autosuggest_fetch_suggestion() {
 		_zsh_autosuggest_starts_with "$suggestion" "$1" || suggestion=
 
 		# Break once we've found a valid suggestion
-		[[ -n "$suggestion" ]] && break
+		if [[ -n "$suggestion" ]]; then
+			suggestion_strategy=$strategy
+			break
+		fi
 	done
 }
 
@@ -1118,9 +1138,11 @@ _zsh_autosuggest_async_request() {
 		# Tell parent process our pid if we can
 		builtin print -r -- ${sysparams[pid]:-}
 
-		# Fetch and print the suggestion
-		local suggestion
+		# Fetch and print the strategy that gave the suggestion (a line), then
+		# the suggestion
+		local suggestion suggestion_strategy
 		_zsh_autosuggest_fetch_suggestion "$1"
+		builtin print -r -- "$suggestion_strategy"
 		builtin print -rn -- "$suggestion"
 	)
 
@@ -1145,20 +1167,21 @@ _zsh_autosuggest_async_response() {
 	emulate -L zsh
 
 	typeset -g _ZSH_AUTOSUGGEST_ASYNC_FD _ZSH_AUTOSUGGEST_CHILD_PID
-	local suggestion
+	local suggestion strategy
 
 	# Always remove the handler
 	zle -F $1
 
 	if [[ $# == 1 || $2 == hup ]]; then
-		# Read everything from the fd and give it as a suggestion
+		# Read the strategy's line, then everything else as the suggestion
+		IFS= builtin read -r -u $1 strategy
 		IFS='' builtin read -rd '' -u $1 suggestion
 
 		# Don't become $LASTWIDGET, so widgets that compare it with their
 		# own name still see the user's last widget. Needs zsh 5.9.
 		local -a nolast
 		is-at-least 5.9 && nolast=(-f nolast)
-		zle autosuggest-suggest $nolast -- "$suggestion"
+		zle autosuggest-suggest $nolast -- "$suggestion" "$strategy"
 	fi
 
 	# Close the fd on every path but an invalid one (nval: already closed),

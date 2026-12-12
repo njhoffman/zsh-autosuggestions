@@ -46,6 +46,12 @@ Background color can also be set, and the suggestion can be styled bold, underli
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#ff00ff,bg=cyan,bold,underline"
 ```
 
+To show the suggestions of some strategies in their own style, set them in the associative array `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES`, keyed by strategy name; the others keep `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE`:
+
+```sh
+typeset -gA ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES=(completion 'fg=blue')
+```
+
 For more info, read the Character Highlighting section of the zsh manual: `man zshzle` or [online](http://zsh.sourceforge.net/Doc/Release/Zsh-Line-Editor.html#Character-Highlighting).
 
 **Note:** Some iTerm2 users have reported [not being able to see the suggestions](https://github.com/zsh-users/zsh-autosuggestions/issues/416#issuecomment-486516333). If this affects you, the problem is likely caused by incorrect color settings. In order to correct this, go into iTerm2's setting, navigate to profile > colors and make sure that the colors for Basic Colors > Background and ANSI Colors > Bright Black are **different**.
@@ -66,6 +72,12 @@ For more info, read the Character Highlighting section of the zsh manual: `man z
   Each keystroke starts `sqlite3`, so use them in asynchronous mode (the default).
 
 For example, setting `ZSH_AUTOSUGGEST_STRATEGY=(history completion)` will first try to find a suggestion from your history, but, if it can't find a match, will find a suggestion from the completion engine.
+
+To use other strategies for some commands, set them in the associative array `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES`, keyed by command name, each value a space-separated list of strategies. They apply once the command name is typed in full, followed by a space:
+
+```sh
+typeset -gA ZSH_AUTOSUGGEST_COMMAND_STRATEGIES=(git 'history completion' cd completion)
+```
 
 
 ### Widget Mapping

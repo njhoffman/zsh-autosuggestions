@@ -39,9 +39,11 @@ _zsh_autosuggest_async_request() {
 		# Tell parent process our pid if we can
 		builtin print -r -- ${sysparams[pid]:-}
 
-		# Fetch and print the suggestion
-		local suggestion
+		# Fetch and print the strategy that gave the suggestion (a line), then
+		# the suggestion
+		local suggestion suggestion_strategy
 		_zsh_autosuggest_fetch_suggestion "$1"
+		builtin print -r -- "$suggestion_strategy"
 		builtin print -rn -- "$suggestion"
 	)
 
@@ -66,20 +68,21 @@ _zsh_autosuggest_async_response() {
 	emulate -L zsh
 
 	typeset -g _ZSH_AUTOSUGGEST_ASYNC_FD _ZSH_AUTOSUGGEST_CHILD_PID
-	local suggestion
+	local suggestion strategy
 
 	# Always remove the handler
 	zle -F $1
 
 	if [[ $# == 1 || $2 == hup ]]; then
-		# Read everything from the fd and give it as a suggestion
+		# Read the strategy's line, then everything else as the suggestion
+		IFS= builtin read -r -u $1 strategy
 		IFS='' builtin read -rd '' -u $1 suggestion
 
 		# Don't become $LASTWIDGET, so widgets that compare it with their
 		# own name still see the user's last widget. Needs zsh 5.9.
 		local -a nolast
 		is-at-least 5.9 && nolast=(-f nolast)
-		zle autosuggest-suggest $nolast -- "$suggestion"
+		zle autosuggest-suggest $nolast -- "$suggestion" "$strategy"
 	fi
 
 	# Close the fd on every path but an invalid one (nval: already closed),

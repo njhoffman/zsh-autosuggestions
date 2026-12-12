@@ -36,14 +36,23 @@ _zsh_autosuggest_starts_with() {
 	fi
 }
 
+# Sets suggestion, and suggestion_strategy to the strategy that gave it
 _zsh_autosuggest_fetch_suggestion() {
-	typeset -g suggestion
+	typeset -g suggestion suggestion_strategy=
 	local -a strategies
 	local strategy
 
 	# Ensure we are working with an array. Strategies run with the user's
 	# options, so index explicitly ([@]) to also work under KSH_ARRAYS.
 	strategies=(${=ZSH_AUTOSUGGEST_STRATEGY[@]})
+
+	# Once the command name is typed in full (whitespace follows it), its own
+	# strategies from ZSH_AUTOSUGGEST_COMMAND_STRATEGIES replace those
+	local cmd="${1%%[[:space:]]*}"
+	if [[ "$cmd" != "$1" && ${(t)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES} == association* ]] &&
+		(( ${+ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[$cmd]} )); then
+		strategies=(${=ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[$cmd]})
+	fi
 
 	for strategy in "${strategies[@]}"; do
 		# Skip names with no strategy function (warned about in
@@ -57,6 +66,9 @@ _zsh_autosuggest_fetch_suggestion() {
 		_zsh_autosuggest_starts_with "$suggestion" "$1" || suggestion=
 
 		# Break once we've found a valid suggestion
-		[[ -n "$suggestion" ]] && break
+		if [[ -n "$suggestion" ]]; then
+			suggestion_strategy=$strategy
+			break
+		fi
 	done
 }

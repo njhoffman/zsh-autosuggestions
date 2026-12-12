@@ -32,7 +32,13 @@ _zsh_autosuggest_highlight_apply() {
 	typeset -g _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT
 
 	if _zsh_autosuggest_showing; then
-		typeset -g _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT="${#BUFFER} $((${#BUFFER} + ${#POSTDISPLAY})) $ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE"
+		# The style for the strategy that gave the suggestion, if one is set
+		local style=$ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE
+		if [[ -n "${_ZSH_AUTOSUGGEST_SHOWN_STRATEGY-}" && ${(t)ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES} == association* ]] &&
+			(( ${+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES[$_ZSH_AUTOSUGGEST_SHOWN_STRATEGY]} )); then
+			style=${ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES[$_ZSH_AUTOSUGGEST_SHOWN_STRATEGY]}
+		fi
+		typeset -g _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT="${#BUFFER} $((${#BUFFER} + ${#POSTDISPLAY})) $style"
 		if [[ -n "$_ZSH_AUTOSUGGEST_HIGHLIGHT_MEMO" ]]; then
 			_ZSH_AUTOSUGGEST_LAST_HIGHLIGHT+=" memo=$_ZSH_AUTOSUGGEST_HIGHLIGHT_MEMO"
 		fi

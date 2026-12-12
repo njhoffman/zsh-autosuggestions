@@ -42,7 +42,7 @@ _zsh_autosuggest_hide() {
 	emulate -L zsh
 
 	_zsh_autosuggest_showing && POSTDISPLAY=
-	typeset -g _ZSH_AUTOSUGGEST_SHOWN=
+	typeset -g _ZSH_AUTOSUGGEST_SHOWN= _ZSH_AUTOSUGGEST_SHOWN_STRATEGY=
 }
 
 # Disable suggestions
@@ -156,9 +156,9 @@ _zsh_autosuggest_fetch() {
 	if (( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )); then
 		_zsh_autosuggest_async_request "$BUFFER"
 	else
-		local suggestion
+		local suggestion suggestion_strategy
 		_zsh_autosuggest_fetch_suggestion "$BUFFER"
-		_zsh_autosuggest_suggest "$suggestion"
+		_zsh_autosuggest_suggest "$suggestion" "$suggestion_strategy"
 	fi
 }
 
@@ -174,6 +174,8 @@ _zsh_autosuggest_suggest() {
 	if [[ -n "$suggestion" ]] && (( ${#BUFFER} )) && _zsh_autosuggest_starts_with "$suggestion" "$BUFFER"; then
 		_zsh_autosuggest_show "${suggestion:${#BUFFER}}"
 		typeset -g _ZSH_AUTOSUGGEST_FULL="$suggestion"
+		# The strategy that gave it, for ZSH_AUTOSUGGEST_HIGHLIGHT_STYLES
+		typeset -g _ZSH_AUTOSUGGEST_SHOWN_STRATEGY="${2-}"
 	else
 		_zsh_autosuggest_hide
 	fi

@@ -197,9 +197,9 @@ Categories: bug feature refactor docs test chore perf compat
     Reimplement: #741 drops the empty-buffer guard, forks a subshell per key, and its negative specs pass vacuously.
 - [~] **Suggest on an empty buffer.** (p3) [feature] (added 2026-12-11) Opt-in so a custom strategy can suggest at the prompt (#798).
     Needs a zle-line-init fetch and lifting the `$#BUFFER > 0` checks.
-- [~] **Per-strategy highlight style.** (p3) [feature] (added 2026-12-11) `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE_<strategy>` (#600).
+- [x] **Per-strategy highlight style.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:38) An associative array keyed by strategy, not one variable per strategy. `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE_<strategy>` (#600).
     `_zsh_autosuggest_fetch_suggestion` records the strategy that won.
-- [~] **Command-specific strategies.** (p3) [feature] (added 2026-12-11) `ZSH_AUTOSUGGEST_STRATEGY_<cmd>` chosen from the first word (#690).
+- [x] **Command-specific strategies.** (p3) [feature] (added 2026-12-11) (done 2026-12-12 05:38) An associative array keyed by command name: names such as docker-compose aren't valid parameter names. `ZSH_AUTOSUGGEST_STRATEGY_<cmd>` chosen from the first word (#690).
 - [~] **Only suggest paths that exist.** (p3) [feature] (added 2026-12-11) Opt-in `[[ -e ]]` check on the last word of a history suggestion (#426).
 
 ## 8. Tests and docs
