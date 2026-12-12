@@ -9,12 +9,10 @@ curl -L https://api.github.com/repos/zsh-users/zsh/tarball/zsh-$TEST_ZSH_VERSION
 
 ./Util/preconfig
 
-# GCC 14 makes implicit declarations errors, which fails the configure
-# probes of zsh before 5.9 (it then misdetects ncurses' boolcodes and the
-# build stops on conflicting types); build those with the old leniency
-case $TEST_ZSH_VERSION in
-	5.[0-8]*) export CFLAGS="-O2 -fpermissive" ;;
-esac
+# GCC 14 makes implicit declarations errors, which fails zsh's configure
+# probes (5.9 included): it then misdetects ncurses' boolcodes and the build
+# stops on conflicting types. Build with the old leniency.
+export CFLAGS="-O2 -fpermissive"
 
 ./configure --enable-pcre \
             --enable-cap \

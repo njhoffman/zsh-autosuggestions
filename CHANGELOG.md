@@ -18,8 +18,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 - CI uses `actions/checkout@v4` and `actions/cache@v4`.
 
 ### Fixed
-- The Docker test image for zsh 5.8.1 builds again: GCC 14 broke zsh's configure checks before
-  5.9, so those versions are compiled with `-fpermissive`.
+- The Docker test images build again: GCC 14 broke zsh's configure checks (5.8.1 and 5.9), so zsh
+  is compiled with `-fpermissive`.
 
 ## [0.12.0] - 2026-12-11
 
