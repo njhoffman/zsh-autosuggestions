@@ -8,6 +8,10 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Fixed
+- A line restored by `push-line`, or given with `print -z`, gets a suggestion at the next prompt.
+- With `ZSH_AUTOSUGGEST_EMPTY_BUFFER`, `Down` back to the empty line suggests again.
+
 ### Changed
 - Specs for behavior the README documents that none covered: cycling with `HISTORY_IGNORE`, `CASE_INSENSITIVE` and
   `EXISTING_PATHS`, while disabled and on a leading-space line; `EXISTING_PATHS` with a custom strategy and `~`

@@ -29,6 +29,17 @@ describe 'ZSH_AUTOSUGGEST_EMPTY_BUFFER' do
         end
       end
 
+      it 'suggests again after Down back to the empty line' do
+        with_history('echo older', 'echo last') do
+          wait_for { session.content }.to eq('echo last')
+          session.send_keys('Up')
+          wait_for { session.cursor }.to eq([9, 0])
+          session.send_keys('Down')
+          wait_for { session.cursor }.to eq([0, 0])
+          wait_for { session.content }.to eq('echo last')
+        end
+      end
+
       it 'accepts the suggestion' do
         with_history('echo last') do
           wait_for { session.content }.to eq('echo last')

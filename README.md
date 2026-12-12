@@ -121,7 +121,9 @@ Widgets are re-bound at a prompt only when a widget or one of the widget lists h
 
 ### Suggesting on an empty buffer
 
-Set `ZSH_AUTOSUGGEST_EMPTY_BUFFER` (to any value) to fetch a suggestion at a new prompt and when the line is emptied, with an empty prefix: `history` then suggests the last command, and a custom strategy can suggest whatever fits the context. `completion` suggests nothing there, and `ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` still applies. In asynchronous mode a kill (`kill-whole-line` and the like) does not fetch until the next widget, as for any buffer.
+Set `ZSH_AUTOSUGGEST_EMPTY_BUFFER` (to any value) to fetch a suggestion at a new prompt and when the line is emptied (also by `Down` past the newest entry), with an empty prefix: `history` then suggests the last command, and a custom strategy can suggest whatever fits the context. `completion` suggests nothing there, and `ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` still applies. In asynchronous mode a kill (`kill-whole-line` and the like) does not fetch until the next widget, as for any buffer.
+
+With or without this option, a line the prompt starts with (from `push-line` or `print -z`) gets a suggestion within the size limits, as if typed.
 
 ### Suggesting only paths that exist
 

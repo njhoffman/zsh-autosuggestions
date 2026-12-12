@@ -121,7 +121,7 @@ unless marked unverified.
     "case matters".
     Done but the first: hide must keep `_ZSH_AUTOSUGGEST_FULL` (and the shown strategy), because typing into a
     suggestion hides and shows it again; `_zsh_autosuggest_suggest` owns both now.
-- [ ] **No suggestion for a line restored by push-line.** (p3) [bug] (added 2026-12-12) After `M-q`, the pushed line comes
+- [x] **No suggestion for a line restored by push-line.** (p3) [bug] (added 2026-12-12) (done 2026-12-12 10:09) line-init fetches for a line the prompt starts with (push-line, print -z) at a prompt (CONTEXT start); a clear widget that empties the line fetches with EMPTY_BUFFER. The Ctrl-C leftover stays: nothing redraws after send-break. After `M-q`, the pushed line comes
     back at the next prompt without a suggestion. Related cosmetic: Ctrl-C leaves the grey suggestion on the abandoned
     line; with EMPTY_BUFFER, `Down` back to an empty line shows none (a clear widget). Check upstream behavior first.
     A line-finish hook that clears POSTDISPLAY doesn't fix the Ctrl-C part (#851): nothing redraws after send-break.

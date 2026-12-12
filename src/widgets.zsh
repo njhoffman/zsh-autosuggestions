@@ -72,10 +72,23 @@ _zsh_autosuggest_toggle() {
 
 # Clear the suggestion
 _zsh_autosuggest_clear() {
+	local orig_buffer=$BUFFER
+	local -i retval
+
 	# Remove the suggestion
 	_zsh_autosuggest_hide
 
 	_zsh_autosuggest_invoke_original_widget "$@"
+	retval=$?
+
+	# Back to an empty line (Down past the newest entry): suggest for it as a
+	# new prompt does with ZSH_AUTOSUGGEST_EMPTY_BUFFER
+	if [[ -n $orig_buffer && -z $BUFFER ]] && (( ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} && ! ${+_ZSH_AUTOSUGGEST_DISABLED} )); then
+		[[ -z "$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE" ]] || (( ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE <= 0 )) || return $retval
+		_zsh_autosuggest_fetch
+	fi
+
+	return $retval
 }
 
 # Modify the buffer and get a new suggestion

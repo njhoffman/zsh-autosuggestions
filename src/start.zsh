@@ -66,9 +66,19 @@ _zsh_autosuggest_line_finish() {
 _zsh_autosuggest_line_init() {
 	emulate -L zsh +o xtrace
 
-	(( ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} && ! ${+_ZSH_AUTOSUGGEST_DISABLED} )) || return 0
-	[[ -z $BUFFER ]] || return 0
-	[[ -z "$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE" ]] || (( ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE <= 0 )) || return 0
+	(( ${+_ZSH_AUTOSUGGEST_DISABLED} )) && return 0
+
+	# Only at a prompt: not in vared (nor the completion strategy's vared)
+	[[ $CONTEXT == start ]] || return 0
+
+	# An empty line with ZSH_AUTOSUGGEST_EMPTY_BUFFER, or a line the prompt
+	# starts with (push-line, print -z), within the size limits
+	if [[ -z $BUFFER ]]; then
+		(( ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} )) || return 0
+	elif [[ -n "$ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE" ]] && (( ${#BUFFER} > ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE )); then
+		return 0
+	fi
+	[[ -z "$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE" ]] || (( ${#BUFFER} >= ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE )) || return 0
 
 	_zsh_autosuggest_highlight_reset
 	_zsh_autosuggest_fetch
