@@ -75,6 +75,13 @@ _zsh_autosuggest_modify() {
 		return $?
 	fi
 
+	# zle resets its kill state when an async suggestion is delivered, so a
+	# kill that fetched one would make the next kill start a new cut buffer
+	# entry. After a kill, wait for the next widget that is not a kill.
+	if (( ${+_zsh_autosuggest_kill_widget} && ${+ZSH_AUTOSUGGEST_USE_ASYNC} )); then
+		return $retval
+	fi
+
 	# Get a new suggestion if the buffer is not empty after modification
 	if (( ${#BUFFER} > 0 )); then
 		if [[ -z "$ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE" ]] || (( ${#BUFFER} <= $ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE )); then

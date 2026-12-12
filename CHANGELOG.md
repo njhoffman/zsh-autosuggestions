@@ -8,6 +8,11 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Fixed
+- Consecutive kills append to one cut buffer entry in async mode too. zle ends a kill sequence when
+  an async suggestion is delivered, so in async mode widgets in `ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS`
+  no longer fetch one; the suggestion comes back with the next widget that is not a kill.
+
 ## [0.10.0] - 2026-12-11
 
 ### Added

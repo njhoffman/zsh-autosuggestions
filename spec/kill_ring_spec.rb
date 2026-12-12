@@ -41,12 +41,21 @@ describe 'consecutive kills' do
   end
 
   context 'in async mode' do
-    # zle drops the kill state when the async response handler runs a
-    # widget, whatever that widget sets (`zle -f kill` and `-f nolast` were
-    # tried). Open item in TODO.md.
-    before { pending 'zle resets the kill state around the async handler' }
-
     it_behaves_like 'appending to the cut buffer'
+
+    it 'fetches a suggestion again with the next widget that is not a kill' do
+      with_history('echo foo bar baz') do
+        session.send_string('echo foo bar')
+        wait_for { session.content }.to eq('echo foo bar baz')
+
+        session.send_keys('C-w')
+        sleep 0.3
+        expect(session.content).to eq('echo foo')
+
+        session.send_string('b')
+        wait_for { session.content }.to eq('echo foo bar baz')
+      end
+    end
   end
 
   context 'in sync mode' do

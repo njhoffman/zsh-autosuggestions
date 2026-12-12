@@ -213,6 +213,7 @@ _zsh_autosuggest_bind_widget() {
 	# doesn't, so set it again on the wrappers of kill widgets.
 	if [[ -n $ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS && $widget == (${(j:|:)~ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS}) ]]; then
 		eval "_zsh_autosuggest_bound_${bind_count}_${(q)widget}() {
+			local _zsh_autosuggest_kill_widget
 			_zsh_autosuggest_widget_$autosuggest_action $prefix$bind_count-${(q)widget} \"\$@\"
 			local -i retval=\$?
 			zle -f kill
@@ -391,6 +392,13 @@ _zsh_autosuggest_modify() {
 	# Bail out if suggestions are disabled
 	if (( ${+_ZSH_AUTOSUGGEST_DISABLED} )); then
 		return $?
+	fi
+
+	# zle resets its kill state when an async suggestion is delivered, so a
+	# kill that fetched one would make the next kill start a new cut buffer
+	# entry. After a kill, wait for the next widget that is not a kill.
+	if (( ${+_zsh_autosuggest_kill_widget} && ${+ZSH_AUTOSUGGEST_USE_ASYNC} )); then
+		return $retval
 	fi
 
 	# Get a new suggestion if the buffer is not empty after modification

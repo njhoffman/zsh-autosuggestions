@@ -57,6 +57,7 @@ _zsh_autosuggest_bind_widget() {
 	# doesn't, so set it again on the wrappers of kill widgets.
 	if [[ -n $ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS && $widget == (${(j:|:)~ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS}) ]]; then
 		eval "_zsh_autosuggest_bound_${bind_count}_${(q)widget}() {
+			local _zsh_autosuggest_kill_widget
 			_zsh_autosuggest_widget_$autosuggest_action $prefix$bind_count-${(q)widget} \"\$@\"
 			local -i retval=\$?
 			zle -f kill

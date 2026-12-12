@@ -74,7 +74,7 @@ Categories: bug feature refactor docs test chore perf compat
     zsh >= 5.9 and re-asserts `zle -f kill` for older zsh via a new `ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS`. Rebase its
     async hunk onto `builtin exec`; add specs: two `backward-kill-word` append to CUTBUFFER with async on, and an
     `up-line-or-beginning-search` repeat (start from `spec/kill_ring_spec.rb`). Supersedes #551 and #795.
-- [ ] **Consecutive kills don't append in async mode.** (p1) [bug] (added 2026-12-11) A suggestion delivered between two kills makes the second one start a new cut buffer entry (#363, #526).
+- [x] **Consecutive kills don't append in async mode.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 23:21) Option 2: no fetch after kill widgets in async mode. A suggestion delivered between two kills makes the second one start a new cut buffer entry (#363, #526).
     Sync mode is fixed (kill-flag wrappers, `ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS`). In async mode zle drops the kill
     state when the `zle -F` handler runs a widget: neither `zle -f kill` inside the delivery widget nor
     `-f nolast` keeps it (tested on 5.9; `$LASTWIDGET` itself is preserved). Options: fetch synchronously after kill
