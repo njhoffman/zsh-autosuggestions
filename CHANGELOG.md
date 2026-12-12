@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.17.4] - 2026-12-12
+
 ### Fixed
 - With `ZSH_AUTOSUGGEST_EXISTING_PATHS` or `ZSH_AUTOSUGGEST_SKIP_FAILED` in sync mode, a command the filters
   rejected was not suggested again once its path existed or it succeeded, until the next history entry (0.17.2).
