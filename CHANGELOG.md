@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.16.2] - 2026-12-12
+
 ### Fixed
 - The `completion` strategy works under zsh-autocomplete: it completes with a widget of its own instead of
   the one compinit made, which zsh-autocomplete replaces (#751, #726).
