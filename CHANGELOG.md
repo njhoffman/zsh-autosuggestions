@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-12
+
 ### Changed
 - `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES` finds the command past assignments, precommand modifiers, `sudo`/`doas`/`env`/
   `nice`/`nohup`/`time` with their options, and aliases, not only as the first word.
@@ -567,7 +569,8 @@ documentation changes).
 ### Changed
 - Start of changelog.
 
-[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.9...HEAD
+[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.9...v0.18.0
 [0.17.9]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.8...v0.17.9
 [0.17.8]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.7...v0.17.8
 [0.17.7]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.6...v0.17.7
