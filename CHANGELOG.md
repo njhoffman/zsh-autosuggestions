@@ -8,6 +8,9 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Changed
+- CI tests zsh 5.9.2 too.
+
 ## [0.17.1] - 2026-12-12
 
 ### Fixed

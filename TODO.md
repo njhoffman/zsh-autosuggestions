@@ -130,8 +130,9 @@ unless marked unverified.
 From a scan of upstream issues and PRs not in the 2026-12-11 triage, 30-odd recently pushed forks, zsh NEWS and
 neighbouring plugins.
 
-- [ ] **Test zsh 5.9.2 and master in CI.** (p2) [ci] (added 2026-12-12) 5.9.1 and 5.9.2 are out; `ZSH_VERSIONS` has 5.8.1
-    and 5.9. Master (5.10) changes what we touch: `read -d ''` NUL handling (the async response), region_highlight
+- [x] **Test zsh 5.9.2 in CI.** (p2) [ci] (added 2026-12-12) (done 2026-12-12 08:01) 5.9.1 and 5.9.2 are out; `ZSH_VERSIONS` had 5.8.1
+    and 5.9. Added 5.9.2: the full suite passes (272 examples).
+- [ ] **Test zsh master (5.10).** (p3) [ci] (added 2026-12-12) Master changes what we touch: `read -d ''` NUL handling (the async response), region_highlight
     `layer=`/`faint` (a layer could keep highlighters from overriding the suggestion; `faint` as a default style,
     guarded), terminal queries at ZLE start waiting up to `.term.querywait` (check the completion pty doesn't pay
     it), and vi cursor shapes (`zle_cursorform`, see #823).
@@ -148,7 +149,7 @@ neighbouring plugins.
 
 ## 11. Performance
 
-- [ ] **Take the samhvw8 perf branch.** (p2) [perf] (added 2026-12-12) Measured upstream-fork patches: skip the history search
+- [~] **Take the samhvw8 perf branch.** (p2) [perf] (added 2026-12-12) Measured upstream-fork patches: skip the history search
     when a shorter prefix already missed (d881bc10b0; 1.2 to 0.09 ms a key at 10k entries), check the 128 most recent
     entries before the full `(r)` scan (ceb043ee19; 2.97 to 0.16 ms at 50k), and read the async pipe with `sysread`
     (e3f447739e: `read` inside zle waits for the terminal to drain). Adapt to the strategy line in the async
