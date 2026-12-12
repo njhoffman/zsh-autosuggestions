@@ -16,4 +16,20 @@ describe 'the `autosuggest-disable` widget' do
       expect(session.content).to eq('echo h')
     end
   end
+
+  context 'when a wrapped widget fails' do
+    let(:after_sourcing) do
+      -> do
+        session.run_command('fail-widget() { BUFFER+=x; return 1 }; zle -N fail-widget')
+        session.run_command('probe() { zle fail-widget; BUFFER="status=$?" }; zle -N probe; bindkey ^T probe')
+      end
+    end
+
+    it 'still reports the failure while suggestions are disabled' do
+      session.clear_screen
+      session.send_keys('C-b')
+      session.send_keys('C-t')
+      wait_for { session.content }.to eq('status=1')
+    end
+  end
 end

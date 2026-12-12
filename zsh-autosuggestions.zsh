@@ -401,7 +401,7 @@ _zsh_autosuggest_modify() {
 
 	# Bail out if suggestions are disabled
 	if (( ${+_ZSH_AUTOSUGGEST_DISABLED} )); then
-		return $?
+		return $retval
 	fi
 
 	# zle resets its kill state when an async suggestion is delivered, so a

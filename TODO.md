@@ -55,7 +55,7 @@ Categories: bug feature refactor docs test chore perf compat
     Clear POSTDISPLAY while the original widget runs and restore it if the cursor did not pass the buffer.
     Change #507's `unset POSTDISPLAY` to `POSTDISPLAY=` (as in #634) and add a spec with a custom widget calling
     `zle vi-forward-word` on the last word.
-- [ ] **Disabled branch returns the wrong status.** (p3) [bug] (added 2026-12-11) `_zsh_autosuggest_modify` returns `$?` (the `if` test) instead of `$retval` when suggestions are disabled.
+- [x] **Disabled branch returns the wrong status.** (p3) [bug] (added 2026-12-11) (done 2026-12-12 00:39) `_zsh_autosuggest_modify` returns `$?` (the `if` test) instead of `$retval` when suggestions are disabled.
     `src/widgets.zsh`, "Bail out if suggestions are disabled": a wrapped widget that fails (status 1) reports success
     while `autosuggest-disable` is on. Fix: `return $retval`; spec with a widget that returns 1.
 - [ ] **Plugin assumes it owns POSTDISPLAY.** (p3) [bug] (added 2026-12-11) Accept/partial-accept/modify treat any POSTDISPLAY as a suggestion (#661).

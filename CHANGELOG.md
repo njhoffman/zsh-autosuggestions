@@ -8,6 +8,10 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Fixed
+- A wrapped widget that fails reports its failure while suggestions are disabled (`autosuggest-disable`);
+  before, it always reported success.
+
 ## [0.12.1] - 2026-12-12
 
 ### Added
