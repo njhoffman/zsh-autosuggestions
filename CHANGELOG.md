@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.17.2] - 2026-12-12
+
 ### Changed
 - CI tests zsh 5.9.2 too.
 - Faster `history` strategy: the 128 newest entries are checked before the whole history (a recent match: 11 ms to
