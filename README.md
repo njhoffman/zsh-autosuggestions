@@ -88,7 +88,7 @@ Suggestions are fetched asynchronously by default. To disable asynchronous sugge
 
 ### Disabling automatic widget re-binding
 
-Set `ZSH_AUTOSUGGEST_MANUAL_REBIND` (it can be set to anything) to disable automatic widget re-binding on each precmd. This can be a big boost to performance, but you'll need to handle re-binding yourself if any of the widget lists change or if you or another plugin wrap any of the autosuggest widgets. To re-bind widgets, run `_zsh_autosuggest_bind_widgets`.
+Widgets are re-bound at a prompt only when a widget or one of the widget lists has changed since the last time. Set `ZSH_AUTOSUGGEST_MANUAL_REBIND` (it can be set to anything) to disable automatic widget re-binding entirely. This saves the check at each prompt, but you'll need to handle re-binding yourself if any of the widget lists change or if you or another plugin wrap any of the autosuggest widgets. To re-bind widgets, run `_zsh_autosuggest_bind_widgets`.
 
 ### Ignoring history suggestions that match a pattern
 

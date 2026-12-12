@@ -926,19 +926,44 @@ _zsh_autosuggest_async_response() {
 # Start                                                              #
 #--------------------------------------------------------------------#
 
+# Set REPLY to a string that changes whenever a widget is defined, removed or
+# redefined, or one of the widget lists changes
+_zsh_autosuggest_bind_fingerprint() {
+	emulate -L zsh
+
+	REPLY="${(j: :)${(@kv)widgets}}"
+	REPLY+=$'\0'"$ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX"
+	REPLY+=$'\0'"${(j: :)ZSH_AUTOSUGGEST_CLEAR_WIDGETS}"
+	REPLY+=$'\0'"${(j: :)ZSH_AUTOSUGGEST_ACCEPT_WIDGETS}"
+	REPLY+=$'\0'"${(j: :)ZSH_AUTOSUGGEST_EXECUTE_WIDGETS}"
+	REPLY+=$'\0'"${(j: :)ZSH_AUTOSUGGEST_PARTIAL_ACCEPT_WIDGETS}"
+	REPLY+=$'\0'"${(j: :)ZSH_AUTOSUGGEST_IGNORE_WIDGETS}"
+	REPLY+=$'\0'"${(j: :)ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS}"
+}
+
 # Start the autosuggestion widgets
 _zsh_autosuggest_start() {
+	emulate -L zsh
+
 	# By default we re-bind widgets on every precmd to ensure we wrap other
 	# wrappers. Specifically, highlighting breaks if our widgets are wrapped by
 	# zsh-syntax-highlighting widgets. This also allows modifications to the
-	# widget list variables to take effect on the next precmd. However this has
-	# a decent performance hit, so users can set ZSH_AUTOSUGGEST_MANUAL_REBIND
-	# to disable the automatic re-binding.
+	# widget list variables to take effect on the next precmd. Users who bind
+	# by hand can set ZSH_AUTOSUGGEST_MANUAL_REBIND to disable it.
 	if (( ${+ZSH_AUTOSUGGEST_MANUAL_REBIND} )); then
 		add-zsh-hook -d precmd _zsh_autosuggest_start
 	fi
 
+	# Binding re-creates hundreds of wrappers, so skip it while no widget
+	# and no widget list has changed since the last time
+	local REPLY
+	_zsh_autosuggest_bind_fingerprint
+	[[ "$REPLY" == "$_ZSH_AUTOSUGGEST_BIND_FINGERPRINT" ]] && return
+
 	_zsh_autosuggest_bind_widgets
+
+	_zsh_autosuggest_bind_fingerprint
+	typeset -g _ZSH_AUTOSUGGEST_BIND_FINGERPRINT="$REPLY"
 }
 
 # Mark for auto-loading the functions that we use

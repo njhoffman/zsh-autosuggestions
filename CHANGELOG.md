@@ -8,6 +8,11 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Changed
+- Widgets are re-bound at a prompt only when a widget or one of the widget lists changed since the
+  last time, instead of at every prompt: 9.6 ms down to 0.8 ms per prompt with 598 widgets defined
+  (#544, #548, #470). Plugins that wrap widgets later are still wrapped at the next prompt.
+
 ### Fixed
 - The plugin works with `KSH_ARRAYS`, `NOUNSET`, `FORCE_FLOAT` and `POSIX_IDENTIFIERS` set before or
   after loading it. With `KSH_ARRAYS` set at load time no `autosuggest-*` widget was defined, and set

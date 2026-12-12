@@ -167,7 +167,7 @@ Categories: bug feature refactor docs test chore perf compat
 
 ## 6. Performance
 
-- [ ] **Re-binding every widget on every prompt.** (p2) [perf] (added 2026-12-11) 20-200 ms per prompt; 70% of prompt time in one zprof (#544, #548, #470).
+- [x] **Re-binding every widget on every prompt.** (p2) [perf] (added 2026-12-11) (done 2026-12-11 23:43) 9.6 ms to 0.8 ms per prompt with 598 widgets. 20-200 ms per prompt; 70% of prompt time in one zprof (#544, #548, #470).
     `_zsh_autosuggest_start` re-evals about 200 wrappers each precmd, and re-sourcing .zshrc stacks
     `_zsh_autosuggest_bound_N_*` layers. Keep a fingerprint of `${(kv)widgets}` plus the action arrays and skip the
     rebind when unchanged; this keeps wrapping late-loaded plugins. Measure with zprof before and after.
