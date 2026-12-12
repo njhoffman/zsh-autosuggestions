@@ -166,7 +166,7 @@ Categories: bug feature refactor docs test chore perf compat
 - [x] **Unknown strategy names error on every keystroke.** (p3) [bug] (added 2026-12-11) (done 2026-12-12 00:45) `_zsh_autosuggest_strategy_$strategy` is called without checking it exists.
     `src/fetch.zsh`: skip (and warn once) when `${+functions[_zsh_autosuggest_strategy_$strategy]}` is 0, so a typo in
     `ZSH_AUTOSUGGEST_STRATEGY` does not print "command not found" on each key.
-- [ ] **Completion-strategy ignore controls.** (p3) [docs] (added 2026-12-11) `ZSH_AUTOSUGGEST_COMPLETION_IGNORE` is one extended glob, not a list (#580, #719, #773, #657).
+- [x] **Completion-strategy ignore controls.** (p3) [docs] (added 2026-12-11) (done 2026-12-12 00:49) Documented; the suggested new ignore controls are features left for later. `ZSH_AUTOSUGGEST_COMPLETION_IGNORE` is one extended glob, not a list (#580, #719, #773, #657).
     Document `'(pacman -S*|git *)'`. Possible additions: skip on slow or remote paths, after an unquoted `#`, and an
     ignore pattern matched against the suggestion.
 
@@ -214,8 +214,8 @@ Categories: bug feature refactor docs test chore perf compat
 - [x] **auto_cd spec depends on PATH.** (p3) [test] (added 2026-12-11) (done 2026-12-11 23:45) `spec/integrations/auto_cd_spec.rb:9` lists `src2man`, `srconv`... from the host PATH instead of completing `src/`.
     Run the test shell with a minimal PATH, or complete a directory name no command starts with.
 - [x] **Regression spec for the -end search widgets.** (p3) [test] (added 2026-12-11) (done 2026-12-12 00:47) `history-beginning-search-*-end` must stay in the default clear list (#619).
-- [ ] **README FAQ.** (p3) [docs] (added 2026-12-11) Most color reports are `fg=8` matching the theme (#538, #560, #765, #806, #785; also #277, #610, #579, #656, #658, #554, #540, #513, #804).
+- [x] **README FAQ.** (p3) [docs] (added 2026-12-11) (done 2026-12-12 00:49) Most color reports are `fg=8` matching the theme (#538, #560, #765, #806, #785; also #277, #610, #579, #656, #658, #554, #540, #513, #804).
     Cover: invisible suggestion color, the `autosuggest-*` widgets and binding them, per-character accept
     (`forward-char` to PARTIAL_ACCEPT), slow paste with bracketed-paste-magic, MANUAL_REBIND, how to see the
     installed version. Add #717's note: widgets that call `autosuggest-*` must be in IGNORE_WIDGETS.
-- [ ] **Document ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME.** (p3) [docs] (added 2026-12-11) Set in `src/config.zsh` but missing from README's configuration list.
+- [x] **Document ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME.** (p3) [docs] (added 2026-12-11) (done 2026-12-12 00:49) Set in `src/config.zsh` but missing from README's configuration list.

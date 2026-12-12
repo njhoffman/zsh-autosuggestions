@@ -16,6 +16,10 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
   `ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX` and one fetch for input pushed with `zle -U`; the suite has
   no pending examples left.
 - A spec that keeps `history-beginning-search-*-end` in the default clear widgets (#619).
+- README: `ZSH_AUTOSUGGEST_COMPLETION_IGNORE` is one pattern (join cases with `(a|b)`),
+  `ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME`, and a Common questions section (suggestion color, other
+  accept keys, accepting one character, widgets that call `autosuggest-*` widgets, slow paste,
+  manual rebind, the installed version), with specs for its two recipes.
 
 ### Fixed
 - A wrapped widget that fails reports its failure while suggestions are disabled (`autosuggest-disable`);

@@ -100,7 +100,13 @@ Set `ZSH_AUTOSUGGEST_HISTORY_IGNORE` to a [glob pattern](http://zsh.sourceforge.
 
 Set `ZSH_AUTOSUGGEST_COMPLETION_IGNORE` to a [glob pattern](http://zsh.sourceforge.net/Doc/Release/Expansion.html#Glob-Operators) to prevent offering completion suggestions when the buffer matches that pattern. For example, set it to `"git *"` to disable completion suggestions for git subcommands.
 
+It is a single pattern, not an array: to skip several cases, join them with `|` inside parentheses, for example `"(git *|pacman -S*)"`. The pattern is matched with your own shell options, so the extended glob operators (`#`, `^`, `~` and flags such as `(#i)`) only work if you have `setopt EXTENDED_GLOB`.
+
 **Note:** This only affects the `completion` suggestion strategy.
+
+### Completion pseudo-terminal name
+
+The `completion` strategy runs the completion system in a `zpty` pseudo-terminal named `zsh_autosuggest_completion_pty`. Set `ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME` to another name only if that name clashes with a `zpty` of your own.
 
 
 ### Key Bindings
@@ -125,6 +131,27 @@ bindkey '^ ' autosuggest-accept
 ## Troubleshooting
 
 If you have a problem, please search through the issues of [this fork](https://github.com/njhoffman/zsh-autosuggestions/issues?q=) and of [upstream](https://github.com/zsh-users/zsh-autosuggestions/issues?q=) to see if someone else has already reported it.
+
+### Common questions
+
+**I can't see the suggestions, or they are the wrong color.** The default style, `fg=8`, is color 8 of your terminal's palette ("bright black"). Many color schemes make it the same as, or close to, the background. Pick a color that shows on your background, for example `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=244"` or `"fg=#808080"` (see [Suggestion Highlight Style](#suggestion-highlight-style)).
+
+**How do I accept a suggestion with another key?** Bind one of the `autosuggest-*` widgets, for example `bindkey '^ ' autosuggest-accept` (see [Key Bindings](#key-bindings)), or add the widget your key runs to `ZSH_AUTOSUGGEST_ACCEPT_WIDGETS`.
+
+**How do I accept one character at a time?** Move `forward-char` from the accept widgets to the partial-accept widgets:
+
+```sh
+ZSH_AUTOSUGGEST_ACCEPT_WIDGETS=(${ZSH_AUTOSUGGEST_ACCEPT_WIDGETS:#forward-char})
+ZSH_AUTOSUGGEST_PARTIAL_ACCEPT_WIDGETS+=(forward-char)
+```
+
+**My own widget calls `autosuggest-clear` (or another `autosuggest-*` widget), and nothing happens.** Your widget is wrapped too; when it leaves the buffer unchanged, its wrapper puts back the suggestion it had before. Add your widget to `ZSH_AUTOSUGGEST_IGNORE_WIDGETS` before you create it with `zle -N`, so it is never wrapped and the `autosuggest-*` widget it calls takes effect (a widget that is already wrapped stays wrapped until you create it again).
+
+**Pasting long text is slow.** Each pasted character can fetch a suggestion, notably with `bracketed-paste-magic` and `url-quote-magic`. Set `ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE` (for example to `20`) so long buffers fetch nothing.
+
+**Do I need `ZSH_AUTOSUGGEST_MANUAL_REBIND` for speed?** Rarely. Widgets are re-bound only when a widget or a widget list changed, so the check at each prompt takes about a millisecond.
+
+**Which version do I have?** The third line of the plugin file holds it: `sed -n 3p /path/to/zsh-autosuggestions.zsh`. A git clone also has `git -C /path/to/zsh-autosuggestions describe --tags`.
 
 ### Reporting an Issue
 
