@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-12
+
 ### Added
 - `ZSH_AUTOSUGGEST_COMMON_PREFIX` (#705): the `history` strategy suggests only what the recent matches share beyond the
   typed text (`git checkout -b '`), then the newest match in full once that part is typed or accepted.
@@ -585,7 +587,8 @@ documentation changes).
 ### Changed
 - Start of changelog.
 
-[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.17.9...v0.18.0
