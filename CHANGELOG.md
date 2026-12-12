@@ -8,6 +8,14 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-12
+
+### Fixed
+- Changing `ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX` after the widgets were bound (a config a plugin
+  manager sources after the plugin) no longer breaks every wrapped widget, typing and Enter
+  included. Each widget keeps the original it saved, and originals saved under an earlier prefix
+  are never wrapped themselves.
+
 ## [0.13.0] - 2026-12-12
 
 ### Added

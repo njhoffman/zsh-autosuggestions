@@ -1,6 +1,6 @@
 # Fish-like fast/unobtrusive autosuggestions for zsh.
 # https://github.com/njhoffman/zsh-autosuggestions
-# v0.13.0
+# v0.13.1
 # Copyright (c) 2013 Thiago de Arruda
 # Copyright (c) 2016-2021 Eric Freese
 # 
@@ -157,19 +157,22 @@ _zsh_autosuggest_incr_bind_count() {
 
 # Bind a single widget to an autosuggest widget, saving a reference to the original widget
 _zsh_autosuggest_bind_widget() {
-	typeset -gA _ZSH_AUTOSUGGEST_BIND_COUNTS
+	typeset -gA _ZSH_AUTOSUGGEST_BIND_COUNTS _ZSH_AUTOSUGGEST_ORIGINAL_WIDGETS
 
 	local widget=$1
 	local autosuggest_action=$2
 	local prefix=$ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX
+	local original
 
 	local -i bind_count
 
 	# Save a reference to the original widget
 	case $widgets[$widget] in
-		# Already bound
+		# Already bound: keep the original saved then, under the prefix of
+		# that time (a config may change the prefix after the first bind)
 		user:_zsh_autosuggest_(bound|orig)_*)
 			bind_count=${_ZSH_AUTOSUGGEST_BIND_COUNTS[$widget]:-0}
+			original=${_ZSH_AUTOSUGGEST_ORIGINAL_WIDGETS[$widget]}
 			;;
 
 		# User-defined widget
@@ -195,6 +198,11 @@ _zsh_autosuggest_bind_widget() {
 			;;
 	esac
 
+	if [[ -z $original ]]; then
+		original=$prefix$bind_count-$widget
+		_ZSH_AUTOSUGGEST_ORIGINAL_WIDGETS[$widget]=$original
+	fi
+
 	# Pass the original widget's name explicitly into the autosuggest
 	# function. Use this passed in widget name to call the original
 	# widget instead of relying on the $WIDGET variable being set
@@ -208,14 +216,14 @@ _zsh_autosuggest_bind_widget() {
 	if [[ -n $ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS && $widget == (${(j:|:)~ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS}) ]]; then
 		eval "_zsh_autosuggest_bound_${bind_count}_${(q)widget}() {
 			local _zsh_autosuggest_kill_widget
-			_zsh_autosuggest_widget_$autosuggest_action $prefix$bind_count-${(q)widget} \"\$@\"
+			_zsh_autosuggest_widget_$autosuggest_action ${(q)original} \"\$@\"
 			local -i retval=\$?
 			zle -f kill
 			return retval
 		}"
 	else
 		eval "_zsh_autosuggest_bound_${bind_count}_${(q)widget}() {
-			_zsh_autosuggest_widget_$autosuggest_action $prefix$bind_count-${(q)widget} \"\$@\"
+			_zsh_autosuggest_widget_$autosuggest_action ${(q)original} \"\$@\"
 		}"
 	fi
 
@@ -255,6 +263,11 @@ _zsh_autosuggest_bind_widgets() {
 		listed_widgets=(${listed_widgets:#${(j:|:)~ZSH_AUTOSUGGEST_IGNORE_WIDGETS}})
 	fi
 	bind_widgets+=(${(u)listed_widgets})
+
+	# Never wrap a saved original, also one saved under an earlier prefix
+	typeset -gA _ZSH_AUTOSUGGEST_ORIGINAL_WIDGETS
+	local -a originals=(${(v)_ZSH_AUTOSUGGEST_ORIGINAL_WIDGETS})
+	bind_widgets=(${bind_widgets:|originals})
 
 	# Bind every widget we might want to bind appropriately
 	for widget in $bind_widgets; do
