@@ -46,7 +46,7 @@ Categories: bug feature refactor docs test chore perf compat
     with `$BUFFER`, trimmed with `${s:$#BUFFER}`) and #865's spec in `spec/integrations/zle_input_stack_spec.rb`, plus a
     spec for a buffer that got shorter. Likely also behind the paste ghosts (#351, #766, #521, #847) and the fast
     Esc+l case (#528): retest those after.
-- [~] **Suggestion color stays on accepted text.** (p1) [bug] (added 2026-12-11) zsh 5.9 rewrites `region_highlight` entries, so the exact-string removal misses (#698, #688, #820, #559, #789; PR #850).
+- [x] **Suggestion color stays on accepted text.** (p1) [bug] (added 2026-12-11) (done 2026-12-11 23:01) zsh 5.9 rewrites `region_highlight` entries, so the exact-string removal misses (#698, #688, #820, #559, #789; PR #850).
     `_zsh_autosuggest_highlight_reset` (`src/highlight.zsh`) removes by string; `fg=1` comes back as `fg=red`.
     Tag the entry with `memo=zsh-autosuggestions` on zsh >= 5.9 and remove by memo; keep the string match for older
     zsh. #850 does this with specs (`spec/highlight_spec.rb`); rebase it on the POSIX_IDENTIFIERS item, drop its

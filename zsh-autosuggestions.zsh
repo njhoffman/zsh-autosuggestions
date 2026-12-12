@@ -252,22 +252,39 @@ _zsh_autosuggest_invoke_original_widget() {
 # Highlighting                                                       #
 #--------------------------------------------------------------------#
 
+# zsh 5.9 rewrites region_highlight entries as they are stored (`fg=1`
+# reads back as `fg=red`), so an entry can't be found again by its text.
+# Tag ours with a memo there and remove by the tag; zsh 5.8 has no memo
+# and stores entries as given, so the text still matches.
+is-at-least 5.9 && typeset -g _ZSH_AUTOSUGGEST_HIGHLIGHT_MEMO=zsh-autosuggestions
+
 # If there was a highlight, remove it
 _zsh_autosuggest_highlight_reset() {
+	emulate -L zsh
+
 	typeset -g _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT
 
 	if [[ -n "$_ZSH_AUTOSUGGEST_LAST_HIGHLIGHT" ]]; then
-		region_highlight=("${(@)region_highlight:#$_ZSH_AUTOSUGGEST_LAST_HIGHLIGHT}")
+		if [[ -n "$_ZSH_AUTOSUGGEST_HIGHLIGHT_MEMO" ]]; then
+			region_highlight=("${(@)region_highlight:#* memo=$_ZSH_AUTOSUGGEST_HIGHLIGHT_MEMO}")
+		else
+			region_highlight=("${(@)region_highlight:#$_ZSH_AUTOSUGGEST_LAST_HIGHLIGHT}")
+		fi
 		unset _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT
 	fi
 }
 
 # If there's a suggestion, highlight it
 _zsh_autosuggest_highlight_apply() {
+	emulate -L zsh
+
 	typeset -g _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT
 
 	if (( ${#POSTDISPLAY} )); then
 		typeset -g _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT="${#BUFFER} $((${#BUFFER} + ${#POSTDISPLAY})) $ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE"
+		if [[ -n "$_ZSH_AUTOSUGGEST_HIGHLIGHT_MEMO" ]]; then
+			_ZSH_AUTOSUGGEST_LAST_HIGHLIGHT+=" memo=$_ZSH_AUTOSUGGEST_HIGHLIGHT_MEMO"
+		fi
 		region_highlight+=("$_ZSH_AUTOSUGGEST_LAST_HIGHLIGHT")
 	else
 		unset _ZSH_AUTOSUGGEST_LAST_HIGHLIGHT

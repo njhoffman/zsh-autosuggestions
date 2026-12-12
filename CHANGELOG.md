@@ -12,6 +12,10 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 - Keys typed in a burst no longer bring back a stale suggestion after an edit: typing `x`, Right and
   Enter together after `echo h` ran `echo hxello world` instead of `echo hx`. The suggestion is kept
   only while the buffer is still a prefix of it (#862; from upstream PRs #869 and #865).
+- The suggestion color no longer stays on accepted text on zsh 5.9 with a numbered style such as
+  `fg=1`: zsh 5.9 rewrites stored highlight entries, so the old one was never found again. On zsh
+  5.9 the plugin now tags its entry with `memo=zsh-autosuggestions` and removes it by that tag
+  (#698, #688, #820, #559, #789; idea from upstream PR #850).
 - Suggestions work with `setopt POSIX_IDENTIFIERS` (#838, #679; upstream PR #870).
 
 ## [0.9.0] - 2026-12-11
