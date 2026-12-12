@@ -66,6 +66,8 @@ Categories: bug feature refactor docs test chore perf compat
     (HIST_IGNORE_SPACE users).
 - [ ] **Holding Enter prints blank lines.** (p3) [bug] (added 2026-12-11) Probably the `zle -R` the clear wrapper issues after accept-line under key repeat (#821).
     Check whether skipping `zle -R` for accept-line fixes it.
+    Not reproduced (2026-12-12): zsh 5.9 in tmux, 40 Enters in a burst and at 10 and 30 ms intervals print the
+    same prompts with and without the plugin. Likely terminal-specific (the report is NixOS 25.05); check in a real terminal.
 
 ## 3. Async mode
 
