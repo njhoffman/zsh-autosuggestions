@@ -149,7 +149,7 @@ neighbouring plugins.
 
 ## 11. Performance
 
-- [~] **Take the samhvw8 perf branch.** (p2) [perf] (added 2026-12-12) Measured upstream-fork patches: skip the history search
+- [x] **Take the samhvw8 perf branch.** (p2) [perf] (added 2026-12-12) (done 2026-12-12 08:02) Took d881bc1, ceb043e, e3f4477 adapted (miss key with the options and newest entry; recent scan with the filters; sysread parsing the strategy line); left 20b5a63. Measured upstream-fork patches: skip the history search
     when a shorter prefix already missed (d881bc10b0; 1.2 to 0.09 ms a key at 10k entries), check the 128 most recent
     entries before the full `(r)` scan (ceb043ee19; 2.97 to 0.16 ms at 50k), and read the async pipe with `sysread`
     (e3f447739e: `read` inside zle waits for the terminal to drain). Adapt to the strategy line in the async

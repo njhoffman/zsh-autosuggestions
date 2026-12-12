@@ -36,7 +36,7 @@ describe 'the completion strategy with zsh-autocomplete',
 
       it 'suggests a completion' do
         session.send_string('ls somedir_u')
-        wait_for { session.content.lines.first.rstrip }.to eq('ls somedir_unique/')
+        wait_for { session.content.lines.first.to_s.rstrip }.to eq('ls somedir_unique/')
       end
     end
   end

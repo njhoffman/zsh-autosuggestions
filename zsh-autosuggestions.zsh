@@ -1220,9 +1220,36 @@ _zsh_autosuggest_strategy_history() {
 		pattern="($pattern)~($ZSH_AUTOSUGGEST_HISTORY_IGNORE)"
 	fi
 
+	typeset -g suggestion=
+
+	# A longer prefix matches a subset of what a shorter one matched: if a
+	# shorter prefix found nothing in this same history (HISTCMD and the newest
+	# entry change with every entry added, and with fc -p/-P) under the same
+	# options, return at once. Kept only
+	# where the strategy runs in the shell itself (sync mode); an async
+	# child's cache dies with it. (From the samhvw8 fork.)
+	local miss_key="$HISTCMD"$'\0'"${history[$(( HISTCMD - 1 ))]-}"$'\0'"$ZSH_AUTOSUGGEST_HISTORY_IGNORE"$'\0'"${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE}${+ZSH_AUTOSUGGEST_EXISTING_PATHS}${+ZSH_AUTOSUGGEST_SKIP_FAILED}"
+	if [[ -n "${_ZSH_AUTOSUGGEST_HISTORY_MISS_PREFIX-}" && "${_ZSH_AUTOSUGGEST_HISTORY_MISS_KEY-}" == "$miss_key" &&
+		"$1" == "${(b)_ZSH_AUTOSUGGEST_HISTORY_MISS_PREFIX}"* ]]; then
+		return
+	fi
+
+	# The 128 most recent entries one by one first: any access to the whole of
+	# $history costs time in proportion to its size even when the match is the
+	# latest entry, while a lookup by event number is cheap
+	local -i histnum stop=$(( HISTCMD - 128 ))
+	local entry
+	for (( histnum = HISTCMD; histnum > stop && histnum > 0; histnum-- )); do
+		entry="${history[$histnum]-}"
+		[[ -n "$entry" && "$entry" == $~pattern ]] || continue
+		_zsh_autosuggest_usable "$entry" || continue
+		suggestion=$entry
+		return
+	done
+
 	# Give the first history item matching the pattern as the suggestion
 	# - (r) subscript flag makes the pattern match on values
-	typeset -g suggestion="${history[(r)$pattern]}"
+	suggestion="${history[(r)$pattern]}"
 
 	# With ZSH_AUTOSUGGEST_EXISTING_PATHS or ZSH_AUTOSUGGEST_SKIP_FAILED, the
 	# first of the 200 most recent matches that may be suggested
@@ -1235,6 +1262,10 @@ _zsh_autosuggest_strategy_history() {
 				break
 			fi
 		done
+	fi
+
+	if [[ -z "$suggestion" ]]; then
+		typeset -g _ZSH_AUTOSUGGEST_HISTORY_MISS_PREFIX="$1" _ZSH_AUTOSUGGEST_HISTORY_MISS_KEY="$miss_key"
 	fi
 }
 
@@ -1521,7 +1552,7 @@ _zsh_autosuggest_async_request() {
 	)
 
 	# Read the pid from the child process
-	builtin read -r _ZSH_AUTOSUGGEST_CHILD_PID <&$_ZSH_AUTOSUGGEST_ASYNC_FD
+	_zsh_autosuggest_async_read_pid
 
 	# Zsh makes a new process group for the child process only if job control
 	# is enabled (MONITOR option). Then signal the whole group when cancelling,
@@ -1532,6 +1563,38 @@ _zsh_autosuggest_async_request() {
 
 	# When the fd is readable, call the response handler
 	zle -F $_ZSH_AUTOSUGGEST_ASYNC_FD _zsh_autosuggest_async_response
+}
+
+# Inside zle, the read builtin resets the terminal attributes with
+# tcsetattr(TCSADRAIN), which waits until the terminal has taken all pending
+# output. sysread (zsh/system, loaded for $sysparams) reads the pipe without
+# touching the terminal. (From the samhvw8 fork.)
+_zsh_autosuggest_async_read_pid() {
+	if (( ! ${+builtins[sysread]} )); then
+		builtin read -r _ZSH_AUTOSUGGEST_CHILD_PID <&$_ZSH_AUTOSUGGEST_ASYNC_FD
+		return
+	fi
+
+	local char
+	_ZSH_AUTOSUGGEST_CHILD_PID=
+	while sysread -s 1 -i $_ZSH_AUTOSUGGEST_ASYNC_FD char && [[ $char != $'\n' ]]; do
+		_ZSH_AUTOSUGGEST_CHILD_PID+=$char
+	done
+}
+
+# REPLY: everything left to read from fd $1
+_zsh_autosuggest_async_read_all() {
+	REPLY=
+	if (( ! ${+builtins[sysread]} )); then
+		IFS='' builtin read -rd '' -u $1 REPLY
+		return 0
+	fi
+
+	local chunk
+	while sysread -i $1 chunk; do
+		REPLY+=$chunk
+	done
+	return 0
 }
 
 # Called when new data is ready to be read from the pipe
@@ -1548,8 +1611,11 @@ _zsh_autosuggest_async_response() {
 
 	if [[ $# == 1 || $2 == hup ]]; then
 		# Read the strategy's line, then everything else as the suggestion
-		IFS= builtin read -r -u $1 strategy
-		IFS='' builtin read -rd '' -u $1 suggestion
+		_zsh_autosuggest_async_read_all $1
+		if [[ $REPLY == *$'\n'* ]]; then
+			strategy=${REPLY%%$'\n'*}
+			suggestion=${REPLY#*$'\n'}
+		fi
 
 		# Don't become $LASTWIDGET, so widgets that compare it with their
 		# own name still see the user's last widget. Needs zsh 5.9.

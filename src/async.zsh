@@ -48,7 +48,7 @@ _zsh_autosuggest_async_request() {
 	)
 
 	# Read the pid from the child process
-	builtin read -r _ZSH_AUTOSUGGEST_CHILD_PID <&$_ZSH_AUTOSUGGEST_ASYNC_FD
+	_zsh_autosuggest_async_read_pid
 
 	# Zsh makes a new process group for the child process only if job control
 	# is enabled (MONITOR option). Then signal the whole group when cancelling,
@@ -59,6 +59,38 @@ _zsh_autosuggest_async_request() {
 
 	# When the fd is readable, call the response handler
 	zle -F $_ZSH_AUTOSUGGEST_ASYNC_FD _zsh_autosuggest_async_response
+}
+
+# Inside zle, the read builtin resets the terminal attributes with
+# tcsetattr(TCSADRAIN), which waits until the terminal has taken all pending
+# output. sysread (zsh/system, loaded for $sysparams) reads the pipe without
+# touching the terminal. (From the samhvw8 fork.)
+_zsh_autosuggest_async_read_pid() {
+	if (( ! ${+builtins[sysread]} )); then
+		builtin read -r _ZSH_AUTOSUGGEST_CHILD_PID <&$_ZSH_AUTOSUGGEST_ASYNC_FD
+		return
+	fi
+
+	local char
+	_ZSH_AUTOSUGGEST_CHILD_PID=
+	while sysread -s 1 -i $_ZSH_AUTOSUGGEST_ASYNC_FD char && [[ $char != $'\n' ]]; do
+		_ZSH_AUTOSUGGEST_CHILD_PID+=$char
+	done
+}
+
+# REPLY: everything left to read from fd $1
+_zsh_autosuggest_async_read_all() {
+	REPLY=
+	if (( ! ${+builtins[sysread]} )); then
+		IFS='' builtin read -rd '' -u $1 REPLY
+		return 0
+	fi
+
+	local chunk
+	while sysread -i $1 chunk; do
+		REPLY+=$chunk
+	done
+	return 0
 }
 
 # Called when new data is ready to be read from the pipe
@@ -75,8 +107,11 @@ _zsh_autosuggest_async_response() {
 
 	if [[ $# == 1 || $2 == hup ]]; then
 		# Read the strategy's line, then everything else as the suggestion
-		IFS= builtin read -r -u $1 strategy
-		IFS='' builtin read -rd '' -u $1 suggestion
+		_zsh_autosuggest_async_read_all $1
+		if [[ $REPLY == *$'\n'* ]]; then
+			strategy=${REPLY%%$'\n'*}
+			suggestion=${REPLY#*$'\n'}
+		fi
 
 		# Don't become $LASTWIDGET, so widgets that compare it with their
 		# own name still see the user's last widget. Needs zsh 5.9.
