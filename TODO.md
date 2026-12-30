@@ -17,7 +17,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
     (81-108). Repro: `setopt err_exit; bindkey '^X' history-search-backward`, type `zzzq`, ^X: the shell exits
     (without the plugin it beeps). With `err_return`, `vi-backward-char` at column 0 makes modify return early and the
     suggestion goes. Fix: `setopt localoptions no_err_exit no_err_return` in the shim and wrappers; specs for both.
-- [ ] **A `zle -A` copy of a wrapped widget, or of an `autosuggest-*` widget, does nothing.** (p2) [bug] (added 2026-12-30)
+- [x] **A `zle -A` copy of a wrapped widget, or of an `autosuggest-*` widget, does nothing.** (p2) [bug] (added 2026-12-30) (done 2026-12-30 04:38)
     `zle -A backward-kill-word my-bkw` after the first prompt: `widgets[my-bkw]` is the wrapper function, whose
     `autosuggest-orig-0-my-bkw` doesn't exist, so ^X deletes nothing; `zle -A autosuggest-accept my-accept` doesn't
     accept (`src/bind.zsh:38-41, 65-68`). Leave alone a widget whose function is a `_zsh_autosuggest_bound_*` or

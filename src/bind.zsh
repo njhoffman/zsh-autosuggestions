@@ -30,9 +30,19 @@ _zsh_autosuggest_bind_widget() {
 	local original
 
 	local -i bind_count
+	local kind=$widgets[$widget]
+
+	# A copy (zle -A) of a wrapper, or of an autosuggest-* widget, made after
+	# the first bind already behaves as one: wrapped again, it would call an
+	# original saved under its own name, which there is none of. A copy of
+	# a builtin's shim is wrapped as the user widget it is.
+	if [[ $kind == user:_zsh_autosuggest_(bound|orig|widget)_* ]] && (( ! ${+_ZSH_AUTOSUGGEST_ORIGINAL_WIDGETS[$widget]} )); then
+		[[ $kind == user:_zsh_autosuggest_orig_* ]] || return 0
+		kind=user:copy
+	fi
 
 	# Save a reference to the original widget
-	case $widgets[$widget] in
+	case $kind in
 		# Already bound: keep the original saved then, under the prefix of
 		# that time (a config may change the prefix after the first bind)
 		user:_zsh_autosuggest_(bound|orig)_*)
