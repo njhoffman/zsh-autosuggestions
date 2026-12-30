@@ -69,3 +69,46 @@ describe 'ZSH_AUTOSUGGEST_COMMON_PREFIX' do
     end
   end
 end
+
+# Each match passes the existence checks; what they share names a partial
+# path or command, which the checks rejected, leaving no suggestion
+describe 'ZSH_AUTOSUGGEST_COMMON_PREFIX with the existence checks' do
+  let(:dir) { Dir.mktmpdir('zas-common-') }
+  let(:after_sourcing) do
+    lambda do
+      %w[file1.txt file2.txt].each { |f| File.write(File.join(dir, f), '') }
+      %w[zastool-a zastool-b].each do |f|
+        File.write(File.join(dir, f), "#!/bin/sh\n")
+        File.chmod(0o755, File.join(dir, f))
+      end
+      session.run_command("cd #{dir} && path=(#{dir} $path)")
+    end
+  end
+  after { FileUtils.rm_rf(dir) }
+
+  [['unset ZSH_AUTOSUGGEST_USE_ASYNC'], []].each do |async|
+    context(async.empty? ? 'asynchronously' : 'synchronously') do
+      context 'with ZSH_AUTOSUGGEST_EXISTING_PATHS' do
+        let(:options) { async + ['ZSH_AUTOSUGGEST_COMMON_PREFIX=1', 'ZSH_AUTOSUGGEST_EXISTING_PATHS=1'] }
+
+        it 'suggests the shared part of the paths that exist' do
+          with_history('cat ./file1.txt', 'cat ./gone.txt', 'cat ./file2.txt') do
+            session.send_string('cat ')
+            wait_for { session.content }.to eq('cat ./file')
+          end
+        end
+      end
+
+      context 'with ZSH_AUTOSUGGEST_EXISTING_COMMANDS' do
+        let(:options) { async + ['ZSH_AUTOSUGGEST_COMMON_PREFIX=1', 'ZSH_AUTOSUGGEST_EXISTING_COMMANDS=1'] }
+
+        it 'suggests the shared part of the commands that exist' do
+          with_history('zastool-a x', 'zastool-gone y', 'zastool-b y') do
+            session.send_string('zas')
+            wait_for { session.content }.to eq('zastool-')
+          end
+        end
+      end
+    end
+  end
+end

@@ -1358,6 +1358,11 @@ _zsh_autosuggest_history_common() {
 		(( ${#shared} > ${#typed} )) || return 0
 	done
 	suggestion=$shared
+
+	# Each match passed _zsh_autosuggest_usable; what they share names a
+	# partial path or command, which the check would reject
+	(( ${+_zsh_autosuggest_suggestion_checked} )) && _zsh_autosuggest_suggestion_checked=1
+	return 0
 }
 
 _zsh_autosuggest_strategy_history() {
@@ -1976,12 +1981,16 @@ _zsh_autosuggest_fetch_suggestion() {
 		[[ -n $REPLY ]] && strategies=(${=ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[$REPLY]})
 	fi
 
+	# Set by a strategy for a suggestion it checked in a way of its own
+	local _zsh_autosuggest_suggestion_checked
+
 	for strategy in "${strategies[@]}"; do
 		# Skip names with no strategy function (warned about in
 		# _zsh_autosuggest_warn_unknown_strategies)
 		(( ${+functions[_zsh_autosuggest_strategy_$strategy]} )) || continue
 
 		# Try to get a suggestion from this strategy
+		_zsh_autosuggest_suggestion_checked=
 		_zsh_autosuggest_strategy_$strategy "$1"
 
 		# Ensure the suggestion matches the prefix
@@ -1990,7 +1999,8 @@ _zsh_autosuggest_fetch_suggestion() {
 		# Drop one naming a missing path or command (ZSH_AUTOSUGGEST_EXISTING_*) or
 		# one that failed (ZSH_AUTOSUGGEST_SKIP_FAILED); completion offers
 		# only what exists
-		[[ $strategy != completion ]] && ! _zsh_autosuggest_usable "$suggestion" && suggestion=
+		[[ $strategy != completion && -z $_zsh_autosuggest_suggestion_checked ]] &&
+			! _zsh_autosuggest_usable "$suggestion" && suggestion=
 
 		# Break once we've found a valid suggestion
 		if [[ -n "$suggestion" ]]; then

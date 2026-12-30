@@ -27,6 +27,11 @@ _zsh_autosuggest_history_common() {
 		(( ${#shared} > ${#typed} )) || return 0
 	done
 	suggestion=$shared
+
+	# Each match passed _zsh_autosuggest_usable; what they share names a
+	# partial path or command, which the check would reject
+	(( ${+_zsh_autosuggest_suggestion_checked} )) && _zsh_autosuggest_suggestion_checked=1
+	return 0
 }
 
 _zsh_autosuggest_strategy_history() {

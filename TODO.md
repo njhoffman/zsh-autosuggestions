@@ -40,7 +40,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     (`src/fetch.zsh:173-208`) returns no key for `sudo -u root git `, `nice -n 5 git `, `env -u FOO git `,
     `x=(a b) git `, and for quoted names `\git ` and `"git "` (the word is not `(Q)`-unquoted). Share the word walker
     with the EXISTING_COMMANDS fix. The README states that `sudo -u root` hides the command: update it with the fix.
-- [ ] **COMMON_PREFIX with EXISTING_PATHS or EXISTING_COMMANDS suggests nothing.** (p2) [bug] (added 2026-12-29)
+- [x] **COMMON_PREFIX with EXISTING_PATHS or EXISTING_COMMANDS suggests nothing.** (p2) [bug] (added 2026-12-29) (done 2026-12-29 23:45)
     Fetch re-checks the shared part (`src/fetch.zsh:247`), which names a partial path or command that does not exist.
     Repro: files `d/file1.txt`, `d/file2.txt`, history `cat ./d/file1.txt` and `cat ./d/file2.txt`: `cat ` suggests
     `cat ./d/file`, and nothing once `EXISTING_PATHS=1`. Each full match already passed the check, so skip the re-check
