@@ -133,7 +133,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
 - [x] **Actions on Node 20 are deprecated.** (p2) [ci] (added 2026-12-29) (done 2026-12-29 23:54) Every job warns "Node.js 20 is deprecated".
     `actions/checkout@v4` and `actions/cache@v4` in `.github/workflows/integration.yml`: move to the current majors
     after reading their changelogs. Also: give the workflow a `name:`, run every job on one Ubuntu release.
-- [ ] **CI image cache expires between weekly runs.** (p3) [ci] (added 2026-12-29) All three image caches missed on
+- [x] **CI image cache expires between weekly runs.** (p3) [ci] (added 2026-12-29) (done 2026-12-29 23:54) All three image caches missed on
     the 12-30 run (7-day expiry, weekly cron). `vendor/plugins` is fetched uncached each run. Consider a cron every
     6 days or caching the plugin fetch.
 - [ ] **Fixed sleeps let "nothing changed" specs pass when the key was never handled.** (p3) [test] (added 2026-12-29)

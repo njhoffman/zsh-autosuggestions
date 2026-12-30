@@ -2,9 +2,10 @@ name: Tests
 on:
   push:
   pull_request:
-  # Weekly, so a change on zsh master shows up without a push here
+  # Twice a week, so a change on zsh master shows up without a push here,
+  # and the image caches (dropped after 7 days unused) stay warm
   schedule:
-  - cron: '17 6 * * 1'
+  - cron: '17 6 * * 1,4'
 permissions:
   contents: read
 concurrency:
@@ -65,6 +66,11 @@ jobs:
         docker build --build-arg TEST_ZSH_VERSION=${{ matrix.version }} -t $IMAGE_CACHE_NAME .
         mkdir -p $IMAGE_CACHE_PATH
         docker save $IMAGE_CACHE_NAME | gzip > $IMAGE_CACHE_PATH/$IMAGE_CACHE_NAME.tar.gz
+    - name: Plugins the interop specs load (pinned in the Makefile)
+      uses: actions/cache@v6
+      with:
+        path: vendor/plugins
+        key: plugins-${{ hashFiles('Makefile') }}
     - name: Run the tests
       run: |
         docker run --rm \
