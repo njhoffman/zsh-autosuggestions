@@ -30,9 +30,10 @@ describe 'the history-beginning-search-*-end widgets' do
       with_history('ls foo', 'ls foo bar') do
         session.send_string('ls')
         wait_for { session.content }.to eq('ls foo bar')
-        session.send_keys('C-p', 'C-p')
-        wait_for { session.content }.to eq('ls foo bar')
-        expect(session.content(esc_seqs: true)).to match(/\Als foo\e\[[0-9]+m bar/)
+        # The screen read the same before the keys: wait until they ran
+        session.send_keys('C-p', 'C-p').sync
+        wait_for { session.content(esc_seqs: true) }.to match(/\Als foo\e\[[0-9]+m bar/)
+        expect(session.content).to eq('ls foo bar')
       end
     end
   end
