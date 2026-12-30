@@ -115,7 +115,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
 - [ ] **history_words and pipe spec gaps.** (p3) [test] (added 2026-12-30) history_words: the fallback past the 128
     newest (`with_history(..., size:)`), the sync miss cache, SKIP_FAILED. `pipe_spec.rb:35` is named for `;` too but
     tests `||` and `&`.
-- [ ] **Completion timeout docs.** (p3) [docs] (added 2026-12-30) The paragraph sits under "Completion pseudo-terminal
+- [x] **Completion timeout docs.** (p3) [docs] (added 2026-12-30) (done 2026-12-30 05:44) The paragraph sits under "Completion pseudo-terminal
     name" (rename to "Completion strategy limits"); a value that isn't a number (`1s`, `500ms`) silently means no
     limit (`src/strategies/completion.zsh:115`): document, or warn once.
 - [ ] **Stale and misplaced comments.** (p3) [cleanup] (added 2026-12-30) `src/config.zsh:113`: the pty-name comment

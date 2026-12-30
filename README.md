@@ -169,9 +169,9 @@ It is a single pattern, not an array: to skip several cases, join them with `|` 
 
 The `completion` strategy suggests the first completion. Set `ZSH_AUTOSUGGEST_COMPLETION_UNAMBIGUOUS` (to any value) to have it suggest, when there are several, only what they all share (#512): with `Desktop` and `Downloads`, `cd D` gets no suggestion and `cd De` gets `cd Desktop/`.
 
-### Completion pseudo-terminal name
+### Completion strategy limits
 
-The `completion` strategy waits at most `ZSH_AUTOSUGGEST_COMPLETION_TIMEOUT` seconds (default `0.5`) for the completion system; past that it suggests nothing and the next strategy runs, so a slow completer (`_make` on a large Makefile, #700) can't freeze the line in sync mode. Most completions take well under 0.1 s; some (`docker`, `kill -`) take 0.2 to 0.3. Set it to `0` to wait without limit.
+The `completion` strategy waits at most `ZSH_AUTOSUGGEST_COMPLETION_TIMEOUT` seconds (default `0.5`) for the completion system; past that it suggests nothing and the next strategy runs, so a slow completer (`_make` on a large Makefile, #700) can't freeze the line in sync mode. Most completions take well under 0.1 s; some (`docker`, `kill -`) take 0.2 to 0.3. Set it to `0` to wait without limit. The value is a plain number of seconds (`0.5`, `2`); anything else, such as `1s` or `500ms`, also means no limit.
 
 The `completion` strategy runs the completion system in a `zpty` pseudo-terminal named `zsh_autosuggest_completion_pty`. Set `ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME` to another name only if that name clashes with a `zpty` of your own.
 

@@ -161,12 +161,12 @@ typeset -g ZSH_AUTOSUGGEST_RECORDER_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/
 	)
 }
 
-# Pty name for capturing completions for completion suggestion strategy
 # Seconds the completion strategy waits for the completion system before it
-# gives way to the next strategy (0: no limit)
+# gives way to the next strategy (0, or anything not a number: no limit)
 (( ! ${+ZSH_AUTOSUGGEST_COMPLETION_TIMEOUT} )) &&
 typeset -g ZSH_AUTOSUGGEST_COMPLETION_TIMEOUT=0.5
 
+# Pty name for capturing completions for completion suggestion strategy
 (( ! ${+ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME} )) &&
 typeset -g ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME=zsh_autosuggest_completion_pty
 
