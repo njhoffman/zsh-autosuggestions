@@ -1,3 +1,4 @@
+name: Tests
 on:
   push:
   pull_request:
@@ -18,17 +19,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Install zsh, just, shellcheck and ruby
       run: sudo apt-get update && sudo apt-get install -y zsh just shellcheck ruby
     - name: Parse the zsh, shell and Ruby files and check the built file matches src/
       run: just lint
   determine-versions:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     outputs:
       versions: ${{ steps.set-versions.outputs.versions }}
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - id: set-versions
       run: |
         echo "versions=$(
@@ -39,7 +40,7 @@ jobs:
         )" >> $GITHUB_OUTPUT
   test:
     needs: determine-versions
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     # A hung zsh build or tmux would otherwise run for six hours
     timeout-minutes: 30
     strategy:
@@ -48,10 +49,10 @@ jobs:
       matrix:
         version: ${{ fromJson(needs.determine-versions.outputs.versions) }}
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Docker image cache
       id: image-cache
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: ${{ env.IMAGE_CACHE_PATH }}
         key: image-cache-${{ matrix.version }}-${{ hashFiles('Dockerfile', 'install_test_zsh.sh', 'Gemfile.lock') }}
@@ -74,11 +75,11 @@ jobs:
   # zsh's development branch, built fresh each run (a cached image would
   # freeze it). Informational: a failure here marks the job, not the run.
   test-zsh-master:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     continue-on-error: true
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Build the docker image with zsh master
       run: docker build --build-arg TEST_ZSH_VERSION=master -t $IMAGE_CACHE_NAME .
     - name: Run the tests

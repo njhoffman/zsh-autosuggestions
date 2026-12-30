@@ -130,7 +130,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     above would have been caught.
 - [ ] **Test zsh 5.9.3.** (p2) [ci] (added 2026-12-29) `zsh-5.9.3` is tagged upstream (2026-12-18). Add it to
     `ZSH_VERSIONS`, build its image, run the suite, and update CLAUDE.md's matrix line.
-- [ ] **Actions on Node 20 are deprecated.** (p2) [ci] (added 2026-12-29) Every job warns "Node.js 20 is deprecated".
+- [x] **Actions on Node 20 are deprecated.** (p2) [ci] (added 2026-12-29) (done 2026-12-29 23:54) Every job warns "Node.js 20 is deprecated".
     `actions/checkout@v4` and `actions/cache@v4` in `.github/workflows/integration.yml`: move to the current majors
     after reading their changelogs. Also: give the workflow a `name:`, run every job on one Ubuntu release.
 - [ ] **CI image cache expires between weekly runs.** (p3) [ci] (added 2026-12-29) All three image caches missed on
