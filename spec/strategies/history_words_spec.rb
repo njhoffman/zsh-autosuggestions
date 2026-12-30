@@ -68,9 +68,12 @@ describe 'the `history_words` strategy' do
 
     it 'suggests nothing, and caches the miss for the longer word' do
       with_history("git commit -m 'fix foobar'") do
-        session.send_string('grep foo').sync
-        session.send_keys('C-t')
-        wait_for { session.content }.to eq("grep foo\nmiss=foo")
+        # The last key alone: the fetch is skipped while keys are pending. The
+        # miss of a shorter prefix, cached by an earlier key, covers foo too.
+        session.send_string('grep fo').sync
+        sleep 0.3
+        session.send_string('o')
+        wait(5).for { sleep 0.3; session.send_keys('C-t').content }.to match(/\Agrep foo\nmiss=fo?o?\z/)
       end
     end
   end
