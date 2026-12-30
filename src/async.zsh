@@ -15,11 +15,14 @@ _zsh_autosuggest_async_cancel() {
 		{ builtin exec {_ZSH_AUTOSUGGEST_ASYNC_FD}<&- } 2>/dev/null
 
 		# We won't know the pid unless the user has zsh/system module
-		# installed. A negative pid is a process group (see below); when the
-		# child doesn't lead one (zsh after 5.9), signal the child alone.
-		if (( _ZSH_AUTOSUGGEST_CHILD_PID )); then
+		# installed. A negative pid is a process group (see below). When the
+		# child doesn't lead one (zsh after 5.9, or NO_MONITOR), USR1 makes it
+		# stop the processes it started itself, then exit.
+		if [[ $_ZSH_AUTOSUGGEST_CHILD_PID == -* ]]; then
 			builtin kill -TERM -- $_ZSH_AUTOSUGGEST_CHILD_PID 2>/dev/null ||
-				builtin kill -TERM -- ${_ZSH_AUTOSUGGEST_CHILD_PID#-} 2>/dev/null
+				builtin kill -USR1 -- ${_ZSH_AUTOSUGGEST_CHILD_PID#-} 2>/dev/null
+		elif (( _ZSH_AUTOSUGGEST_CHILD_PID )); then
+			builtin kill -USR1 -- $_ZSH_AUTOSUGGEST_CHILD_PID 2>/dev/null
 		fi
 	fi
 
@@ -37,6 +40,14 @@ _zsh_autosuggest_async_request() {
 	# `builtin print -r` so that neither an `echo` alias or function nor a
 	# suggestion starting with `-` can change what is written.
 	builtin exec {_ZSH_AUTOSUGGEST_ASYNC_FD}< <(
+		# A cancel that can't signal our process group sends USR1: stop what
+		# we started (TRAPS_ASYNC: also while a command runs), then exit
+		builtin setopt TRAPS_ASYNC
+		TRAPUSR1() {
+			_zsh_autosuggest_async_stop_children
+			builtin exit 143
+		}
+
 		# Tell parent process our pid if we can
 		builtin print -r -- ${sysparams[pid]:-}
 
@@ -67,6 +78,34 @@ _zsh_autosuggest_async_request() {
 
 	# When the fd is readable, call the response handler
 	zle -F $_ZSH_AUTOSUGGEST_ASYNC_FD _zsh_autosuggest_async_response
+}
+
+# Terminate the processes the current shell started, and theirs (a request's
+# child, on a cancel): found in one ps listing, as zsh has no list of the
+# commands a subshell runs
+_zsh_autosuggest_async_stop_children() {
+	emulate -L zsh +o xtrace
+
+	(( ${+sysparams} )) || return
+	local -a table fields found pids next
+	local -A children
+	local line pid
+	table=(${(f)"$(command ps -A -o pid= -o ppid= 2>/dev/null)"})
+	for line in $table; do
+		fields=(${=line})
+		children[${fields[2]}]+=" ${fields[1]}"
+	done
+	next=(${sysparams[pid]})
+	while (( $#next )); do
+		found=()
+		for pid in $next; do
+			found+=(${=children[$pid]-})
+		done
+		pids+=($found)
+		next=($found)
+	done
+	(( $#pids )) && builtin kill -TERM -- $pids 2>/dev/null
+	return 0
 }
 
 # Inside zle, the read builtin resets the terminal attributes with

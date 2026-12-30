@@ -163,3 +163,28 @@ describe 'a miss found by an async request' do
   end
 end
 
+# A cancel signals the child's process group when it leads one (zsh up to
+# 5.9 with MONITOR); otherwise the child stops what it started itself
+describe 'a cancelled request whose strategy runs a command' do
+  # A sleep of its own, so specs running elsewhere on the machine don't count
+  let(:seconds) { "9.#{rand(10_000..99_999)}" }
+  let(:options) do
+    ['unsetopt monitor', "_zsh_autosuggest_strategy_slow() { command sleep #{seconds}; typeset -g suggestion= }",
+     'ZSH_AUTOSUGGEST_STRATEGY=(slow)']
+  end
+
+  def sleepers
+    `ps -A -o stat= -o args=`.lines.count { |l| l =~ /\A[^Z]\S*\s+sleep #{Regexp.escape(seconds)}$/ }
+  end
+
+  after { system('pkill', '-f', "^sleep #{Regexp.escape(seconds)}$") }
+
+  it 'leaves no process running' do
+    session.send_string('a')
+    wait_for { sleepers }.to eq(1)
+    session.send_string('b')
+    wait_for { sleepers }.to eq(1)
+    session.send_keys('C-u')
+    wait_for { sleepers }.to eq(0)
+  end
+end

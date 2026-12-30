@@ -96,7 +96,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     next one cancels it. Options: carry the miss back from the child (as the response does), or skip the
     full-history pass in async mode past a size. Related: match_prev_cmd with EXISTING_COMMANDS takes 0.9 to 1.5 s
     there, from `usable` on 200 entries.
-- [ ] **Cancelled requests leave grandchildren running when the kill falls back to the pid.** (p3) [compat] (added 2026-12-29)
+- [x] **Cancelled requests leave grandchildren running when the kill falls back to the pid.** (p3) [compat] (added 2026-12-29) (done 2026-12-30 03:31)
     With `NO_MONITOR` on 5.9 (standing in for zsh master, where the group kill fails), a strategy running
     `command sleep 7.77` left 2 orphans after two cancels; with MONITOR, none. Affects sqlite3 under histdb, and
     completion's zpty. Options: start the child with `setsid`-like grouping where available, or have the child
