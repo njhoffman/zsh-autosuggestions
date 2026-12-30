@@ -48,7 +48,8 @@ describe 'the `pipe` strategy' do
           wait_for { session.content }.to eq('ps aux | grep -i foo | wc -l')
           session.send_keys('C-u')
           session.send_string("echo '|' w")
-          sleep 0.5
+          session.sync
+          sleep 0.3
           expect(session.content).to eq("echo '|' w")
         end
       end
@@ -58,7 +59,8 @@ describe 'the `pipe` strategy' do
           session.send_string('cat x | zz')
           sleep 0.3
           session.send_string('z')
-          sleep 0.5
+          session.sync
+          sleep 0.3
           expect(session.content).to eq('cat x | zzz')
           session.send_keys('BSpace', 'BSpace', 'BSpace')
           session.send_string('w')

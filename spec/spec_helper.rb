@@ -21,9 +21,11 @@ RSpec.shared_context 'terminal session' do
     load_errors = File.join(Dir.tmpdir, "zas-load-#{SecureRandom.hex(6)}")
     begin
       before_sourcing.call
-      session.run_command("{ #{['source zsh-autosuggestions.zsh', *options].join('; ')}; } 2>#{load_errors}; : >| #{load_errors}.done")
+      session.run_command("{ #{[TerminalSession::SENTINEL_SETUP, 'source zsh-autosuggestions.zsh', *options].join('; ')}; } 2>#{load_errors}; : >| #{load_errors}.done")
       i = 0
-      until File.exist?("#{load_errors}.done") || i > 50
+      until File.exist?("#{load_errors}.done")
+        raise 'loading the plugin did not finish within 10 s' if i > 100
+
         sleep(0.1)
         i += 1
       end

@@ -78,7 +78,7 @@ describe 'the autosuggest-next and autosuggest-previous widgets' do
           session.send_string('o')
           wait_for { session.content }.to eq('echo one')
           session.send_keys('C-n')
-          sleep 0.5
+          session.sync
           expect(session.content).to eq('echo one')
         end
       end

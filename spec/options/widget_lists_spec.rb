@@ -104,8 +104,10 @@ describe 'a modification to the widget lists' do
         session.send_string('e')
         wait_for { session.content }.to eq('echo hello')
         session.send_keys('C-b')
-        sleep 1
-        expect(session.content(esc_seqs: true)).not_to eq('echo hello')
+        session.sync
+        # Not accepted: the widget does nothing, the cursor stays after the e
+        expect(session.cursor).to eq([1, 0])
+        expect(session.content).to eq('echo hello')
 
         session.send_keys('C-c')
         session.run_command('_zsh_autosuggest_bind_widgets').clear_screen

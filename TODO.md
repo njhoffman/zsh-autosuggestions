@@ -136,7 +136,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
 - [x] **CI image cache expires between weekly runs.** (p3) [ci] (added 2026-12-29) (done 2026-12-29 23:54) All three image caches missed on
     the 12-30 run (7-day expiry, weekly cron). `vendor/plugins` is fetched uncached each run. Consider a cron every
     6 days or caching the plugin fetch.
-- [ ] **Fixed sleeps let "nothing changed" specs pass when the key was never handled.** (p3) [test] (added 2026-12-29)
+- [x] **Fixed sleeps let "nothing changed" specs pass when the key was never handled.** (p3) [test] (added 2026-12-29) (done 2026-12-30 00:04)
     About 60 fixed sleeps precede a plain `expect`. Weakest: `calling_autosuggest_widgets_spec.rb:16-18`,
     `cycle_spec.rb:81-82`, `history_search_end_spec.rb:20-21`, `pipe_spec.rb:42-43, 50-53`, and
     `widget_lists_spec.rb:107-108` (`not_to eq` against a capture with escapes). Add a sentinel keystroke whose

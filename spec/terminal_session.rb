@@ -6,6 +6,13 @@ require 'fileutils'
 class TerminalSession
   ZSH_BIN = ENV['TEST_ZSH_BIN'] || 'zsh'
 
+  # A widget that only counts its runs in $ZDOTDIR/.sentinel, bound in every
+  # keymap to a key no terminal sends (see #sync). Its name starts with _, so
+  # the plugin never wraps it.
+  SENTINEL_KEY = %w[1b 5b 39 39 7e].freeze # ESC [ 9 9 ~
+  SENTINEL_SETUP = "_zas_sentinel() { print -rn . >>| $ZDOTDIR/.sentinel }; zle -N _zas_sentinel; " \
+                   "for m in emacs viins vicmd; do bindkey -M $m '\\e[99~' _zas_sentinel; done; unset m"
+
   def initialize(opts = {})
     opts = {
       width: 80,
@@ -60,6 +67,21 @@ class TerminalSession
     args = %w[capture-pane -p -t 0]
     args << '-e' if esc_seqs
     tmux(*args).strip
+  end
+
+  # Press the sentinel key and wait until its widget ran: zle has then handled
+  # every key sent before it. A check that nothing changed after some keys
+  # runs after this, so it can't pass because the keys were never handled.
+  def sync
+    file = File.join(@state_dir, '.sentinel')
+    before = File.exist?(file) ? File.size(file) : 0
+    tmux('send-keys', '-t', '0', '-H', *SENTINEL_KEY)
+    50.times do
+      return self if File.exist?(file) && File.size(file) > before
+
+      sleep 0.1
+    end
+    raise 'the sentinel key was not handled within 5 s'
   end
 
   def clear_screen
