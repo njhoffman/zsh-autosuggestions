@@ -2417,7 +2417,9 @@ _zsh_autosuggest_async_request() {
 		_zsh_autosuggest_async_misses
 		misses_before=$REPLY
 		local suggestion suggestion_strategy
-		_zsh_autosuggest_fetch_suggestion "$1"
+		# Our stdout is the response: what a strategy prints would shift its
+		# lines, and a job it starts in the background would hold it open
+		_zsh_autosuggest_fetch_suggestion "$1" >/dev/null
 		_zsh_autosuggest_async_misses
 		[[ $REPLY == "$misses_before" ]] && REPLY=
 		builtin print -r -- "$suggestion_strategy"

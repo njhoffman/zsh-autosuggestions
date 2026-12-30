@@ -190,3 +190,30 @@ describe 'a cancelled request whose strategy runs a command' do
     wait_for { sleepers }.to eq(0)
   end
 end
+
+# The child's stdout is the response pipe
+describe 'an async request' do
+  context 'with a strategy that prints' do
+    let(:options) do
+      ['_zsh_autosuggest_strategy_noisy() { print noise; print more; typeset -g suggestion="echo noisy-ok" }',
+       'ZSH_AUTOSUGGEST_STRATEGY=(noisy)']
+    end
+
+    it 'still shows its suggestion' do
+      session.send_string('echo n')
+      wait_for { session.content }.to eq('echo noisy-ok')
+    end
+  end
+
+  context 'with a strategy that starts a background job' do
+    let(:options) do
+      ['_zsh_autosuggest_strategy_bg() { command sleep 3 &! typeset -g suggestion="echo bg-ok" }',
+       'ZSH_AUTOSUGGEST_STRATEGY=(bg)']
+    end
+
+    it 'shows its suggestion without waiting for the job' do
+      session.send_string('echo b')
+      wait(1.5).for { session.content }.to eq('echo bg-ok')
+    end
+  end
+end

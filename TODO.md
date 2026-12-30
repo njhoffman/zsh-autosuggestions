@@ -88,7 +88,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
     (`src/async.zsh:15`, `src/recorder.zsh:70,99`) is a parse error under IGNORE_CLOSE_BRACES. Fix (checked in
     scratch): the built file re-sources itself through `() { builtin emulate -L zsh; builtin source FILE }` and
     returns, so the body loads under zsh's options and the user's are restored; add the `;`s.
-- [ ] **Output from a strategy breaks async mode.** (p3) [bug] (added 2026-12-30) The child's stdout is the response
+- [x] **Output from a strategy breaks async mode.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:42) The child's stdout is the response
     pipe (`src/async.zsh:60`): a strategy that prints loses its suggestion (the line framing shifts), and one that
     starts a background job (`sleep 3 &!`) blocks the response handler, and the line, until it ends. Run
     `_zsh_autosuggest_fetch_suggestion "$1" >/dev/null` in the child (checked); specs for both.
