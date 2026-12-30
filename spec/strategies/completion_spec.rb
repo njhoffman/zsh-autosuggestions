@@ -30,6 +30,37 @@ describe 'the `completion` suggestion strategy' do
     end
   end
 
+  # A completer slower than the limit (#700)
+  [['unset ZSH_AUTOSUGGEST_USE_ASYNC'], []].each do |async|
+    context("with a slow completer, #{async.empty? ? 'asynchronously' : 'synchronously'}") do
+      let(:slow) { ['_zasslow() { sleep 2; compadd zzslowword }', 'compdef _zasslow zasslow'] }
+
+      context 'with ZSH_AUTOSUGGEST_COMPLETION_TIMEOUT' do
+        let(:options) { async + slow + ['ZSH_AUTOSUGGEST_STRATEGY=(completion history)', 'ZSH_AUTOSUGGEST_COMPLETION_TIMEOUT=0.3'] }
+
+        it 'gives way to the next strategy once the time is up' do
+          with_history('zasslow zzhist') do
+            started = Time.now
+            session.send_string('zasslow z')
+            wait_for { session.content }.to eq('zasslow zzhist')
+            expect(Time.now - started).to be < 1.8
+          end
+        end
+      end
+
+      context 'with ZSH_AUTOSUGGEST_COMPLETION_TIMEOUT=0' do
+        let(:options) { async + slow + ['ZSH_AUTOSUGGEST_STRATEGY=(completion history)', 'ZSH_AUTOSUGGEST_COMPLETION_TIMEOUT=0'] }
+
+        it 'waits for the completion' do
+          with_history('zasslow zzhist') do
+            session.send_string('zasslow z')
+            wait(6).for { session.content }.to eq('zasslow zzslowword')
+          end
+        end
+      end
+    end
+  end
+
   [['unset ZSH_AUTOSUGGEST_USE_ASYNC'], []].each do |async|
     context("with ZSH_AUTOSUGGEST_COMPLETION_UNAMBIGUOUS, #{async.empty? ? 'asynchronously' : 'synchronously'}") do
       let(:options) do

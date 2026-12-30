@@ -112,11 +112,35 @@ _zsh_autosuggest_strategy_completion() {
 
 	{
 		# The completion result is surrounded by null bytes, so read the
-		# content between the first two null bytes.
-		zpty -r $ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME line '*'$'\0''*'$'\0'
+		# content between the first two null bytes: within
+		# ZSH_AUTOSUGGEST_COMPLETION_TIMEOUT seconds, polling (zpty -r alone
+		# has no time limit), or for as long as it takes
+		local timeout=$ZSH_AUTOSUGGEST_COMPLETION_TIMEOUT
+		if [[ $timeout == ([0-9]##(.[0-9]#|)|.[0-9]##) ]] && (( timeout > 0 )) &&
+			zmodload zsh/datetime zsh/zselect 2>/dev/null; then
+			local chunk
+			local -i read_status
+			local -F deadline=$(( EPOCHREALTIME + timeout ))
+			line=
+			while [[ $line != *$'\0'*$'\0'* ]] && (( EPOCHREALTIME < deadline )); do
+				chunk=
+				zpty -rt $ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME chunk '*'$'\0''*'$'\0'
+				read_status=$?
+				line+=$chunk
+				(( read_status == 2 )) && break
+				(( read_status )) && zselect -t 1
+			done
+		else
+			zpty -r $ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME line '*'$'\0''*'$'\0'
+		fi
 
 		# Extract the suggestion from between the null bytes and unquote it
-		suggestion="${(Q)${(@0)line}[2]}"
+		# (none when the time ran out first)
+		if [[ $line == *$'\0'*$'\0'* ]]; then
+			suggestion="${(Q)${(@0)line}[2]}"
+		else
+			suggestion=
+		fi
 
 		# A completion that adds nothing is no suggestion, so the next
 		# strategy gets a chance

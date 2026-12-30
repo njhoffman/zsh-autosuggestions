@@ -168,6 +168,8 @@ The `completion` strategy suggests the first completion. Set `ZSH_AUTOSUGGEST_CO
 
 ### Completion pseudo-terminal name
 
+The `completion` strategy waits at most `ZSH_AUTOSUGGEST_COMPLETION_TIMEOUT` seconds (default `0.5`) for the completion system; past that it suggests nothing and the next strategy runs, so a slow completer (`_make` on a large Makefile, #700) can't freeze the line in sync mode. Most completions take well under 0.1 s; some (`docker`, `kill -`) take 0.2 to 0.3. Set it to `0` to wait without limit.
+
 The `completion` strategy runs the completion system in a `zpty` pseudo-terminal named `zsh_autosuggest_completion_pty`. Set `ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME` to another name only if that name clashes with a `zpty` of your own.
 
 

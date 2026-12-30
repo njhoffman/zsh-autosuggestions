@@ -101,7 +101,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     `command sleep 7.77` left 2 orphans after two cancels; with MONITOR, none. Affects sqlite3 under histdb, and
     completion's zpty. Options: start the child with `setsid`-like grouping where available, or have the child
     record and kill its own children on TERM (a `TRAPTERM` in the subshell).
-- [ ] **Time limit for the completion strategy's pty read (#700).** (p3) [perf] (added 2026-12-29)
+- [x] **Time limit for the completion strategy's pty read (#700).** (p3) [perf] (added 2026-12-29) (done 2026-12-30 03:39)
     `zpty -r` in `src/strategies/completion.zsh:116` waits without a limit, so a slow completer (`_make` on a big
     Makefile) freezes the line in sync mode and keeps a child busy in async mode. Read with `zpty -rt` against an
     `EPOCHREALTIME` deadline (200 ms, an option), then delete the pty. Not reproduced here.
