@@ -60,7 +60,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     `C-o` on `echo h` + `ello world` leaves the grey text in the scrollback (the right command runs). It is wrapped as
     a modify widget; `accept-and-hold` is clean. Add it and `accept-and-infer-next-history` to the default
     `ZSH_AUTOSUGGEST_CLEAR_WIDGETS`, or hide and redraw in `line_finish` whenever a suggestion shows.
-- [ ] **Ctrl-D with IGNORE_EOF lists completions instead of warning (#139).** (p2) [bug] (added 2026-12-29)
+- [x] **Ctrl-D with IGNORE_EOF lists completions instead of warning (#139).** (p2) [bug] (added 2026-12-29) (done 2026-12-29 23:45)
     zsh prints "use 'exit' to exit" only when ^D runs a builtin widget; the plugin wraps `delete-char-or-list` (emacs)
     and `list-choices` (vi). Repro: `setopt ignore_eof`, ^D on an empty line: "do you wish to see all 7790
     possibilities". `ZSH_AUTOSUGGEST_IGNORE_WIDGETS+=(delete-char-or-list)` restores it. Add both to the default

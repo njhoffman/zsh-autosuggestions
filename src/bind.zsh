@@ -174,6 +174,19 @@ _zsh_autosuggest_invoke_original_widget() {
 
 	shift
 
+	# ^D on an empty line with IGNORE_EOF: zsh warns instead of running the
+	# widget only when a builtin or completion widget is bound to the key, not
+	# a user widget like our wrappers (#139). Answer as zsh would for one.
+	if [[ $KEYS == $'\C-d' && -z $BUFFER && $CONTEXT == start && -o IGNORE_EOF ]] &&
+		[[ ${widgets[$original_widget_name]-} == (user:_zsh_autosuggest_orig_*|completion:*) ]]; then
+		if [[ -o LOGIN ]]; then
+			zle -M "zsh: use 'logout' to logout."
+		else
+			zle -M "zsh: use 'exit' to exit."
+		fi
+		return 1
+	fi
+
 	if (( ${+widgets[$original_widget_name]} )); then
 		zle $original_widget_name -- "$@"
 	fi
