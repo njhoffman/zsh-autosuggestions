@@ -236,6 +236,13 @@ bindkey '^T' accept-keep-cursor
 
 **My own widget calls `autosuggest-clear` (or another `autosuggest-*` widget), and nothing happens.** Your widget is wrapped too; when it leaves the buffer unchanged, its wrapper puts back the suggestion it had before. Add your widget to `ZSH_AUTOSUGGEST_IGNORE_WIDGETS` before you create it with `zle -N`, so it is never wrapped and the `autosuggest-*` widget it calls takes effect (a widget that is already wrapped stays wrapped until you create it again).
 
+**My `zle-line-init` (or `zle-line-finish`) turns off parts of the plugin.** The plugin hooks into both with `add-zle-hook-widget`. Defining one directly, `zle -N zle-line-init my-init` (or `zle-line-init() { ... }; zle -N zle-line-init`), after the plugin is loaded replaces that dispatcher: the suggestion on an empty line at a new prompt (`ZSH_AUTOSUGGEST_EMPTY_BUFFER`), the suggestion for a line `push-line` brings back, and the cleanup when a line is accepted stop working. Add your function as a hook instead:
+
+```sh
+autoload -Uz add-zle-hook-widget
+add-zle-hook-widget line-init my-init
+```
+
 **Pasting long text is slow.** Each pasted character can fetch a suggestion, notably with `bracketed-paste-magic` and `url-quote-magic`. Set `ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE` (for example to `20`) so long buffers fetch nothing.
 
 **Do I need `ZSH_AUTOSUGGEST_MANUAL_REBIND` for speed?** Rarely. Widgets are re-bound only when a widget or a widget list changed, so the check at each prompt takes about a millisecond.

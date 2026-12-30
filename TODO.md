@@ -41,7 +41,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
 - [x] **Widget code cleanups.** (p3) [cleanup] (added 2026-12-30) (done 2026-12-30 05:20) Unused `local orig_buffer` in `_zsh_autosuggest_clear`
     (`src/widgets.zsh:92`); a comment line repeated in accept (321-322); `_zsh_autosuggest_line_init`
     (`src/start.zsh:76-82`) re-implements `_zsh_autosuggest_fetchable`.
-- [ ] **README: a plain `zle -N zle-line-init` replaces the plugin's hooks.** (p3) [docs] (added 2026-12-30) Defining
+- [x] **README: a plain `zle -N zle-line-init` replaces the plugin's hooks.** (p3) [docs] (added 2026-12-30) (done 2026-12-30 05:36) Defining
     `zle-line-init`/`zle-line-finish` directly after sourcing replaces add-zle-hook-widget's dispatcher, which turns
     off EMPTY_BUFFER at the prompt, the async cancel on accept and the run-help cleanup. Not verified; check, then a
     common question (use `add-zle-hook-widget`).
