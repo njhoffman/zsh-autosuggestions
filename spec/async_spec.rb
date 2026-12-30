@@ -158,7 +158,9 @@ describe 'a miss found by an async request' do
   it 'is kept by the shell for the next request' do
     with_history('ls | grep foo') do
       session.send_string('ls | zqx')
-      wait_for { session.send_keys('C-t').content }.to eq("ls | zqx\npipe=zqx words=zqx")
+      # Not a key on every poll: zle runs the response handler only once no
+      # key is waiting
+      wait(5).for { sleep 0.3; session.send_keys('C-t').content }.to eq("ls | zqx\npipe=zqx words=zqx")
     end
   end
 end
