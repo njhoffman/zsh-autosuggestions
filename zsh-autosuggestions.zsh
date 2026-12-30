@@ -2595,10 +2595,11 @@ _zsh_autosuggest_start() {
 	typeset -g _ZSH_AUTOSUGGEST_BIND_FINGERPRINT="$REPLY"
 }
 
-# Remove the suggestion when a widget left unwrapped (ZSH_AUTOSUGGEST_IGNORE_WIDGETS)
-# finished the line. run-help and which-command push the line and run a command
-# named after the widget, so they cannot be wrapped; the suggestion would stay
-# drawn after the line they run (`run-help gitatus`).
+# Remove a suggestion still shown when the line finishes, so it doesn't stay
+# in the scrollback: after a widget left unwrapped (ZSH_AUTOSUGGEST_IGNORE_WIDGETS;
+# run-help and which-command push the line and run a command named after
+# the widget, so they cannot be wrapped: `run-help gitatus`), or a user
+# widget that accepts the line itself.
 _zsh_autosuggest_line_finish() {
 	emulate -L zsh +o xtrace
 
@@ -2606,9 +2607,10 @@ _zsh_autosuggest_line_finish() {
 	# and keep running beside it; its answer would be dropped anyway
 	(( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )) && _zsh_autosuggest_async_cancel
 
-	(( ${#LASTWIDGET} && ${#ZSH_AUTOSUGGEST_IGNORE_WIDGETS} )) || return 0
+	# A suggestion left on the line stays in the scrollback: after an ignored
+	# widget, or a user widget that accepts through .accept-line (the wrapper
+	# around it fetched again)
 	_zsh_autosuggest_showing || return 0
-	[[ $LASTWIDGET == (${(j:|:)~ZSH_AUTOSUGGEST_IGNORE_WIDGETS}) ]] || return 0
 
 	_zsh_autosuggest_highlight_reset
 	_zsh_autosuggest_hide

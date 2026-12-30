@@ -26,7 +26,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
     `_zsh_autosuggest_clear` (`src/widgets.zsh:103-108`) also runs after `accept-line`, so in sync mode the
     suggestion stays drawn on the finished line, and in async mode each Enter starts a request line_finish cancels.
     Skip it after the accept widgets, and see the next item.
-- [ ] **Custom accept widgets leave the suggestion in the scrollback.** (p3) [bug] (added 2026-12-30)
+- [x] **Custom accept widgets leave the suggestion in the scrollback.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:29)
     `my-enter() { zle .accept-line }; zle -N my-enter; bindkey '^M' my-enter`: `echo h` + Enter shows
     `echo hello world` above the output of `h`; the modify wrapper puts it back. line_finish (`src/start.zsh:51-64`)
     hides only after IGNORE widgets: hide (and reset the highlight) whenever a suggestion shows.
