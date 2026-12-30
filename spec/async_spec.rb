@@ -150,16 +150,16 @@ end
 # A strategy's miss cache is set in the request's child; the child sends it
 # back, so the next request for a longer prefix returns at once
 describe 'a miss found by an async request' do
-  let(:options) { ['ZSH_AUTOSUGGEST_STRATEGY=(history pipe)'] }
+  let(:options) do
+    ['ZSH_AUTOSUGGEST_STRATEGY=(history pipe)', 'ZSH_AUTOSUGGEST_IGNORE_WIDGETS+=(show-miss)',
+     'show-miss() { zle -M "pipe=$_ZSH_AUTOSUGGEST_PIPE_MISS_PREFIX" }', 'zle -N show-miss', 'bindkey "^T" show-miss']
+  end
 
   it 'is kept by the shell for the next request' do
     with_history('ls | grep foo') do
       session.send_string('ls | zqx')
-      session.sync
-      sleep 1
-      session.send_keys('C-u')
-      session.run_command('print -r -- "pipe=$_ZSH_AUTOSUGGEST_PIPE_MISS_PREFIX"')
-      wait_for { session.content }.to end_with("\npipe=zqx")
+      wait_for { session.send_keys('C-t').content }.to eq("ls | zqx\npipe=zqx")
     end
   end
 end
+
