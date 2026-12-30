@@ -110,7 +110,7 @@ Set `ZSH_AUTOSUGGEST_CASE_INSENSITIVE` (to any value, even empty) to match the t
 
 ### Suggesting only what recent commands share
 
-Set `ZSH_AUTOSUGGEST_COMMON_PREFIX` (to any value) to have the `history` strategy suggest only what the most recent matches have in common, when that goes beyond what you typed (#705). After `git checkout -b 'branch-x'`, `git checkout -b 'fix-y'` and `git checkout -b 'docs-z'`, typing `git c` suggests `git checkout -b '`; once you type or accept that part, the newest match is suggested in full. It compares the 10 most recent distinct matches among the last 128 commands, or as many as the option says when set to a number of at least 2. The shared part can end inside a word: after `git checkout` and `git cherry-pick`, `git c` suggests `git che`. `autosuggest-next`/`autosuggest-previous` still step through whole matches.
+Set `ZSH_AUTOSUGGEST_COMMON_PREFIX` (to any value) to have the `history` strategy suggest only what the most recent matches have in common, when that goes beyond what you typed (#705). After `git checkout -b 'branch-x'`, `git checkout -b 'fix-y'` and `git checkout -b 'docs-z'`, typing `git c` suggests `git checkout -b '`; once you type or accept that part, the newest match is suggested in full. It compares the 10 most recent distinct matches among the last 128 commands, or as many as the option says when set to a number of at least 2. The shared part can end inside a word: after `git checkout` and `git cherry-pick`, `git c` suggests `git che`. `autosuggest-next`/`autosuggest-previous` still step through whole matches. `autosuggest-execute` on a shared part only accepts it (running it would run half a command), then suggests the rest.
 
 ### Disabling suggestion for small or large buffers
 

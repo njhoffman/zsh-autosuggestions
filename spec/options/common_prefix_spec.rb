@@ -12,7 +12,28 @@ describe 'ZSH_AUTOSUGGEST_COMMON_PREFIX' do
 
   [['unset ZSH_AUTOSUGGEST_USE_ASYNC'], []].each do |async|
     context(async.empty? ? 'when set, asynchronously' : 'when set, synchronously') do
-      let(:options) { async + ['ZSH_AUTOSUGGEST_COMMON_PREFIX=1', 'bindkey "^N" autosuggest-next'] }
+      let(:options) do
+        async + ['ZSH_AUTOSUGGEST_COMMON_PREFIX=1', 'bindkey "^N" autosuggest-next', 'bindkey "^X" autosuggest-execute']
+      end
+
+      it 'only accepts the shared part on autosuggest-execute' do
+        with_history(*history) do
+          session.send_string('git c')
+          wait_for { session.content }.to eq("git checkout -b '")
+          session.send_keys('C-x')
+          wait_for { session.cursor }.to eq([17, 0])
+          wait_for { session.content }.to eq("git checkout -b 'another-z'")
+        end
+      end
+
+      it 'runs a whole match on autosuggest-execute' do
+        with_history('echo one two', 'echo one two') do
+          session.send_string('echo o')
+          wait_for { session.content }.to eq('echo one two')
+          session.send_keys('C-x')
+          wait_for { session.content }.to eq("echo one two\none two")
+        end
+      end
 
       it 'suggests what the recent matches share' do
         with_history(*history) do

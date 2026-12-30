@@ -365,6 +365,13 @@ _zsh_autosuggest_accept() {
 
 # Accept the entire suggestion and execute it
 _zsh_autosuggest_execute() {
+	# Only accept the shared part of longer matches (ZSH_AUTOSUGGEST_COMMON_PREFIX):
+	# run as it is, it would be half a command (an open quote)
+	if _zsh_autosuggest_showing && _zsh_autosuggest_shared_part; then
+		_zsh_autosuggest_accept
+		return
+	fi
+
 	# Add the suggestion to the buffer, and remove it
 	if _zsh_autosuggest_showing; then
 		BUFFER="$BUFFER$POSTDISPLAY"
@@ -375,6 +382,17 @@ _zsh_autosuggest_execute() {
 	# Call the original `accept-line` to handle syntax highlighting or
 	# other potential custom behavior
 	_zsh_autosuggest_invoke_original_widget "accept-line"
+}
+
+# True if the suggestion shown is what the history strategy's most recent
+# matches share (ZSH_AUTOSUGGEST_COMMON_PREFIX), not a line of its own: told
+# apart when execute asks, as an async response carries only the strategy
+_zsh_autosuggest_shared_part() {
+	emulate -L zsh +o xtrace
+
+	(( ${+ZSH_AUTOSUGGEST_COMMON_PREFIX} )) || return
+	[[ ${_ZSH_AUTOSUGGEST_SHOWN_STRATEGY-} == history && -n ${_ZSH_AUTOSUGGEST_FULL-} ]] || return
+	[[ -z ${history[(r)${(b)_ZSH_AUTOSUGGEST_FULL}]-} ]]
 }
 
 # Partially accept the suggestion
