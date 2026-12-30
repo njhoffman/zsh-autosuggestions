@@ -110,11 +110,35 @@ _zsh_autosuggest_strategy_pipe() {
 		return
 	done
 
-	entry="${history[(r)$pattern]}"
-	if [[ -z $entry ]]; then
-		typeset -g _ZSH_AUTOSUGGEST_PIPE_MISS_PREFIX="$typed" _ZSH_AUTOSUGGEST_PIPE_MISS_KEY="$miss_key"
-		return
+	# Then the older matches. The newest in the whole history first (a lookup
+	# that stops at it); it may be one the loop saw (the typed text inside a
+	# segment, or a tail not usable): then walk the 200 most recent beyond the
+	# 128 checked, which costs a scan of the whole history
+	local -i tails=0 seen=0
+	local -a older
+	histnum=${(k)history[(r)$pattern]}
+	if (( histnum && histnum <= stop )); then
+		_zsh_autosuggest_pipe_tail "${history[$histnum]}" "$segment_pattern"
+		if (( ${#REPLY} > ${#typed} )) && _zsh_autosuggest_usable "$before$REPLY"; then
+			suggestion="$before$REPLY"
+			return
+		fi
 	fi
-	_zsh_autosuggest_pipe_tail "$entry" "$segment_pattern"
-	(( ${#REPLY} > ${#typed} )) && suggestion="$before$REPLY"
+	(( histnum )) && older=(${(@k)history[(R)$pattern]})
+	for histnum in $older; do
+		(( histnum > stop )) && continue
+		(( seen++ < 200 )) || break
+		_zsh_autosuggest_pipe_tail "${history[$histnum]}" "$segment_pattern"
+		(( ${#REPLY} > ${#typed} )) || continue
+		tails=1
+		_zsh_autosuggest_usable "$before$REPLY" || continue
+		suggestion="$before$REPLY"
+		return
+	done
+
+	# Cache a miss of the history itself, not one the filters caused (as in the
+	# history strategy); a longer segment finds nothing either
+	if (( ! tails && seen < 200 )); then
+		typeset -g _ZSH_AUTOSUGGEST_PIPE_MISS_PREFIX="$typed" _ZSH_AUTOSUGGEST_PIPE_MISS_KEY="$miss_key"
+	fi
 }

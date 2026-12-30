@@ -72,7 +72,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
 
 ## Pipe strategy and async
 
-- [ ] **pipe: the whole-history fallback finds the same newest entry again.** (p2) [bug] (added 2026-12-29)
+- [x] **pipe: the whole-history fallback finds the same newest entry again.** (p2) [bug] (added 2026-12-29) (done 2026-12-29 23:45)
     The loop pattern `*\|*typed*` also matches entries where the typed text is inside a segment. When the 128-entry
     window holds such an entry and none gives a tail, `history[(r)...]` returns that same entry, so older real
     matches are never reached (`src/strategies/pipe.zsh:84-104`). Repro: `ls | grep foo`, 200 other lines,
@@ -123,7 +123,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     writes `~/.zcompdump` from a `zsh -f` fpath (its mtime is 2026-12-11, when the fork work began). Give test shells a
     scratch `ZDOTDIR` / `HOME` in `spec/terminal_session.rb` (then no spec can do it again) and add `-D` to the calls.
     Note it in CLAUDE.md next to the history rule. Check whether `~/.zcompdump` needs regenerating on this machine.
-- [ ] **No spec reaches the paths past the 128 newest entries.** (p2) [test] (added 2026-12-29) `with_history`
+- [x] **No spec reaches the paths past the 128 newest entries.** (p2) [test] (added 2026-12-29) (done 2026-12-29 23:45) `with_history`
     (`spec/spec_helper.rb:44-58`) runs a bare `fc -p`, so HISTSIZE stays 30 under `zsh -f`. Never exercised: the
     full-history and 200-candidate fallbacks in `history.zsh:94-110`, `match_prev_cmd.zsh:83-118`, `pipe.zsh:97-104`
     and COMMON_PREFIX's window. Add a size argument (`fc -p /dev/null N 0`) and specs for each; the pipe fallback item

@@ -41,12 +41,14 @@ RSpec.shared_context 'terminal session' do
     end
   end
 
-  def with_history(*commands, &block)
+  # size: the history size to keep (zsh -f keeps 30), for specs of the code
+  # past the 128 newest entries
+  def with_history(*commands, size: nil, &block)
     Tempfile.create do |f|
       f.write(commands.map{|c| c.gsub("\n", "\\\n")}.join("\n"))
       f.flush
 
-      session.run_command('fc -p')
+      session.run_command(size ? "fc -p /dev/null #{size} 0" : 'fc -p')
       session.run_command("fc -R #{f.path}")
 
       session.clear_screen
