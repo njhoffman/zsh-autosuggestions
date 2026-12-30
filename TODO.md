@@ -30,7 +30,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
     `my-enter() { zle .accept-line }; zle -N my-enter; bindkey '^M' my-enter`: `echo h` + Enter shows
     `echo hello world` above the output of `h`; the modify wrapper puts it back. line_finish (`src/start.zsh:51-64`)
     hides only after IGNORE widgets: hide (and reset the highlight) whenever a suggestion shows.
-- [ ] **`autosuggest-clear` can't clear an empty-line suggestion.** (p3) [bug] (added 2026-12-30) With EMPTY_BUFFER,
+- [x] **`autosuggest-clear` can't clear an empty-line suggestion.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:27) With EMPTY_BUFFER,
     the refetch brings it straight back. Skip the refetch when clear runs without an original widget.
 - [ ] **COMMON_PREFIX: `autosuggest-execute` runs only the shared part.** (p3) [bug] (added 2026-12-30) History
     `: checkout -b 'branch-x'`, `: checkout -b 'fix-y'`, type `: c`, execute: runs `: checkout -b '` and leaves a

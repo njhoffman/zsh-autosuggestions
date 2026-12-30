@@ -66,6 +66,16 @@ describe 'ZSH_AUTOSUGGEST_EMPTY_BUFFER' do
         end
       end
 
+      it 'clears the suggestion with autosuggest-clear' do
+        with_history('echo last') do
+          session.run_command('bindkey "^T" autosuggest-clear').clear_screen
+          wait_for { session.content }.to eq('bindkey "^T" autosuggest-clear')
+          session.send_keys('C-t').sync
+          sleep 0.3
+          expect(session.content).to eq('')
+        end
+      end
+
       it 'leaves the line Enter finished empty' do
         with_history('echo last') do
           wait_for { session.content }.to eq('echo last')
