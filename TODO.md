@@ -71,7 +71,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
     `ls; (( x = 1 ))`, `() { ls }`, `=ls -l` and `%1` each fail `_zsh_autosuggest_commands_exist`
     (`src/fetch.zsh:178-212`): `(( ... ))`, `()` and `%job` are checked as commands. Treat words starting `((`, `()`,
     `=` or `%` as uncheckable.
-- [ ] **Sync mode overwrites the user's REPLY, MATCH and MBEGIN.** (p3) [bug] (added 2026-12-30) The directory
+- [x] **Sync mode overwrites the user's REPLY, MATCH and MBEGIN.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:40) The directory
     strategy calls `_zsh_autosuggest_recorder_encode` (`typeset -g REPLY`) without a `local REPLY`; histdb's `(#m)`
     (`src/strategies/histdb.zsh:67`) leaves MATCH/MBEGIN/MEND global. Declare them local (fetch_suggestion can make
     REPLY local for every strategy).

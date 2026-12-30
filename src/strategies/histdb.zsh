@@ -61,7 +61,7 @@ _zsh_autosuggest_histdb_query() {
 	suggestion=
 	[[ $out == "error in "* ]] && return 0
 
-	local hex row
+	local hex row MATCH MBEGIN MEND
 	for hex in "${(@f)out}"; do
 		[[ $hex == ([0-9A-F][0-9A-F])## ]] || continue
 		printf -v row '%b' "${hex//(#m)??/\\x$MATCH}"

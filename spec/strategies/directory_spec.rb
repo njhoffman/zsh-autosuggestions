@@ -141,6 +141,20 @@ describe 'the command recorder' do
 
   # zsh decides whether to keep a line after preexec: the recorder writes a
   # command once the next one shows history kept it
+  context 'in sync mode' do
+    let(:options) { recording + ['unset ZSH_AUTOSUGGEST_USE_ASYNC', 'ZSH_AUTOSUGGEST_STRATEGY=(directory)'] }
+
+    it "leaves the user's REPLY as it was" do
+      run_and_wait("cd #{dir}/a", 'echo in-a')
+      session.run_command('REPLY=mine').clear_screen
+      session.send_string('echo i')
+      wait_for { session.content }.to eq('echo in-a')
+      session.send_keys('C-u')
+      session.run_command('print -r -- "R=$REPLY"')
+      wait_for { session.content }.to end_with('R=mine')
+    end
+  end
+
   context 'with commands history does not keep' do
     let(:options) do
       recording + ['ZSH_AUTOSUGGEST_STRATEGY=(directory)', 'zshaddhistory() { [[ $1 != *secret* ]] }',

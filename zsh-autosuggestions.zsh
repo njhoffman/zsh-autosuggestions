@@ -1419,7 +1419,7 @@ _zsh_autosuggest_histdb_query() {
 	suggestion=
 	[[ $out == "error in "* ]] && return 0
 
-	local hex row
+	local hex row MATCH MBEGIN MEND
 	for hex in "${(@f)out}"; do
 		[[ $hex == ([0-9A-F][0-9A-F])## ]] || continue
 		printf -v row '%b' "${hex//(#m)??/\\x$MATCH}"
@@ -2313,6 +2313,10 @@ _zsh_autosuggest_fetch_suggestion() {
 	typeset -g suggestion suggestion_strategy=
 	local -a strategies
 	local strategy
+
+	# In sync mode the strategies run in the user's shell: keep the
+	# parameters they and their helpers set (typeset -g REPLY, (#m)) here
+	local REPLY MATCH MBEGIN MEND
 
 	# Ensure we are working with an array. Strategies run with the user's
 	# options, so index explicitly ([@]) to also work under KSH_ARRAYS.

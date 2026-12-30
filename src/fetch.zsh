@@ -292,6 +292,10 @@ _zsh_autosuggest_fetch_suggestion() {
 	local -a strategies
 	local strategy
 
+	# In sync mode the strategies run in the user's shell: keep the
+	# parameters they and their helpers set (typeset -g REPLY, (#m)) here
+	local REPLY MATCH MBEGIN MEND
+
 	# Ensure we are working with an array. Strategies run with the user's
 	# options, so index explicitly ([@]) to also work under KSH_ARRAYS.
 	strategies=(${=ZSH_AUTOSUGGEST_STRATEGY[@]})
