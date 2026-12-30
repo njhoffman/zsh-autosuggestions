@@ -151,14 +151,14 @@ end
 # back, so the next request for a longer prefix returns at once
 describe 'a miss found by an async request' do
   let(:options) do
-    ['ZSH_AUTOSUGGEST_STRATEGY=(history pipe)', 'ZSH_AUTOSUGGEST_IGNORE_WIDGETS+=(show-miss)',
-     'show-miss() { zle -M "pipe=$_ZSH_AUTOSUGGEST_PIPE_MISS_PREFIX" }', 'zle -N show-miss', 'bindkey "^T" show-miss']
+    ['ZSH_AUTOSUGGEST_STRATEGY=(history pipe history_words)', 'ZSH_AUTOSUGGEST_IGNORE_WIDGETS+=(show-miss)',
+     'show-miss() { zle -M "pipe=$_ZSH_AUTOSUGGEST_PIPE_MISS_PREFIX words=$_ZSH_AUTOSUGGEST_HISTORY_WORDS_MISS_PREFIX" }', 'zle -N show-miss', 'bindkey "^T" show-miss']
   end
 
   it 'is kept by the shell for the next request' do
     with_history('ls | grep foo') do
       session.send_string('ls | zqx')
-      wait_for { session.send_keys('C-t').content }.to eq("ls | zqx\npipe=zqx")
+      wait_for { session.send_keys('C-t').content }.to eq("ls | zqx\npipe=zqx words=zqx")
     end
   end
 end

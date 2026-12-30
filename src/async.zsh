@@ -166,7 +166,7 @@ _zsh_autosuggest_async_keep_misses() {
 	words=(${(z)1})
 	local -i i
 	for (( i = 1; i < $#words; i += 2 )); do
-		[[ ${words[i]} == _ZSH_AUTOSUGGEST_[A-Z]##_MISS_[A-Z]## ]] || continue
+		[[ ${words[i]} == _ZSH_AUTOSUGGEST_[A-Z_]##_MISS_[A-Z]## ]] || continue
 		typeset -g ${words[i]}=${(Q)words[i + 1]}
 	done
 }

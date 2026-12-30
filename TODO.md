@@ -108,7 +108,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
 
 ## Features
 
-- [ ] **history_words strategy.** (p3) [feature] (added 2026-12-29) When no line matches, complete the current word
+- [x] **history_words strategy.** (p3) [feature] (added 2026-12-29) (done 2026-12-30 03:41) When no line matches, complete the current word
     from `$historywords`: a long path or host typed earlier in a different command. Upstream started it
     (`features/hist-words-suggestions`, 36dae44, 2019 stub); write it fresh as `src/strategies/history_words.zsh`,
     usable per command through `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES`. Discuss the matching rule (word prefix only, or

@@ -1,0 +1,89 @@
+describe 'the `history_words` strategy' do
+  let(:history) { ['scp f prod-db-01.example.com:/tmp', 'echo "two words" prod-web', 'ls'] }
+
+  [['unset ZSH_AUTOSUGGEST_USE_ASYNC'], []].each do |async|
+    context(async.empty? ? 'asynchronously' : 'synchronously') do
+      let(:options) { async + ['ZSH_AUTOSUGGEST_STRATEGY=(history history_words)'] }
+
+      it 'completes the word being typed from a word of another command' do
+        with_history(*history) do
+          session.send_string('ssh prod-d')
+          wait_for { session.content }.to eq('ssh prod-db-01.example.com:/tmp')
+        end
+      end
+
+      it 'takes the newest such word' do
+        with_history(*history) do
+          session.send_string('ssh pro')
+          wait_for { session.content }.to eq('ssh prod-web')
+        end
+      end
+
+      it 'keeps a quoted word whole' do
+        with_history(*history) do
+          session.send_string('cat "tw')
+          wait_for { session.content }.to eq('cat "two words"')
+        end
+      end
+
+      it 'leaves a whole line to the history strategy before it' do
+        with_history(*history) do
+          session.send_string('scp f p')
+          wait_for { session.content }.to eq('scp f prod-db-01.example.com:/tmp')
+        end
+      end
+
+      it 'suggests nothing after a blank or for a word no line holds' do
+        with_history(*history) do
+          session.send_string('ssh ')
+          session.sync
+          sleep 0.3
+          expect(session.content).to eq('ssh')
+          session.send_string('zqx')
+          session.sync
+          sleep 0.3
+          expect(session.content).to eq('ssh zqx')
+        end
+      end
+    end
+  end
+
+  context 'with ZSH_AUTOSUGGEST_CASE_INSENSITIVE' do
+    let(:options) { ['ZSH_AUTOSUGGEST_STRATEGY=history_words', 'ZSH_AUTOSUGGEST_CASE_INSENSITIVE=1'] }
+
+    it 'matches the word in any case' do
+      with_history('cp a /tmp/MixedCase.txt') do
+        session.send_string('cat /tmp/mix')
+        wait_for { session.content }.to eq('cat /tmp/mixedCase.txt')
+      end
+    end
+  end
+
+  context 'with ZSH_AUTOSUGGEST_EXISTING_PATHS' do
+    let(:options) { ['ZSH_AUTOSUGGEST_STRATEGY=history_words', 'ZSH_AUTOSUGGEST_EXISTING_PATHS=1'] }
+
+    it 'skips a word naming a path that is gone' do
+      with_history('cat /etc/hostname', 'cat /etc/hzasgone') do
+        session.send_string('less /etc/h')
+        wait_for { session.content }.to eq('less /etc/hostname')
+      end
+    end
+  end
+
+  context 'in ZSH_AUTOSUGGEST_COMMAND_STRATEGIES' do
+    let(:options) do
+      ['ZSH_AUTOSUGGEST_STRATEGY=(history)', 'typeset -gA ZSH_AUTOSUGGEST_COMMAND_STRATEGIES=(ssh "history history_words")']
+    end
+
+    it 'applies to that command only' do
+      with_history(*history) do
+        session.send_string('ssh prod-d')
+        wait_for { session.content }.to eq('ssh prod-db-01.example.com:/tmp')
+        session.send_keys('C-u').send_string('ping prod-d')
+        session.sync
+        sleep 0.3
+        expect(session.content).to eq('ping prod-d')
+      end
+    end
+  end
+end
