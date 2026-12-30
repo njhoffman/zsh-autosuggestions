@@ -27,6 +27,7 @@ jobs:
       run: just lint
   determine-versions:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     outputs:
       versions: ${{ steps.set-versions.outputs.versions }}
     steps:

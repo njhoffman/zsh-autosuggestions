@@ -3,10 +3,11 @@
 # Pipe Suggestion Strategy                                           #
 #--------------------------------------------------------------------#
 # After a pipe, suggests what followed a pipe in the most recent
-# history item where the text after the last pipe of the buffer came
-# right after one: the rest of that pipeline (to a ;, &&, || or line
-# end). Suggests nothing for a buffer without a pipe, so list it after
-# `history`: ZSH_AUTOSUGGEST_STRATEGY=(history pipe)
+# history item where the text after the buffer's last pipe (one the
+# shell sees, not one in quotes) came right after one: the rest of that
+# pipeline (to a ;, &&, ||, & or line end). Suggests nothing for a buffer
+# without a pipe, so list it after `history`:
+# ZSH_AUTOSUGGEST_STRATEGY=(history pipe)
 #
 
 # The words that end a pipeline, as (z) gives them: ;, a newline (as ;),

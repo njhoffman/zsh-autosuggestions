@@ -118,7 +118,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
 - [x] **Completion timeout docs.** (p3) [docs] (added 2026-12-30) (done 2026-12-30 05:44) The paragraph sits under "Completion pseudo-terminal
     name" (rename to "Completion strategy limits"); a value that isn't a number (`1s`, `500ms`) silently means no
     limit (`src/strategies/completion.zsh:115`): document, or warn once.
-- [ ] **Stale and misplaced comments.** (p3) [cleanup] (added 2026-12-30) `src/config.zsh:113`: the pty-name comment
+- [x] **Stale and misplaced comments.** (p3) [cleanup] (added 2026-12-30) (done 2026-12-30 05:45) `src/config.zsh:113`: the pty-name comment
     sits above `ZSH_AUTOSUGGEST_COMPLETION_TIMEOUT`. `src/strategies/pipe.zsh:5-6`: a tail also ends at `&`, and starts
     at the last real pipe. `justfile`: multi-line and misplaced recipe comments, so `just --list` shows `lint` without
     one and others with only their second line. CI's `determine-versions` job has no `timeout-minutes`.
