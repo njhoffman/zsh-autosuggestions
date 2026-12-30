@@ -75,7 +75,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
     strategy calls `_zsh_autosuggest_recorder_encode` (`typeset -g REPLY`) without a `local REPLY`; histdb's `(#m)`
     (`src/strategies/histdb.zsh:67`) leaves MATCH/MBEGIN/MEND global. Declare them local (fetch_suggestion can make
     REPLY local for every strategy).
-- [ ] **README: history_words in the option notes.** (p3) [docs] (added 2026-12-30) The CASE_INSENSITIVE list and the
+- [x] **README: history_words in the option notes.** (p3) [docs] (added 2026-12-30) (done 2026-12-30 05:41) The CASE_INSENSITIVE list and the
     EXISTING_PATHS fallback list omit it; within a line it takes the first matching word, not the newest (reword, or
     take the last).
 
