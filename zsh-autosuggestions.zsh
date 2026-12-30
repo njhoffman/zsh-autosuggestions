@@ -1605,11 +1605,26 @@ _zsh_autosuggest_pipe_tail() {
 		segment=${segment##[[:space:]]#}
 		[[ $segment == ${~2} ]] || continue
 
-		# Up to the end of this pipeline, if the entry goes on after it
-		local separator=$'(;|&&|\\|\\||\n)'
+		# Up to the end of this pipeline, if the entry goes on after it: up to
+		# the first separator word ((z) gives a newline as ;), found by walking
+		# the words through the text, so a ; or && in quotes doesn't end it
+		local separator='(;|&&|\|\|)'
 		words=(${(z)segment})
-		if (( ${words[(I)$~separator]} )); then
-			segment=${segment%%${~separator}*}
+		local -i first=${words[(i)$~separator]}
+		if (( first <= $#words )); then
+			local word text=$segment
+			local -i i
+			for (( i = 1; i < first; i++ )); do
+				word=$words[i]
+				text=${text##[[:space:]]#}
+				[[ ${text:0:${#word}} == "$word" ]] || break
+				text=${text:${#word}}
+			done
+			if (( i == first )); then
+				segment=${segment[1,$(( ${#segment} - ${#text} ))]}
+			else
+				segment=${segment%%${~separator}*}
+			fi
 			segment=${segment%%[[:space:]]#}
 		fi
 		REPLY=$segment

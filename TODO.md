@@ -78,7 +78,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     matches are never reached (`src/strategies/pipe.zsh:84-104`). Repro: `ls | grep foo`, 200 other lines,
     `ls | sort | xargs grep bar`; `ps | gr` suggests nothing (checked). Fall back to a walk over the remaining events,
     as the history strategy does for filtered matches.
-- [ ] **pipe: a `;`, `&&` or `||` inside quotes cuts the tail.** (p2) [bug] (added 2026-12-29)
+- [x] **pipe: a `;`, `&&` or `||` inside quotes cuts the tail.** (p2) [bug] (added 2026-12-29) (done 2026-12-29 23:45)
     `(z)` finds that a real separator exists, but the cut is made at the first occurrence in the text
     (`src/strategies/pipe.zsh:33-38`). Repro: `ls | grep 'a;b' && echo done`; `ps | gr` suggests `ps | grep 'a`
     (checked). Cut at the `(z)` word boundary: join the words up to the separator token, or find its offset.

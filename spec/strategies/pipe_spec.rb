@@ -12,6 +12,15 @@ describe 'the `pipe` strategy' do
         end
       end
 
+      it 'keeps a ; or && inside quotes' do
+        with_history("ls | grep 'a;b' && echo done", 'ls | awk "{print \\$2; exit}" || true') do
+          session.send_string('cat x | gr')
+          wait_for { session.content }.to eq("cat x | grep 'a;b'")
+          session.send_keys(*['BSpace'] * 2).send_string('aw')
+          wait_for { session.content }.to eq('cat x | awk "{print \\$2; exit}"')
+        end
+      end
+
       it 'stops at the end of that pipeline' do
         with_history(*history) do
           session.send_string('cat x | so')
