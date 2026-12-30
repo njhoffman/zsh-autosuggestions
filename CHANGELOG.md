@@ -8,6 +8,28 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.23.1] - 2026-12-30
+
+### Changed
+- The command recorder (the `directory` strategy, `ZSH_AUTOSUGGEST_SKIP_FAILED`) writes a command to its file when the
+  next command runs, once zsh has shown it kept the line in history. The command that just ran is still suggested
+  and its status known at once; the last command of a session is not written.
+
+### Fixed
+- The command recorder no longer saves a command zsh's history leaves out: one a `zshaddhistory` hook refused, one
+  matching zsh's `HISTORY_IGNORE`, or one run under `HIST_NO_STORE`. The `directory` strategy suggested them.
+- `history_words` takes no word from a line `ZSH_AUTOSUGGEST_HISTORY_IGNORE` hides.
+- `history_words` no longer scans the whole history on every key for a word history holds only inside a quoted one,
+  such as a commit message.
+- Typing a line that starts with `=` (`=ls`) no longer prints `not found` errors into the line, and gets its suggestion.
+- With `ERR_EXIT` set, a wrapped widget that fails (a history search with no match) no longer closes the shell; with
+  `ERR_RETURN`, it no longer drops the suggestion.
+- A copy of a wrapped widget made with `zle -A` after the first prompt, or of an `autosuggest-*` widget, works again.
+- With `ZSH_AUTOSUGGEST_EMPTY_BUFFER`, Enter on an empty line no longer leaves the suggestion drawn on the finished
+  line, nor starts a request in async mode.
+- Sourcing the plugin with `ERR_EXIT` set no longer closes the shell, with `ERR_RETURN` it loads in full, and it
+  parses under `IGNORE_CLOSE_BRACES`, `SH_GLOB` and `CSH_JUNKIE_QUOTES`: the file is read under zsh's own options.
+
 ## [0.23.0] - 2026-12-30
 
 ### Added
@@ -665,7 +687,8 @@ documentation changes).
 ### Changed
 - Start of changelog.
 
-[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.23.1...HEAD
+[0.23.1]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.23.0...v0.23.1
 [0.23.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.22.2...v0.23.0
 [0.22.2]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.22.1...v0.22.2
 [0.22.1]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.22.0...v0.22.1
