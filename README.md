@@ -208,6 +208,8 @@ If you have a problem, please search through the issues of [this fork](https://g
 
 **Does the `completion` strategy work with zsh-autocomplete?** Yes: it completes with a widget of its own, so zsh-autocomplete replacing `complete-word` doesn't stop it (#751, #726). The suggestion also hides while a `menu select` menu is open and comes back after the selection.
 
+**With atuin, suggestions only come from atuin.** `eval "$(atuin init zsh)"` defines an `atuin` strategy and puts it first in `ZSH_AUTOSUGGEST_STRATEGY` (or makes it the only one, when the list isn't set yet). It nearly always has a match, so the strategies after it rarely run (#797). Set the list after atuin's init to order them yourself, for example `ZSH_AUTOSUGGEST_STRATEGY=(history atuin)`, or keep atuin for some commands only with `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES`. The `atuin` strategy starts an `atuin search` process for every fetch; async mode (the default) keeps that off the line.
+
 **With zsh-vi-mode, `A` puts typed text before the suggestion's last character.** That happens when this plugin binds its widgets before zsh-vi-mode starts and doesn't re-bind them (`ZSH_AUTOSUGGEST_MANUAL_REBIND`, or some plugin manager load orders). zsh-vi-mode 0.13.0 fixes it on its side (jeffreytse/zsh-vi-mode#434); with an older one, load this plugin after it or re-bind with `_zsh_autosuggest_bind_widgets` in `zvm_after_init`.
 
 **How do I accept one character at a time?** Move `forward-char` from the accept widgets to the partial-accept widgets:

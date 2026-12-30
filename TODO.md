@@ -113,7 +113,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     (`features/hist-words-suggestions`, 36dae44, 2019 stub); write it fresh as `src/strategies/history_words.zsh`,
     usable per command through `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES`. Discuss the matching rule (word prefix only, or
     also inside words) first.
-- [ ] **README: atuin puts its own strategy first (#797).** (p3) [docs] (added 2026-12-29) atuin's zsh init prepends
+- [x] **README: atuin puts its own strategy first (#797).** (p3) [docs] (added 2026-12-29) (done 2026-12-30 03:39) atuin's zsh init prepends
     an `atuin` strategy when it sees this plugin; it nearly always answers, so later strategies never run. A short
     note on ordering it, and on `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES` as a way to mix them.
 
