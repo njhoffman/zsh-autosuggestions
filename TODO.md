@@ -52,7 +52,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
 - [ ] **EMPTY_BUFFER: Down on the empty newest line removes the suggestion.** (p3) [bug] (added 2026-12-29)
     `_zsh_autosuggest_clear` hides first and refetches only when the buffer was non-empty. Nothing changed, so keep it
     (refetch also when the original buffer was empty and still is).
-- [ ] **enable and toggle ignore BUFFER_MIN_SIZE / BUFFER_MAX_SIZE.** (p3) [bug] (added 2026-12-29)
+- [x] **enable and toggle ignore BUFFER_MIN_SIZE / BUFFER_MAX_SIZE.** (p3) [bug] (added 2026-12-29) (done 2026-12-30 03:11)
     `_zsh_autosuggest_enable` (`src/widgets.zsh:56-62`) fetches without the size checks; README says only
     `autosuggest-fetch` ignores them. Repro: `MIN_SIZE=3`, type `e`, toggle twice: `e` + `cho hello world`.
     The COMMON_PREFIX refetch in accept (`src/widgets.zsh:334`) skips them too. Move the checks into one helper.

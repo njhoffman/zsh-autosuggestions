@@ -436,6 +436,18 @@ _zsh_autosuggest_hide() {
 	typeset -g _ZSH_AUTOSUGGEST_SHOWN=
 }
 
+# True when the buffer may get a suggestion: not empty (unless
+# ZSH_AUTOSUGGEST_EMPTY_BUFFER), and within ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE and
+# ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE. Only autosuggest-fetch ignores the sizes.
+_zsh_autosuggest_fetchable() {
+	emulate -L zsh +o xtrace
+
+	(( ${#BUFFER} || ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} )) || return
+	[[ -n "$ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE" ]] && (( ${#BUFFER} > ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE )) && return 1
+	[[ -n "$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE" ]] && (( ${#BUFFER} < ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE )) && return 1
+	return 0
+}
+
 # Disable suggestions
 _zsh_autosuggest_disable() {
 	emulate -L zsh +o xtrace
@@ -451,9 +463,8 @@ _zsh_autosuggest_enable() {
 
 	unset _ZSH_AUTOSUGGEST_DISABLED
 
-	if (( ${#BUFFER} || ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} )); then
-		_zsh_autosuggest_fetch
-	fi
+	_zsh_autosuggest_fetchable && _zsh_autosuggest_fetch
+	return 0
 }
 
 # Toggle suggestions (enable/disable)
@@ -552,15 +563,12 @@ _zsh_autosuggest_modify() {
 	# Get a new suggestion if the buffer is not empty after modification
 	# (or ZSH_AUTOSUGGEST_EMPTY_BUFFER is set), and within the size limits
 	if (( ${#BUFFER} > 0 || ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} )); then
-		# Outside them, also drop a request made for an earlier buffer
-		local -i outside=0
-		[[ -n "$ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE" ]] && (( ${#BUFFER} > ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE )) && outside=1
-		[[ -n "$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE" ]] && (( ${#BUFFER} < ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE )) && outside=1
-		if (( outside )); then
+		if _zsh_autosuggest_fetchable; then
+			_zsh_autosuggest_fetch
+		else
+			# Outside them, also drop a request made for an earlier buffer
 			(( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )) && _zsh_autosuggest_async_cancel
-			return $retval
 		fi
-		_zsh_autosuggest_fetch
 	fi
 
 	return $retval
@@ -740,7 +748,8 @@ _zsh_autosuggest_accept() {
 
 	# What was accepted may be the shared part of longer matches
 	# (ZSH_AUTOSUGGEST_COMMON_PREFIX): suggest the rest
-	(( ${+ZSH_AUTOSUGGEST_COMMON_PREFIX} && ! ${+_ZSH_AUTOSUGGEST_DISABLED} )) && _zsh_autosuggest_fetch
+	(( ${+ZSH_AUTOSUGGEST_COMMON_PREFIX} && ! ${+_ZSH_AUTOSUGGEST_DISABLED} )) && _zsh_autosuggest_fetchable &&
+		_zsh_autosuggest_fetch
 
 	return $retval
 }
