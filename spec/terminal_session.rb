@@ -84,16 +84,17 @@ class TerminalSession
     raise 'the sentinel key was not handled within 5 s'
   end
 
+  # Clear the screen and wait until the prompt is on the top row (its line
+  # may hold a suggestion for the empty line, with ZSH_AUTOSUGGEST_EMPTY_BUFFER,
+  # long enough to wrap). A key sent while the last command was still ending
+  # can be lost (the prompt sets the terminal up again): press it again each second.
   def clear_screen
-    send_keys('C-l')
-
-    i = 0
-    until content == opts[:prompt] || i > 20 do
-      sleep(0.1)
-      i = i + 1
+    30.times do |i|
+      send_keys('C-l') if (i % 10).zero?
+      sleep 0.1
+      return self if cursor[1].zero?
     end
-
-    self
+    raise "the screen did not clear within 3 s: #{content.inspect}"
   end
 
   def destroy

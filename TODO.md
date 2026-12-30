@@ -107,7 +107,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
     `bracketed_paste_magic_spec.rb:37-39`, `vi_mode_edge_spec.rb:55-57`, `options/empty_buffer_spec.rb:63-65`. In
     async mode `sync` proves the keys ran, not that the response came: a sentinel that waits until
     `$_ZSH_AUTOSUGGEST_ASYNC_FD` is empty would.
-- [ ] **`clear_screen` still times out silently.** (p3) [test] (added 2026-12-30) `spec/terminal_session.rb:87-97`
+- [x] **`clear_screen` still times out silently.** (p3) [test] (added 2026-12-30) (done 2026-12-30 05:51) `spec/terminal_session.rb:87-97`
     returns after 2 s on a screen that never cleared. Raise, except where a suggestion for the empty line is expected.
 - [ ] **The cancel spec half tests what it claims.** (p3) [test] (added 2026-12-30) `spec/async_spec.rb:184-189`:
     after `b`, the wait for one sleeper passes on the first request's before `b` is handled (sync first, or check the
