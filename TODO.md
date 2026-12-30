@@ -6,11 +6,165 @@ closed pull requests (44 + 60) and 69 active forks. `#N` refers to zsh-users/zsh
 To apply an upstream PR, take only `src/` and `spec/`:
 `gh pr diff N -R zsh-users/zsh-autosuggestions | git apply -3 --exclude=zsh-autosuggestions.zsh`, then `make`.
 
-Reviewed: 2026-12-12
+Reviewed: 2026-12-29
 
 Categories: bug feature refactor docs test chore perf compat ci cleanup improvement
 
-No open items.
+## Review 2026-12-29: widgets and options
+
+Found by a review of `src/` with every item run in a private `zsh -f` (zsh 5.9; strategy items also on 5.8.1).
+
+- [ ] **A yank leaves the old suggestion on screen, and accepting it runs the wrong line.** (p1) [bug] (added 2026-12-29)
+    `yank` and `yank-pop` are in the default `ZSH_AUTOSUGGEST_IGNORE_WIDGETS` (`src/config.zsh:109`), so
+    `POSTDISPLAY` is not updated. Repro: history `echo hello world`; type `xyz`, `C-u`, type `ec` (shows
+    `ho hello world`), `C-y`: the screen shows `ecxyz` + `ho hello world`, and `C-e Enter` runs `ecxyzho hello world`.
+    Typing after the yank keeps the stale text through the modify shortcut. Fix idea: wrap both as modify widgets and
+    set `zle -f yank` after the original, as the kill wrappers set `zle -f kill`, so `yank-pop` still follows a yank.
+- [ ] **ERR_RETURN / ERR_EXIT: toggle and Down fetch nothing, or exit the shell.** (p1) [bug] (added 2026-12-29)
+    `_zsh_autosuggest_warn_unknown_strategies` ends in `(( ${#unknown} )) && zle -M ...` and so returns 1 when every
+    strategy is known (checked: `rc=1`). `fetch`, `clear`, `enable` and `toggle` run under the user's options, so with
+    `ERR_RETURN` the fetch stops there, and with `ERR_EXIT` the shell exits (seen: the tmux session ended on `C-t C-t`).
+    Fix: `return 0` at its end, and `emulate -L zsh` in those widgets after the original widget runs. Spec both options.
+- [ ] **NO_UNSET with EMPTY_BUFFER: Down to an empty line prints an error.** (p2) [bug] (added 2026-12-29)
+    `_zsh_autosuggest_clear` (`src/widgets.zsh:87`) reads `$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` bare under the user's
+    options: `_zsh_autosuggest_clear:13: ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE: parameter not set`, and no suggestion.
+    Same fix as the ERR_RETURN item (`emulate -L zsh`, or `${...-}`).
+- [ ] **EXISTING_COMMANDS drops valid lines.** (p2) [bug] (added 2026-12-29) `_zsh_autosuggest_commands_exist`
+    (`src/fetch.zsh:122-152`) skips a wrapper's options but not their values, checks array-assignment elements as
+    commands, and checks redirections. Dropped wrongly: `sudo -u root ls`, `doas -u root ls`, `nice -n 10 ls`,
+    `env -u FOO ls`, `exec -a foo ls`, `arr=(foo bar)`, `path=(~/bin $path)`, `fpath+=(~/zfunc)`, `x=(a b) ls`,
+    `exec 2>/dev/null`, `2>/dev/null ls`, `< in cat`, `f() { ls }`. Needs a table of wrapper options that take a
+    value (sudo `-u -g -C -D -h -p -r -t -U`, nice `-n`, env `-u -C -S`, exec `-a`, doas `-u -C`), skipping of the
+    `( ... )` after `name=` / `name+=`, and of redirection words with their targets.
+- [ ] **COMMAND_STRATEGIES lookup has the same gaps.** (p3) [bug] (added 2026-12-29) `_zsh_autosuggest_command_name`
+    (`src/fetch.zsh:173-208`) returns no key for `sudo -u root git `, `nice -n 5 git `, `env -u FOO git `,
+    `x=(a b) git `, and for quoted names `\git ` and `"git "` (the word is not `(Q)`-unquoted). Share the word walker
+    with the EXISTING_COMMANDS fix. The README states that `sudo -u root` hides the command: update it with the fix.
+- [ ] **COMMON_PREFIX with EXISTING_PATHS or EXISTING_COMMANDS suggests nothing.** (p2) [bug] (added 2026-12-29)
+    Fetch re-checks the shared part (`src/fetch.zsh:247`), which names a partial path or command that does not exist.
+    Repro: files `d/file1.txt`, `d/file2.txt`, history `cat ./d/file1.txt` and `cat ./d/file2.txt`: `cat ` suggests
+    `cat ./d/file`, and nothing once `EXISTING_PATHS=1`. Each full match already passed the check, so skip the re-check
+    for a shared-part result (mark it in `_zsh_autosuggest_history_common`).
+- [ ] **COMMON_PREFIX: a partial accept of the whole shared part does not refetch.** (p3) [bug] (added 2026-12-29)
+    `_zsh_autosuggest_partial_accept` lacks the refetch that 0.21.0 added to accept and to typing. Repro: history
+    `: checkout -b 'branch-x'` and `: checkout -b 'fix-y'`, type `: c`, `M-f M-f`: no suggestion, though the README
+    says the newest match follows once the shared part is accepted.
+- [ ] **EMPTY_BUFFER: Down on the empty newest line removes the suggestion.** (p3) [bug] (added 2026-12-29)
+    `_zsh_autosuggest_clear` hides first and refetches only when the buffer was non-empty. Nothing changed, so keep it
+    (refetch also when the original buffer was empty and still is).
+- [ ] **enable and toggle ignore BUFFER_MIN_SIZE / BUFFER_MAX_SIZE.** (p3) [bug] (added 2026-12-29)
+    `_zsh_autosuggest_enable` (`src/widgets.zsh:56-62`) fetches without the size checks; README says only
+    `autosuggest-fetch` ignores them. Repro: `MIN_SIZE=3`, type `e`, toggle twice: `e` + `cho hello world`.
+    The COMMON_PREFIX refetch in accept (`src/widgets.zsh:334`) skips them too. Move the checks into one helper.
+- [ ] **accept-line-and-down-history leaves the suggestion drawn on the line it ran.** (p3) [bug] (added 2026-12-29)
+    `C-o` on `echo h` + `ello world` leaves the grey text in the scrollback (the right command runs). It is wrapped as
+    a modify widget; `accept-and-hold` is clean. Add it and `accept-and-infer-next-history` to the default
+    `ZSH_AUTOSUGGEST_CLEAR_WIDGETS`, or hide and redraw in `line_finish` whenever a suggestion shows.
+- [ ] **Ctrl-D with IGNORE_EOF lists completions instead of warning (#139).** (p2) [bug] (added 2026-12-29)
+    zsh prints "use 'exit' to exit" only when ^D runs a builtin widget; the plugin wraps `delete-char-or-list` (emacs)
+    and `list-choices` (vi). Repro: `setopt ignore_eof`, ^D on an empty line: "do you wish to see all 7790
+    possibilities". `ZSH_AUTOSUGGEST_IGNORE_WIDGETS+=(delete-char-or-list)` restores it. Add both to the default
+    ignore list (neither changes the buffer with the cursor at the end), or special-case the empty buffer.
+- [ ] **WARN_NESTED_VAR prints warnings into the line while typing.** (p3) [compat] (added 2026-12-29)
+    13 warnings per typing sequence in async mode, 2 in sync, e.g. `scalar parameter _ZSH_AUTOSUGGEST_ASYNC_FD set in
+    enclosing scope in function _zsh_autosuggest_async_cancel`. Use `typeset -g` for the globals set in
+    `src/async.zsh` and for `suggestion` / `suggestion_strategy` in `_zsh_autosuggest_fetch_suggestion`.
+
+## Review 2026-12-29: pipe strategy and async
+
+- [ ] **pipe: the whole-history fallback finds the same newest entry again.** (p2) [bug] (added 2026-12-29)
+    The loop pattern `*\|*typed*` also matches entries where the typed text is inside a segment. When the 128-entry
+    window holds such an entry and none gives a tail, `history[(r)...]` returns that same entry, so older real
+    matches are never reached (`src/strategies/pipe.zsh:84-104`). Repro: `ls | grep foo`, 200 other lines,
+    `ls | sort | xargs grep bar`; `ps | gr` suggests nothing (checked). Fall back to a walk over the remaining events,
+    as the history strategy does for filtered matches.
+- [ ] **pipe: a `;`, `&&` or `||` inside quotes cuts the tail.** (p2) [bug] (added 2026-12-29)
+    `(z)` finds that a real separator exists, but the cut is made at the first occurrence in the text
+    (`src/strategies/pipe.zsh:33-38`). Repro: `ls | grep 'a;b' && echo done`; `ps | gr` suggests `ps | grep 'a`
+    (checked). Cut at the `(z)` word boundary: join the words up to the separator token, or find its offset.
+- [ ] **pipe: the typed segment starts after the last `|` in the text, not the last real pipe.** (p3) [bug] (added 2026-12-29)
+    `ls | grep "x|y` with `cat f | yes please` in history suggests `ls | grep "x|yes please`
+    (`src/strategies/pipe.zsh:56-58, 76`). Find the last pipe token with `(z)`, as `_zsh_autosuggest_pipe_tail` does.
+- [ ] **pipe: an empty segment, or one after `||`, gets a suggestion.** (p3) [bug] (added 2026-12-29)
+    `ls | grep foo | ` suggests `ls | grep foo | grep foo | sort -u` (the first segment of the newest entry), and
+    `x | y || ` suggests `x | y || b`. Require at least one typed character, and a real `|` as the last separator.
+    `&` is not a separator either: `ls | grep x & echo bg` is suggested whole.
+- [ ] **pipe: a miss over a large history takes seconds in async mode.** (p3) [perf] (added 2026-12-29)
+    On 100k entries with 4 pipes each, `history[(r)*\|*zzz*]` takes 2.0 s (the history strategy's miss: 0.2 s). The
+    miss cache lives in the shell, so async mode (the strategy runs in a child) pays it on every keystroke until the
+    next one cancels it. Options: carry the miss back from the child (as the response does), or skip the
+    full-history pass in async mode past a size. Related: match_prev_cmd with EXISTING_COMMANDS takes 0.9 to 1.5 s
+    there, from `usable` on 200 entries.
+- [ ] **Cancelled requests leave grandchildren running when the kill falls back to the pid.** (p3) [compat] (added 2026-12-29)
+    With `NO_MONITOR` on 5.9 (standing in for zsh master, where the group kill fails), a strategy running
+    `command sleep 7.77` left 2 orphans after two cancels; with MONITOR, none. Affects sqlite3 under histdb, and
+    completion's zpty. Options: start the child with `setsid`-like grouping where available, or have the child
+    record and kill its own children on TERM (a `TRAPTERM` in the subshell).
+- [ ] **Time limit for the completion strategy's pty read (#700).** (p3) [perf] (added 2026-12-29)
+    `zpty -r` in `src/strategies/completion.zsh:116` waits without a limit, so a slow completer (`_make` on a big
+    Makefile) freezes the line in sync mode and keeps a child busy in async mode. Read with `zpty -rt` against an
+    `EPOCHREALTIME` deadline (200 ms, an option), then delete the pty. Not reproduced here.
+
+## Review 2026-12-29: features
+
+- [ ] **history_words strategy.** (p3) [feature] (added 2026-12-29) When no line matches, complete the current word
+    from `$historywords`: a long path or host typed earlier in a different command. Upstream started it
+    (`features/hist-words-suggestions`, 36dae44, 2019 stub); write it fresh as `src/strategies/history_words.zsh`,
+    usable per command through `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES`. Discuss the matching rule (word prefix only, or
+    also inside words) first.
+- [ ] **README: atuin puts its own strategy first (#797).** (p3) [docs] (added 2026-12-29) atuin's zsh init prepends
+    an `atuin` strategy when it sees this plugin; it nearly always answers, so later strategies never run. A short
+    note on ordering it, and on `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES` as a way to mix them.
+
+## Review 2026-12-29: tests, docs and CI
+
+- [ ] **Specs overwrite the real ~/.zcompdump.** (p1) [test] (added 2026-12-29) `compinit` without `-d` or `-D` in
+    `spec/strategies/completion_spec.rb:6, :64`, `spec/integrations/auto_cd_spec.rb:7` and `spec/integrations/ifs_spec.rb:3`
+    writes `~/.zcompdump` from a `zsh -f` fpath (its mtime is 2026-12-11, when the fork work began). Give test shells a
+    scratch `ZDOTDIR` / `HOME` in `spec/terminal_session.rb` (then no spec can do it again) and add `-D` to the calls.
+    Note it in CLAUDE.md next to the history rule. Check whether `~/.zcompdump` needs regenerating on this machine.
+- [ ] **No spec reaches the paths past the 128 newest entries.** (p2) [test] (added 2026-12-29) `with_history`
+    (`spec/spec_helper.rb:44-58`) runs a bare `fc -p`, so HISTSIZE stays 30 under `zsh -f`. Never exercised: the
+    full-history and 200-candidate fallbacks in `history.zsh:94-110`, `match_prev_cmd.zsh:83-118`, `pipe.zsh:97-104`
+    and COMMON_PREFIX's window. Add a size argument (`fc -p /dev/null N 0`) and specs for each; the pipe fallback item
+    above would have been caught.
+- [ ] **Test zsh 5.9.3.** (p2) [ci] (added 2026-12-29) `zsh-5.9.3` is tagged upstream (2026-12-18). Add it to
+    `ZSH_VERSIONS`, build its image, run the suite, and update CLAUDE.md's matrix line.
+- [ ] **Actions on Node 20 are deprecated.** (p2) [ci] (added 2026-12-29) Every job warns "Node.js 20 is deprecated".
+    `actions/checkout@v4` and `actions/cache@v4` in `.github/workflows/integration.yml`: move to the current majors
+    after reading their changelogs. Also: give the workflow a `name:`, run every job on one Ubuntu release.
+- [ ] **CI image cache expires between weekly runs.** (p3) [ci] (added 2026-12-29) All three image caches missed on
+    the 12-30 run (7-day expiry, weekly cron). `vendor/plugins` is fetched uncached each run. Consider a cron every
+    6 days or caching the plugin fetch.
+- [ ] **Fixed sleeps let "nothing changed" specs pass when the key was never handled.** (p3) [test] (added 2026-12-29)
+    About 60 fixed sleeps precede a plain `expect`. Weakest: `calling_autosuggest_widgets_spec.rb:16-18`,
+    `cycle_spec.rb:81-82`, `history_search_end_spec.rb:20-21`, `pipe_spec.rb:42-43, 50-53`, and
+    `widget_lists_spec.rb:107-108` (`not_to eq` against a capture with escapes). Add a sentinel keystroke whose
+    effect proves the earlier keys ran. The setup waits in `spec_helper.rb:24-28` and `terminal_session.rb:62-66`
+    time out silently: make them fail.
+- [ ] **Specs for untested behavior.** (p3) [test] (added 2026-12-29) The version check refusing zsh < 5.8; the 5.8
+    `$LASTWIDGET` note; the completion strategy without compinit; EXISTING_PATHS with `cd`/CDPATH; the suffix-alias
+    case of EXISTING_COMMANDS; the recorder reloading after another shell trims the file; `autosuggest-execute`
+    bound directly; histdb_recent_here where count beats recency.
+- [ ] **README names the saved original widget wrongly.** (p2) [docs] (added 2026-12-29) README.md:101 says
+    `autosuggest-orig-forward-char`; the code (`src/bind.zsh:41,48`) makes `autosuggest-orig-1-forward-char`.
+- [ ] **CHANGELOG [0.8.0] compare link is a 404.** (p2) [docs] (added 2026-12-29) `compare/zsh-users:v0.7.1...v0.8.0`
+    fails because GitHub does not treat the repo as a fork. Compare from the v0.7.1 commit instead:
+    `compare/e52ee8ca55bcc56a17c828767a3f98f22a68d4eb...v0.8.0` (checked: 7 ahead).
+- [ ] **Docs corrections.** (p3) [docs] (added 2026-12-29)
+    README.md:34 says defaults live in `src/config.zsh` except USE_ASYNC; RECORDER_SIZE, MATCH_PREV_MAX_CMDS and the
+    COMMON_PREFIX count live in their own files. README.md:155 omits `directory` and `pipe` from the strategies that
+    fall back past rejected matches. The EXISTING_COMMANDS cost ("well under 0.1 ms") measured 0.2 to 1.4 ms per line:
+    remeasure and restate. README's Development section shows `docker run` as root and never mentions `just`,
+    `REQUIRE_PLUGINS` or sqlite3. CLAUDE.md's lint line omits `check-src`, `ruby -c` and shellcheck. The ticked
+    "CI hardening" item claims a checksum `install_test_zsh.sh` does not verify: add one or fix the wording.
+    The 0.22.0 section lists #821, fixed in 0.12.0: reword it as a note.
+- [ ] **Source comments out of date.** (p3) [cleanup] (added 2026-12-29) `src/start.zsh:23-27` still says widgets are
+    re-bound on every precmd (only when the fingerprint changes, since 0.12.0). `src/fetch.zsh:102-106` puts
+    `_zsh_autosuggest_usable`'s comment above `_zsh_autosuggest_commands_exist`.
+- [ ] **Spec housekeeping.** (p3) [cleanup] (added 2026-12-29) Rename `review_fixes_spec.rb`,
+    `review_second_pass_spec.rb` and `spec_gaps_spec.rb` by feature, splitting where they cover several. Load `pry`
+    only on demand (Gemfile group). Consider a check that `VERSION` has a CHANGELOG section and link reference.
 
 ## Completed
 
