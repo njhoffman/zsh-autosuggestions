@@ -64,6 +64,22 @@ describe 'when using vi mode' do
     end
   end
 
+  describe '`vi-repeat-find`' do
+    it 'should accept on through the next occurrence of the character' do
+      with_history('echo hello world') do
+        session.send_string('ec')
+        wait_for { session.content }.to eq('echo hello world')
+        session.send_keys('escape')
+        session.send_keys('f', 'o') # vi-find-next-char: through echo
+        wait_for { session.cursor }.to eq([3, 0])
+        session.send_keys('\;') # vi-repeat-find: on through hello (tmux takes a bare ; as its separator)
+        wait_for { session.cursor }.to eq([9, 0])
+        session.send_keys('a').send_string('X')
+        wait_for { session.content }.to eq('echo helloX')
+      end
+    end
+  end
+
   describe '`vi-delete`' do
     it 'should be able to remove the last character in the buffer' do
 

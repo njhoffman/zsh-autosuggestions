@@ -107,6 +107,7 @@ typeset -g ZSH_AUTOSUGGEST_RECORDER_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/
 		vi-forward-blank-word-end
 		vi-find-next-char
 		vi-find-next-char-skip
+		vi-repeat-find
 	)
 }
 

@@ -35,7 +35,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
 - [x] **COMMON_PREFIX: `autosuggest-execute` runs only the shared part.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:32) History
     `: checkout -b 'branch-x'`, `: checkout -b 'fix-y'`, type `: c`, execute: runs `: checkout -b '` and leaves a
     `quote>` prompt. Mark a shared-part suggestion; execute then runs the newest full match, or only accepts. Document.
-- [ ] **`vi-repeat-find` (`;`) does not extend a partial accept.** (p3) [feature] (added 2026-12-30) After `fo`
+- [x] **`vi-repeat-find` (`;`) does not extend a partial accept.** (p3) [feature] (added 2026-12-30) (done 2026-12-30 05:36) After `fo`
     accepts up to `hello` in `echo hello world`, `;` should accept on to the next `o`. Add it to the default
     `ZSH_AUTOSUGGEST_PARTIAL_ACCEPT_WIDGETS`.
 - [x] **Widget code cleanups.** (p3) [cleanup] (added 2026-12-30) (done 2026-12-30 05:20) Unused `local orig_buffer` in `_zsh_autosuggest_clear`
