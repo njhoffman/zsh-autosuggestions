@@ -125,6 +125,8 @@ Suggestions are fetched asynchronously by default. To disable asynchronous sugge
 
 On zsh 5.8 a suggestion that arrives asynchronously becomes `$LASTWIDGET` (`autosuggest-suggest`); zsh 5.9 added the `nolast` flag that avoids it. Widgets that compare `$LASTWIDGET` with the widget before them, such as [zsh-manydots-magic](https://github.com/knu/zsh-manydots-magic)'s Backspace after `...`, work on 5.8 only in synchronous mode.
 
+Typing on while a request runs cancels it, with the commands its strategy started (an `atuin search`, a slow completer). Up to zsh 5.9 with job control on, the request runs in a process group of its own, which is signalled as a whole. Otherwise (later zsh, or `NO_MONITOR`) the request finds the processes it started with `ps`, or in `/proc` where there is no `ps`; on a system with neither, they finish on their own.
+
 ### Disabling automatic widget re-binding
 
 Widgets are re-bound at a prompt only when a widget or one of the widget lists has changed since the last time. Set `ZSH_AUTOSUGGEST_MANUAL_REBIND` (it can be set to anything) to disable automatic widget re-binding entirely. This saves the check at each prompt, but you'll need to handle re-binding yourself if any of the widget lists change or if you or another plugin wrap any of the autosuggest widgets. To re-bind widgets, run `_zsh_autosuggest_bind_widgets`.

@@ -92,7 +92,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
     pipe (`src/async.zsh:60`): a strategy that prints loses its suggestion (the line framing shifts), and one that
     starts a background job (`sleep 3 &!`) blocks the response handler, and the line, until it ends. Run
     `_zsh_autosuggest_fetch_suggestion "$1" >/dev/null` in the child (checked); specs for both.
-- [ ] **The USR1 cancel leaves orphans without `ps`.** (p3) [compat] (added 2026-12-30) On zsh master or with
+- [x] **The USR1 cancel leaves orphans without `ps`.** (p3) [compat] (added 2026-12-30) (done 2026-12-30 05:43) On zsh master or with
     NO_MONITOR, `_zsh_autosuggest_async_stop_children` (`src/async.zsh:93`) needs `ps`; minimal containers lack it
     (8 keys left 8 sleeps). Fall back to `/proc/[0-9]*/stat`, and document the dependency. macOS `ps -A -o pid= -o
     ppid=` not checked.

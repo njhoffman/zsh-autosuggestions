@@ -189,6 +189,23 @@ describe 'a cancelled request whose strategy runs a command' do
     session.send_keys('C-u')
     wait_for { sleepers }.to eq(0)
   end
+
+  # Minimal containers have no ps: the processes are found in /proc
+  context 'without ps', if: File.exist?('/proc/self/stat') do
+    let(:bin) do
+      Dir.mktmpdir.tap { |d| File.symlink(`sh -c 'command -v sleep'`.strip, File.join(d, 'sleep')) }
+    end
+    let(:options) { super() + ["path=(#{bin})"] }
+
+    after { FileUtils.rm_rf(bin) }
+
+    it 'leaves no process running' do
+      session.send_string('a')
+      wait_for { sleepers }.to eq(1)
+      session.send_keys('C-u')
+      wait_for { sleepers }.to eq(0)
+    end
+  end
 end
 
 # The child's stdout is the response pipe

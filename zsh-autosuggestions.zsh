@@ -2444,19 +2444,29 @@ _zsh_autosuggest_async_request() {
 
 # Terminate the processes the current shell started, and theirs (a request's
 # child, on a cancel): found in one ps listing, as zsh has no list of the
-# commands a subshell runs
+# commands a subshell runs; without ps (minimal containers), in /proc
 _zsh_autosuggest_async_stop_children() {
 	emulate -L zsh +o xtrace
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	(( ${+sysparams} )) || return
 	local -a table fields found pids next
 	local -A children
-	local line pid
+	local line pid stat
 	table=(${(f)"$(command ps -A -o pid= -o ppid= 2>/dev/null)"})
 	for line in $table; do
 		fields=(${=line})
 		children[${fields[2]}]+=" ${fields[1]}"
 	done
+	if (( ! $#table )); then
+		# /proc/PID/stat: PID (NAME) STATE PPID ..., where NAME may hold
+		# spaces and parentheses: the fields after the last ") "
+		for stat in /proc/<->/stat(N); do
+			line=$(<$stat) 2>/dev/null || continue
+			fields=(${=line##*\) })
+			(( $#fields >= 2 )) && children[${fields[2]}]+=" ${${stat%/stat}#/proc/}"
+		done
+	fi
 	next=(${sysparams[pid]})
 	while (( $#next )); do
 		found=()
