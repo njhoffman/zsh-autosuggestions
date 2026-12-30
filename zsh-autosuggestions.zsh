@@ -132,8 +132,6 @@ typeset -g ZSH_AUTOSUGGEST_RECORDER_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/
 		run-help
 		set-local-history
 		which-command
-		yank
-		yank-pop
 		zle-\*
 	)
 }
@@ -152,6 +150,16 @@ _zsh_autosuggest_incr_bind_count() {
 	typeset -gi bind_count=$(( ${_ZSH_AUTOSUGGEST_BIND_COUNTS[$1]:-0} + 1 ))
 	_ZSH_AUTOSUGGEST_BIND_COUNTS[$1]=$bind_count
 }
+
+# Widgets that yank, with the zle flag each carries (yank: after the cursor,
+# yankbefore: before it); yank-pop keeps the flag of the yank it follows
+typeset -gA _ZSH_AUTOSUGGEST_YANK_FLAGS=(
+	yank yankbefore
+	yank-pop -
+	vi-put-before yankbefore
+	vi-put-after yank
+	bracketed-paste yankbefore
+)
 
 # Bind a single widget to an autosuggest widget, saving a reference to the original widget
 _zsh_autosuggest_bind_widget() {
@@ -217,6 +225,20 @@ _zsh_autosuggest_bind_widget() {
 			_zsh_autosuggest_widget_$autosuggest_action ${(q)original} \"\$@\"
 			local -i retval=\$?
 			zle -f kill
+			return retval
+		}"
+	elif (( ${+_ZSH_AUTOSUGGEST_YANK_FLAGS[$widget]} )); then
+		# The same for yank-pop, which works only right after a yank: set the
+		# yank flag again on the wrappers of yanks (only when they yanked), and
+		# on yank-pop's the flag of the yank it follows
+		eval "_zsh_autosuggest_bound_${bind_count}_${(q)widget}() {
+			local _zsh_autosuggest_yank_widget
+			_zsh_autosuggest_widget_$autosuggest_action ${(q)original} \"\$@\"
+			local -i retval=\$?
+			if (( ! retval )); then
+				${${_ZSH_AUTOSUGGEST_YANK_FLAGS[$widget]:#-}:+typeset -g _ZSH_AUTOSUGGEST_YANK_FLAG=${_ZSH_AUTOSUGGEST_YANK_FLAGS[$widget]}}
+				zle -f \${_ZSH_AUTOSUGGEST_YANK_FLAG:-yankbefore}
+			fi
 			return retval
 		}"
 	else
@@ -563,6 +585,13 @@ _zsh_autosuggest_suggest() {
 	else
 		_zsh_autosuggest_hide
 		typeset -g _ZSH_AUTOSUGGEST_SHOWN_STRATEGY=
+	fi
+
+	# An async response is delivered by a widget of its own, which ends the
+	# yank that yank-pop must follow: after a yank, carry its flag over
+	if (( ${+_zsh_autosuggest_async_delivery} )) && [[ -n ${LASTWIDGET-} ]] &&
+		(( ${+_ZSH_AUTOSUGGEST_YANK_FLAGS[$LASTWIDGET]} )); then
+		zle -f ${_ZSH_AUTOSUGGEST_YANK_FLAG:-yankbefore}
 	fi
 }
 
@@ -1998,8 +2027,11 @@ _zsh_autosuggest_async_response() {
 		fi
 
 		# Don't become $LASTWIDGET, so widgets that compare it with their
-		# own name still see the user's last widget (zsh 5.9 and later)
-		zle autosuggest-suggest $_ZSH_AUTOSUGGEST_ZLE_NOLAST -- "$suggestion" "$strategy"
+		# own name still see the user's last widget (zsh 5.9 and later).
+		# -w: a zle -f in it applies to this widget, which then stands for the
+		# last command (see _zsh_autosuggest_suggest).
+		local _zsh_autosuggest_async_delivery=1
+		zle autosuggest-suggest $_ZSH_AUTOSUGGEST_ZLE_NOLAST -w -- "$suggestion" "$strategy"
 	fi
 
 	# Close the fd on every path but an invalid one (nval: already closed),

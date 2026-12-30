@@ -14,7 +14,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
 
 Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; strategy items also on 5.8.1).
 
-- [ ] **A yank leaves the old suggestion on screen, and accepting it runs the wrong line.** (p1) [bug] (added 2026-12-29)
+- [x] **A yank leaves the old suggestion on screen, and accepting it runs the wrong line.** (p1) [bug] (added 2026-12-29) (done 2026-12-29 23:44)
     `yank` and `yank-pop` are in the default `ZSH_AUTOSUGGEST_IGNORE_WIDGETS` (`src/config.zsh:109`), so
     `POSTDISPLAY` is not updated. Repro: history `echo hello world`; type `xyz`, `C-u`, type `ec` (shows
     `ho hello world`), `C-y`: the screen shows `ecxyz` + `ho hello world`, and `C-e Enter` runs `ecxyzho hello world`.

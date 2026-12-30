@@ -117,8 +117,11 @@ _zsh_autosuggest_async_response() {
 		fi
 
 		# Don't become $LASTWIDGET, so widgets that compare it with their
-		# own name still see the user's last widget (zsh 5.9 and later)
-		zle autosuggest-suggest $_ZSH_AUTOSUGGEST_ZLE_NOLAST -- "$suggestion" "$strategy"
+		# own name still see the user's last widget (zsh 5.9 and later).
+		# -w: a zle -f in it applies to this widget, which then stands for the
+		# last command (see _zsh_autosuggest_suggest).
+		local _zsh_autosuggest_async_delivery=1
+		zle autosuggest-suggest $_ZSH_AUTOSUGGEST_ZLE_NOLAST -w -- "$suggestion" "$strategy"
 	fi
 
 	# Close the fd on every path but an invalid one (nval: already closed),

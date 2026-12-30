@@ -208,6 +208,13 @@ _zsh_autosuggest_suggest() {
 		_zsh_autosuggest_hide
 		typeset -g _ZSH_AUTOSUGGEST_SHOWN_STRATEGY=
 	fi
+
+	# An async response is delivered by a widget of its own, which ends the
+	# yank that yank-pop must follow: after a yank, carry its flag over
+	if (( ${+_zsh_autosuggest_async_delivery} )) && [[ -n ${LASTWIDGET-} ]] &&
+		(( ${+_ZSH_AUTOSUGGEST_YANK_FLAGS[$LASTWIDGET]} )); then
+		zle -f ${_ZSH_AUTOSUGGEST_YANK_FLAG:-yankbefore}
+	fi
 }
 
 # After the whole suggestion was added to the buffer: take the line as the

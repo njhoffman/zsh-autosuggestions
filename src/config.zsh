@@ -106,8 +106,6 @@ typeset -g ZSH_AUTOSUGGEST_RECORDER_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/
 		run-help
 		set-local-history
 		which-command
-		yank
-		yank-pop
 		zle-\*
 	)
 }
