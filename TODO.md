@@ -56,7 +56,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     `_zsh_autosuggest_enable` (`src/widgets.zsh:56-62`) fetches without the size checks; README says only
     `autosuggest-fetch` ignores them. Repro: `MIN_SIZE=3`, type `e`, toggle twice: `e` + `cho hello world`.
     The COMMON_PREFIX refetch in accept (`src/widgets.zsh:334`) skips them too. Move the checks into one helper.
-- [ ] **accept-line-and-down-history leaves the suggestion drawn on the line it ran.** (p3) [bug] (added 2026-12-29)
+- [x] **accept-line-and-down-history leaves the suggestion drawn on the line it ran.** (p3) [bug] (added 2026-12-29) (done 2026-12-30 03:11)
     `C-o` on `echo h` + `ello world` leaves the grey text in the scrollback (the right command runs). It is wrapped as
     a modify widget; `accept-and-hold` is clean. Add it and `accept-and-infer-next-history` to the default
     `ZSH_AUTOSUGGEST_CLEAR_WIDGETS`, or hide and redraw in `line_finish` whenever a suggestion shows.

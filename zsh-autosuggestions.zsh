@@ -77,6 +77,8 @@ typeset -g ZSH_AUTOSUGGEST_RECORDER_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/
 		up-line-or-history
 		down-line-or-history
 		accept-line
+		accept-line-and-down-history
+		accept-and-infer-next-history
 		copy-earlier-word
 	)
 }
