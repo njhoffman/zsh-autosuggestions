@@ -103,6 +103,41 @@ describe 'with options that act on a false status' do
       it_behaves_like 'fetching outside typing'
     end
   end
+
+  # A widget that fails only beeps when zle runs it; in the plugin's
+  # wrappers a failing zle call was a failing command
+  context 'when ERR_EXIT is set' do
+    let(:options) { ['setopt ERR_EXIT', "bindkey '^X' history-search-backward"] }
+
+    it 'keeps the shell when a wrapped widget fails' do
+      with_history('echo hello world') do
+        session.send_string('zzzq')
+        session.send_keys('C-x').sync
+        session.send_keys('C-u').send_string('echo h')
+        wait_for { session.content }.to eq('echo hello world')
+      end
+    end
+  end
+
+  context 'when ERR_RETURN is set' do
+    let(:options) { ['setopt ERR_RETURN', "bindkey '^X' vi-backward-char"] }
+
+    it 'keeps the suggestion when a wrapped widget fails' do
+      with_history('echo hello world') do
+        session.send_string('ec')
+        wait_for { session.content }.to eq('echo hello world')
+        session.send_keys('C-a', 'C-x').sync
+        sleep 0.3
+        expect(session.content).to eq('echo hello world')
+      end
+    end
+
+    it 'leaves the options set as they were' do
+      session.send_keys('C-a', 'C-x').sync
+      session.run_command('print -r -- opts=$options[errreturn]')
+      wait_for { session.content }.to end_with('opts=on')
+    end
+  end
 end
 
 describe 'with NO_UNSET set' do

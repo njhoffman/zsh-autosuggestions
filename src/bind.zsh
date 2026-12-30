@@ -78,8 +78,23 @@ _zsh_autosuggest_bind_widget() {
 	# zle appends consecutive kills to the cut buffer only when the previous
 	# widget carried the kill flag, and the wrapper is a user widget that
 	# doesn't, so set it again on the wrappers of kill widgets.
+	#
+	# A builtin widget that fails (a search with no match) only beeps, but
+	# zsh exits under ERR_EXIT when a user widget, as the wrappers are,
+	# returns nonzero, and a failing zle call in them skips the rest under
+	# ERR_RETURN. Both are off while the wrapper runs, and an EXIT trap of the
+	# function sets them again after zsh has checked its status (not
+	# LOCAL_OPTIONS, which would also undo the options a user's widget sets).
+	local errs_off='local _zsh_autosuggest_errs=
+			[[ -o ERR_EXIT ]] && _zsh_autosuggest_errs+=" ERR_EXIT"
+			[[ -o ERR_RETURN ]] && _zsh_autosuggest_errs+=" ERR_RETURN"
+			if [[ -n $_zsh_autosuggest_errs ]]; then
+				builtin setopt NO_ERR_EXIT NO_ERR_RETURN
+				builtin trap "builtin setopt$_zsh_autosuggest_errs" EXIT
+			fi'
 	if [[ -n $ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS && $widget == (${(j:|:)~ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS}) ]]; then
 		eval "_zsh_autosuggest_bound_${bind_count}_${(q)widget}() {
+			$errs_off
 			local _zsh_autosuggest_kill_widget
 			_zsh_autosuggest_widget_$autosuggest_action ${(q)original} \"\$@\"
 			local -i retval=\$?
@@ -91,6 +106,7 @@ _zsh_autosuggest_bind_widget() {
 		# yank flag again on the wrappers of yanks (only when they yanked), and
 		# on yank-pop's the flag of the yank it follows
 		eval "_zsh_autosuggest_bound_${bind_count}_${(q)widget}() {
+			$errs_off
 			local _zsh_autosuggest_yank_widget
 			_zsh_autosuggest_widget_$autosuggest_action ${(q)original} \"\$@\"
 			local -i retval=\$?
@@ -102,6 +118,7 @@ _zsh_autosuggest_bind_widget() {
 		}"
 	else
 		eval "_zsh_autosuggest_bound_${bind_count}_${(q)widget}() {
+			$errs_off
 			_zsh_autosuggest_widget_$autosuggest_action ${(q)original} \"\$@\"
 		}"
 	fi

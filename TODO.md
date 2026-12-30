@@ -12,7 +12,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
 
 ## Widgets and options
 
-- [ ] **ERR_EXIT: a builtin widget that fails exits the shell; ERR_RETURN drops the suggestion.** (p2) [bug] (added 2026-12-30)
+- [x] **ERR_EXIT: a builtin widget that fails exits the shell; ERR_RETURN drops the suggestion.** (p2) [bug] (added 2026-12-30) (done 2026-12-30 04:36)
     The original widget runs under the user's options in the builtin shim (`src/bind.zsh:52`) and the bound wrappers
     (81-108). Repro: `setopt err_exit; bindkey '^X' history-search-backward`, type `zzzq`, ^X: the shell exits
     (without the plugin it beeps). With `err_return`, `vi-backward-char` at column 0 makes modify return early and the
