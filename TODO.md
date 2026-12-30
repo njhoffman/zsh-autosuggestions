@@ -52,7 +52,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
     (added 2026-12-30) History `mysql -pHUNTER2secret db`, `HISTORY_IGNORE='*HUNTER2*'`: history suggests nothing,
     `history_words` gives `echo -pHUNTER2secret`. Wrap its line pattern as `($pattern)~($ZSH_AUTOSUGGEST_HISTORY_IGNORE)`
     (as pipe does), add the option to its miss key, add a spec, and list the strategy in the README's note.
-- [ ] **The recorder saves commands zsh kept out of history.** (p1) [bug] (added 2026-12-30) preexec
+- [x] **The recorder saves commands zsh kept out of history.** (p1) [bug] (added 2026-12-30) (done 2026-12-30 04:19) preexec
     (`src/recorder.zsh:115`) skips only a leading space: a line a `zshaddhistory` hook refused, or matching zsh's
     `$HISTORY_IGNORE`, or under HIST_NO_STORE, is recorded, and `directory` suggests it (checked: `echo mysecret-token`).
     README and the code comment say only commands history keeps are recorded. Record from a

@@ -974,26 +974,60 @@ _zsh_autosuggest_recorder_sync() {
 	return 0
 }
 
+# A command is written to the file only once the next one shows that
+# history kept it: zsh decides after preexec (a zshaddhistory hook,
+# HIST_NO_STORE), and a line it refused keeps its event in $history until
+# the next command takes that event over. Until then the command is held in
+# memory, where the directory strategy and ZSH_AUTOSUGGEST_SKIP_FAILED see it.
+
+# Write the held command, if history kept it: a later command got a new
+# event and the held one's event still holds the line (that also tells a
+# refused line from one that other shells' lines moved past, with
+# SHARE_HISTORY). The same line again (HIST_IGNORE_DUPS keeps one event for
+# both) replaces it. A command still held when the shell exits is dropped.
+_zsh_autosuggest_recorder_release() {
+	[[ -n ${_ZSH_AUTOSUGGEST_RECORDER_HELD-} ]] || return 0
+
+	if (( HISTCMD > _ZSH_AUTOSUGGEST_RECORDER_HELD_EVENT )) &&
+		[[ ${history[$_ZSH_AUTOSUGGEST_RECORDER_HELD_EVENT]-} == "$_ZSH_AUTOSUGGEST_RECORDER_HELD_LINE" ]]; then
+		local file=$ZSH_AUTOSUGGEST_RECORDER_FILE
+		if [[ ! -d ${file:h} ]]; then
+			zmodload -F zsh/files b:zf_mkdir 2>/dev/null && zf_mkdir -p -- ${file:h} 2>/dev/null ||
+				command mkdir -p -- ${file:h} 2>/dev/null
+		fi
+		builtin print -r -- "$_ZSH_AUTOSUGGEST_RECORDER_HELD" >> $file 2>/dev/null
+	fi
+	typeset -g _ZSH_AUTOSUGGEST_RECORDER_HELD=
+	return 0
+}
+
 # Remember the command about to run and where (preexec)
 _zsh_autosuggest_recorder_preexec() {
 	emulate -L zsh +o xtrace
+	setopt EXTENDED_GLOB
 	local REPLY
 
 	typeset -g _ZSH_AUTOSUGGEST_RECORDER_PENDING=
 
+	_zsh_autosuggest_recorder_release
+
 	# Only while the shell keeps a history file (so not in shells that keep
-	# none, such as test shells), and only commands history would keep
+	# none, such as test shells), and only commands history would keep: not
+	# one with a leading space, nor one zsh's HISTORY_IGNORE keeps out of the
+	# history file (the rest is known once the next command runs)
 	[[ -n $HISTFILE && -n $1 && $1 != [[:space:]]* ]] || return 0
+	[[ -n ${HISTORY_IGNORE-} && ${1%$'\n'} == ${~HISTORY_IGNORE} ]] && return 0
 	_zsh_autosuggest_recorder_wanted || return 0
 
 	local dir cmd
 	_zsh_autosuggest_recorder_encode "$PWD" dir; dir=$REPLY
 	_zsh_autosuggest_recorder_encode "${1%$'\n'}"; cmd=$REPLY
 	_ZSH_AUTOSUGGEST_RECORDER_PENDING="$dir"$'\t'"$cmd"
+	typeset -g _ZSH_AUTOSUGGEST_RECORDER_PENDING_EVENT=$HISTCMD _ZSH_AUTOSUGGEST_RECORDER_PENDING_LINE=${1%$'\n'}
 }
 
-# Record the command that just ran with its status, then read what this and
-# other shells have added since (precmd, first)
+# Hold the command that just ran with its status (see above), then read what
+# this and other shells have added since (precmd, first)
 _zsh_autosuggest_recorder_precmd() {
 	local -i exit_status=$?
 
@@ -1004,12 +1038,9 @@ _zsh_autosuggest_recorder_precmd() {
 	}
 
 	if [[ -n ${_ZSH_AUTOSUGGEST_RECORDER_PENDING-} ]]; then
-		local file=$ZSH_AUTOSUGGEST_RECORDER_FILE
-		if [[ ! -d ${file:h} ]]; then
-			zmodload -F zsh/files b:zf_mkdir 2>/dev/null && zf_mkdir -p -- ${file:h} 2>/dev/null ||
-				command mkdir -p -- ${file:h} 2>/dev/null
-		fi
-		builtin print -r -- "$exit_status"$'\t'"$_ZSH_AUTOSUGGEST_RECORDER_PENDING" >> $file 2>/dev/null
+		typeset -g _ZSH_AUTOSUGGEST_RECORDER_HELD="$exit_status"$'\t'"$_ZSH_AUTOSUGGEST_RECORDER_PENDING"
+		typeset -g _ZSH_AUTOSUGGEST_RECORDER_HELD_EVENT=$_ZSH_AUTOSUGGEST_RECORDER_PENDING_EVENT
+		typeset -g _ZSH_AUTOSUGGEST_RECORDER_HELD_LINE=$_ZSH_AUTOSUGGEST_RECORDER_PENDING_LINE
 		_ZSH_AUTOSUGGEST_RECORDER_PENDING=
 	fi
 
@@ -1036,6 +1067,10 @@ _zsh_autosuggest_recorder_failed() {
 	local REPLY
 	_zsh_autosuggest_recorder_encode "$1"
 	local exit_status=${_ZSH_AUTOSUGGEST_RECORDER_STATUS[$REPLY]-}
+
+	# The command held in memory is newer than every record
+	local held=${_ZSH_AUTOSUGGEST_RECORDER_HELD-} tab=$'\t'
+	[[ -n $held && ${held#*$tab*$tab} == "$REPLY" ]] && exit_status=${held%%$tab*}
 	[[ -n $exit_status && $exit_status != 0 ]]
 }
 
@@ -1208,7 +1243,8 @@ _zsh_autosuggest_strategy_directory() {
 
 	typeset -g suggestion=
 
-	(( ${#_ZSH_AUTOSUGGEST_RECORDS} )) || return
+	local held=${_ZSH_AUTOSUGGEST_RECORDER_HELD-}
+	(( ${#_ZSH_AUTOSUGGEST_RECORDS} )) || [[ -n $held ]] || return
 
 	local tab=$'\t' dir prefix
 	_zsh_autosuggest_recorder_encode "$PWD" dir; dir=${(b)REPLY}
@@ -1223,6 +1259,19 @@ _zsh_autosuggest_strategy_directory() {
 	local -i i tries n=${#_ZSH_AUTOSUGGEST_RECORDS}
 	for place in $places; do
 		pattern="<->$tab$place$tab$prefix"
+
+		# The command that just ran, not written to the file yet (see the
+		# recorder), is the newest
+		if [[ -n $held && $held == $~pattern ]]; then
+			cmd=${held#*$tab*$tab}
+			cmd=${cmd//$_ZSH_AUTOSUGGEST_RS/$'\n'}
+			if ! [[ -n $ZSH_AUTOSUGGEST_HISTORY_IGNORE && $cmd == $~ZSH_AUTOSUGGEST_HISTORY_IGNORE ]] &&
+				_zsh_autosuggest_usable "$cmd"; then
+				suggestion=$cmd
+				return
+			fi
+		fi
+
 		i=$(( n + 1 ))
 		# The 200 most recent matches here, newest first: each search goes
 		# back from just before the last match (b:N:), without copying

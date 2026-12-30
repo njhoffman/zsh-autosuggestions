@@ -139,6 +139,44 @@ describe 'the command recorder' do
     end
   end
 
+  # zsh decides whether to keep a line after preexec: the recorder writes a
+  # command once the next one shows history kept it
+  context 'with commands history does not keep' do
+    let(:options) do
+      recording + ['ZSH_AUTOSUGGEST_STRATEGY=(directory)', 'zshaddhistory() { [[ $1 != *secret* ]] }',
+                   "HISTORY_IGNORE='*hidden*'", 'setopt hist_no_store hist_ignore_dups']
+    end
+
+    it 'records none of them' do
+      run_and_wait("cd #{dir}/a", 'echo mysecret-token', 'echo hidden-thing', 'fc -l -1', 'echo dup', 'echo dup',
+                   'echo after')
+      text = File.read(records)
+      expect(text).not_to include('secret')
+      expect(text).not_to include('hidden')
+      expect(text).not_to include('fc -l')
+      expect(text.scan("\techo dup\n").size).to eq(1)
+      expect(text).to include("\techo after\n")
+      session.send_string('echo my')
+      session.sync
+      sleep 0.3
+      expect(session.content).to eq('echo my')
+    end
+  end
+
+  context 'with the command that just ran' do
+    let(:options) { recording + ['ZSH_AUTOSUGGEST_STRATEGY=(directory)', 'ZSH_AUTOSUGGEST_SKIP_FAILED=1'] }
+
+    it 'suggests it, and knows its status, before it is written' do
+      run_and_wait("cd #{dir}/a", 'echo fresh-ok')
+      session.run_command('echo fresh-bad; false')
+      wait_for { session.content }.to include("\nfresh-bad")
+      session.clear_screen
+      session.send_string('echo fresh')
+      wait_for { session.content }.to eq('echo fresh-ok')
+      expect(File.read(records)).not_to include('fresh-bad')
+    end
+  end
+
   context 'with another shell writing to the file' do
     let(:options) { recording + ['ZSH_AUTOSUGGEST_STRATEGY=(directory)', 'ZSH_AUTOSUGGEST_SKIP_FAILED=1'] }
 
@@ -183,7 +221,8 @@ describe 'the command recorder' do
       run_and_wait("cd #{dir}/a", *(1..6).map { |i| "echo n#{i}" })
       lines = File.readlines(records)
       expect(lines.size).to be_between(3, 6)
-      expect(lines.last).to end_with("\tprint -r -- done-marker\n")
+      # The marker itself is held until the next command (see the recorder)
+      expect(lines.last).to end_with("\techo n6\n")
       expect(lines.join).not_to include('echo n1')
       session.send_string('echo n')
       wait_for { session.content }.to eq('echo n6')

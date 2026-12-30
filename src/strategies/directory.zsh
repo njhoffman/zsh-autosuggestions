@@ -16,7 +16,8 @@ _zsh_autosuggest_strategy_directory() {
 
 	typeset -g suggestion=
 
-	(( ${#_ZSH_AUTOSUGGEST_RECORDS} )) || return
+	local held=${_ZSH_AUTOSUGGEST_RECORDER_HELD-}
+	(( ${#_ZSH_AUTOSUGGEST_RECORDS} )) || [[ -n $held ]] || return
 
 	local tab=$'\t' dir prefix
 	_zsh_autosuggest_recorder_encode "$PWD" dir; dir=${(b)REPLY}
@@ -31,6 +32,19 @@ _zsh_autosuggest_strategy_directory() {
 	local -i i tries n=${#_ZSH_AUTOSUGGEST_RECORDS}
 	for place in $places; do
 		pattern="<->$tab$place$tab$prefix"
+
+		# The command that just ran, not written to the file yet (see the
+		# recorder), is the newest
+		if [[ -n $held && $held == $~pattern ]]; then
+			cmd=${held#*$tab*$tab}
+			cmd=${cmd//$_ZSH_AUTOSUGGEST_RS/$'\n'}
+			if ! [[ -n $ZSH_AUTOSUGGEST_HISTORY_IGNORE && $cmd == $~ZSH_AUTOSUGGEST_HISTORY_IGNORE ]] &&
+				_zsh_autosuggest_usable "$cmd"; then
+				suggestion=$cmd
+				return
+			fi
+		fi
+
 		i=$(( n + 1 ))
 		# The 200 most recent matches here, newest first: each search goes
 		# back from just before the last match (b:N:), without copying
