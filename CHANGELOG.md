@@ -8,6 +8,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-30
+
 ### Changed
 - `vi-repeat-find` (`;`) is in the default `ZSH_AUTOSUGGEST_PARTIAL_ACCEPT_WIDGETS`: after `f` accepted up to a
   character, `;` accepts on to its next occurrence. If your config sets that list in full, add it.
@@ -708,7 +710,8 @@ documentation changes).
 ### Changed
 - Start of changelog.
 
-[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.23.1...HEAD
+[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.23.1...v0.24.0
 [0.23.1]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.23.0...v0.23.1
 [0.23.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.22.2...v0.23.0
 [0.22.2]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.22.1...v0.22.2
