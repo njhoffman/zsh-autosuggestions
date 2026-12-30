@@ -8,6 +8,37 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-30
+
+### Added
+- `history_words` strategy: completes the word being typed from the newest history word that starts with it, in
+  any command (after `cp a /srv/data/reports/2026/q4.csv`, `less /srv/d` suggests `less /srv/data/reports/2026/q4.csv`). Quoted
+  words stay whole. List it after the whole-line strategies, or per command with
+  `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES`.
+- `ZSH_AUTOSUGGEST_COMPLETION_TIMEOUT` (default `0.5` seconds; `0` for no limit): the `completion` strategy gives way
+  to the next strategy when the completion system takes longer, so a slow completer no longer freezes the line in
+  sync mode (#700).
+
+### Changed
+- `accept-line-and-down-history` and `accept-and-infer-next-history` are in the default
+  `ZSH_AUTOSUGGEST_CLEAR_WIDGETS`. If your config sets that list in full, add them.
+- Async mode keeps the misses the history and pipe strategies cache, as sync mode does: a prefix that found nothing
+  is not searched for again on the next keystroke.
+- README: atuin puts its own strategy first (#797); how to order it.
+
+### Fixed
+- Turning suggestions back on (`autosuggest-enable`, `autosuggest-toggle`) and the `ZSH_AUTOSUGGEST_COMMON_PREFIX`
+  refetch after an accept ignored `ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` and `ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE`.
+- `ZSH_AUTOSUGGEST_EMPTY_BUFFER`: Down on the empty newest line removed the suggestion.
+- `ZSH_AUTOSUGGEST_COMMON_PREFIX`: accepting the whole shared part word by word (forward-word) left no suggestion.
+- `accept-line-and-down-history` (`^O`) left the suggestion drawn on the line it ran.
+- `WARN_NESTED_VAR`: no more warnings from the fetch, the async helpers and the recorder.
+- `pipe`: a `|` in quotes no longer counts as the last pipe; nothing is suggested once a `;`, `&&`, `||` or `&`
+  follows the last pipe; a tail ends at `&` as at `;`. After a bare `|` it still suggests the newest tail (now in the
+  README).
+- Async: cancelling a request also stops the commands its strategy started when the request's child leads no process
+  group (zsh after 5.9, or `NO_MONITOR`).
+
 ## [0.22.2] - 2026-12-30
 
 ### Changed
@@ -634,7 +665,8 @@ documentation changes).
 ### Changed
 - Start of changelog.
 
-[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.22.2...HEAD
+[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.22.2...v0.23.0
 [0.22.2]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.22.1...v0.22.2
 [0.22.1]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.22.0...v0.22.1
 [0.22.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.21.0...v0.22.0
