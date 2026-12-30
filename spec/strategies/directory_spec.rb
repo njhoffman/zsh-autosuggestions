@@ -158,6 +158,24 @@ describe 'the command recorder' do
     end
   end
 
+  context 'with another shell replacing the file (a trim)' do
+    let(:options) { recording + ['ZSH_AUTOSUGGEST_STRATEGY=(directory)'] }
+
+    it 'reads the new file at the next prompt' do
+      run_and_wait("cd #{dir}/a", 'echo mine')
+      File.write("#{records}.new", "0\t#{dir}/a\techo replaced\n")
+      File.rename("#{records}.new", records)
+      run_and_wait('true')
+      session.send_string('echo r')
+      wait_for { session.content }.to eq('echo replaced')
+      session.send_keys('C-u')
+      session.send_string('echo m')
+      session.sync
+      sleep 0.3
+      expect(session.content).to eq('echo m')
+    end
+  end
+
   context 'with ZSH_AUTOSUGGEST_RECORDER_SIZE' do
     let(:options) { recording + ['ZSH_AUTOSUGGEST_STRATEGY=(directory)', 'ZSH_AUTOSUGGEST_RECORDER_SIZE=3'] }
 

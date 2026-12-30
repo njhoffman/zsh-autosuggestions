@@ -139,6 +139,13 @@ describe 'the histdb strategies' do
     expect(suggest('cat', '/none', 'histdb_frequent_any')).to eq('cat b')
   end
 
+  it 'ranks a command run more often here above a more recent one (histdb_recent_here)' do
+    add('cat a', '/w/proj', 1)
+    add('cat a', '/w/proj', 2)
+    add('cat c', '/w/proj', 3)
+    expect(suggest('cat', '/w/proj', 'histdb_recent_here')).to eq('cat a')
+  end
+
   it 'suggests nothing without zsh-histdb loaded' do
     add('git push', '/w', 1)
     expect(suggest('git', '/w', define_query: false)).to eq('')

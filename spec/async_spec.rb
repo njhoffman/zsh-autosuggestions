@@ -123,3 +123,26 @@ describe 'a suggestion that arrives while a widget reads keys (isearch)' do
     end
   end
 end
+
+# README: zsh 5.9 added zle -f nolast, so an async response no longer becomes
+# $LASTWIDGET; on 5.8 it does
+describe '$LASTWIDGET after an async response' do
+  let(:zsh_version) do
+    Gem::Version.new(`#{TerminalSession::ZSH_BIN} -fc 'print -r -- ${ZSH_VERSION%%-*}'`.strip)
+  end
+  let(:options) do
+    ['ZSH_AUTOSUGGEST_IGNORE_WIDGETS+=(show-last)', 'show-last() { zle -M "last=$LASTWIDGET" }',
+     'zle -N show-last', 'bindkey "^T" show-last']
+  end
+
+  it 'is the last widget the user ran from zsh 5.9 on, the response widget before' do
+    with_history('echo hello') do
+      session.send_string('e')
+      wait_for { session.content }.to eq('echo hello')
+      sleep 0.3
+      session.send_keys('C-t')
+      expected = zsh_version >= Gem::Version.new('5.9') ? 'last=self-insert' : 'last=autosuggest-suggest'
+      wait_for { session.content }.to eq("echo hello\n#{expected}")
+    end
+  end
+end

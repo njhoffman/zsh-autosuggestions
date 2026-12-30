@@ -151,3 +151,14 @@ describe 'ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME' do
     wait_for { session.content }.to eq('ls somedir_unique/')
   end
 end
+
+describe 'the completion strategy without compinit' do
+  let(:options) { ['ZSH_AUTOSUGGEST_STRATEGY=(completion history)'] }
+
+  it 'suggests nothing, so the next strategy answers' do
+    with_history('echo from-history') do
+      session.send_string('echo f')
+      wait_for { session.content }.to eq('echo from-history')
+    end
+  end
+end

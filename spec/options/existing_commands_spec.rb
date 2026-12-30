@@ -86,3 +86,17 @@ describe 'ZSH_AUTOSUGGEST_EXISTING_COMMANDS' do
     end
   end
 end
+
+describe 'ZSH_AUTOSUGGEST_EXISTING_COMMANDS with a suffix alias' do
+  let(:dir) { Dir.mktmpdir('zas-salias-').tap { |d| File.write(File.join(d, 'zasnotes.txt'), "x\n") } }
+  let(:options) { ['ZSH_AUTOSUGGEST_EXISTING_COMMANDS=1', 'alias -s txt=cat'] }
+  let(:after_sourcing) { -> { session.run_command("cd #{dir}") } }
+  after { FileUtils.rm_rf(dir) }
+
+  it 'keeps a line that runs a file through its suffix alias' do
+    with_history('zasnotes.txt', 'zasgone x') do
+      session.send_string('zas')
+      wait_for { session.content }.to eq('zasnotes.txt')
+    end
+  end
+end

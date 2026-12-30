@@ -134,3 +134,16 @@ describe 'ZSH_AUTOSUGGEST_EXISTING_PATHS with other strategies' do
     end
   end
 end
+
+describe 'ZSH_AUTOSUGGEST_EXISTING_PATHS with cd and CDPATH' do
+  let(:dir) { Dir.mktmpdir('zas-cdpath-').tap { |d| FileUtils.mkdir_p(File.join(d, 'base', 'zassub')) } }
+  let(:options) { ['ZSH_AUTOSUGGEST_EXISTING_PATHS=1', "cdpath=(#{dir}/base)"] }
+  after { FileUtils.rm_rf(dir) }
+
+  it 'keeps a cd to a directory found through CDPATH' do
+    with_history('cd zassub', 'cd zasgone') do
+      session.send_string('cd ')
+      wait_for { session.content }.to eq('cd zassub')
+    end
+  end
+end

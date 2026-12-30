@@ -142,7 +142,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     `widget_lists_spec.rb:107-108` (`not_to eq` against a capture with escapes). Add a sentinel keystroke whose
     effect proves the earlier keys ran. The setup waits in `spec_helper.rb:24-28` and `terminal_session.rb:62-66`
     time out silently: make them fail.
-- [ ] **Specs for untested behavior.** (p3) [test] (added 2026-12-29) The version check refusing zsh < 5.8; the 5.8
+- [x] **Specs for untested behavior.** (p3) [test] (added 2026-12-29) (done 2026-12-30 00:06) The version check refusing zsh < 5.8; the 5.8
     `$LASTWIDGET` note; the completion strategy without compinit; EXISTING_PATHS with `cd`/CDPATH; the suffix-alias
     case of EXISTING_COMMANDS; the recorder reloading after another shell trims the file; `autosuggest-execute`
     bound directly; histdb_recent_here where count beats recency.
