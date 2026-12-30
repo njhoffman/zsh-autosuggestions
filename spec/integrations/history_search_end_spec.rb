@@ -17,8 +17,7 @@ describe 'the history-beginning-search-*-end widgets' do
       wait_for { session.content(esc_seqs: true) }.to eq('ls foo bar')
       session.send_keys('C-p')
       wait_for { session.content(esc_seqs: true) }.to eq('ls foo')
-      session.sync
-      sleep 0.3
+      session.settle
       expect(session.content(esc_seqs: true)).to eq('ls foo')
     end
   end

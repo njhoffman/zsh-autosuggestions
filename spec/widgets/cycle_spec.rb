@@ -140,18 +140,15 @@ describe 'cycling with autosuggest-next' do
       wait_for { session.content }.to eq('echo two')
       session.send_keys('C-b')
       wait_for { session.content }.to eq('echo')
-      session.send_keys('C-n')
-      sleep 0.5
+      session.send_keys('C-n').settle
       expect(session.content).to eq('echo')
     end
   end
 
   it 'does nothing on a line that starts with a space' do
     with_history('echo one', 'echo two') do
-      session.send_string(' echo ')
-      sleep 0.5
-      session.send_keys('C-n')
-      sleep 0.5
+      session.send_string(' echo ').settle
+      session.send_keys('C-n').settle
       expect(session.content).to eq('echo')
     end
   end

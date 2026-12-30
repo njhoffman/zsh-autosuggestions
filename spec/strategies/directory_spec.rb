@@ -171,8 +171,7 @@ describe 'the command recorder' do
       expect(text.scan("\techo dup\n").size).to eq(1)
       expect(text).to include("\techo after\n")
       session.send_string('echo my')
-      session.sync
-      sleep 0.3
+      session.settle
       expect(session.content).to eq('echo my')
     end
   end
@@ -222,8 +221,7 @@ describe 'the command recorder' do
       wait_for { session.content }.to eq('echo replaced')
       session.send_keys('C-u')
       session.send_string('echo m')
-      session.sync
-      sleep 0.3
+      session.settle
       expect(session.content).to eq('echo m')
     end
   end

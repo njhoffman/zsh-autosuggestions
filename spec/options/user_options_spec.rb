@@ -126,8 +126,7 @@ describe 'with options that act on a false status' do
       with_history('echo hello world') do
         session.send_string('ec')
         wait_for { session.content }.to eq('echo hello world')
-        session.send_keys('C-a', 'C-x').sync
-        sleep 0.3
+        session.send_keys('C-a', 'C-x').settle
         expect(session.content).to eq('echo hello world')
       end
     end

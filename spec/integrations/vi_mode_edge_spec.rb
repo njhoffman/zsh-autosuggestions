@@ -52,8 +52,7 @@ describe 'vi mode edge cases' do
     with_history('ls .local/share/evolution') do
       session.send_string('ls .l')
       wait_for { session.content }.to eq('ls .local/share/evolution')
-      session.send_keys('escape', 'w')
-      sleep 0.3
+      session.send_keys('escape', 'w').settle
       expect(session.content).to eq('ls .local/share/evolution')
       run_buffer
       wait_for { session.content }.to match(%r{\nls \.local/?\z})

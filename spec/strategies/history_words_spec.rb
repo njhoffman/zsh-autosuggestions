@@ -39,12 +39,10 @@ describe 'the `history_words` strategy' do
       it 'suggests nothing after a blank or for a word no line holds' do
         with_history(*history) do
           session.send_string('ssh ')
-          session.sync
-          sleep 0.3
+          session.settle
           expect(session.content).to eq('ssh')
           session.send_string('zqx')
-          session.sync
-          sleep 0.3
+          session.settle
           expect(session.content).to eq('ssh zqx')
         end
       end
@@ -73,8 +71,7 @@ describe 'the `history_words` strategy' do
       with_history("git commit -m 'fix foobar'") do
         # The last key alone: the fetch is skipped while keys are pending. The
         # miss of a shorter prefix, cached by an earlier key, covers foo too.
-        session.send_string('grep fo').sync
-        sleep 0.3
+        session.send_string('grep fo').settle
         session.send_string('o')
         wait(5).for { sleep 0.3; session.send_keys('C-t').content }.to match(/\Agrep foo\nmiss=fo?o?\z/)
       end
@@ -113,8 +110,7 @@ describe 'the `history_words` strategy' do
         session.send_string('ssh prod-d')
         wait_for { session.content }.to eq('ssh prod-db-01.example.com:/tmp')
         session.send_keys('C-u').send_string('ping prod-d')
-        session.sync
-        sleep 0.3
+        session.settle
         expect(session.content).to eq('ping prod-d')
       end
     end

@@ -30,8 +30,7 @@ describe 'ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE with autosuggest-toggle' do
   it 'fetches nothing for a shorter buffer when toggled back on' do
     with_history('echo hello world') do
       session.send_string('e')
-      session.send_keys('C-t', 'C-t').sync
-      sleep 0.3
+      session.send_keys('C-t', 'C-t').settle
       expect(session.content).to eq('e')
       session.send_string('ch')
       wait_for { session.content }.to eq('echo hello world')

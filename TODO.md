@@ -102,7 +102,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
 
 ## Tests, docs and CI
 
-- [ ] **Some "nothing changed" checks still don't sync.** (p3) [test] (added 2026-12-30) `spec/widgets/cycle_spec.rb`
+- [x] **Some "nothing changed" checks still don't sync.** (p3) [test] (added 2026-12-30) (done 2026-12-30 06:04) `spec/widgets/cycle_spec.rb`
     (143-145, 151-155), `enable_spec.rb:23-25`, `integrations/leading_space_spec.rb:20-22`,
     `bracketed_paste_magic_spec.rb:37-39`, `vi_mode_edge_spec.rb:55-57`, `options/empty_buffer_spec.rb:63-65`. In
     async mode `sync` proves the keys ran, not that the response came: a sentinel that waits until

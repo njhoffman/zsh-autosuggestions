@@ -43,8 +43,7 @@ describe 'ZSH_AUTOSUGGEST_EMPTY_BUFFER' do
       it 'keeps the suggestion on Down at the empty line' do
         with_history('echo older', 'echo last') do
           wait_for { session.content }.to eq('echo last')
-          session.send_keys('Down').sync
-          sleep 0.3
+          session.send_keys('Down').settle
           expect(session.content).to eq('echo last')
         end
       end
@@ -60,8 +59,7 @@ describe 'ZSH_AUTOSUGGEST_EMPTY_BUFFER' do
       it 'runs nothing on Enter without accepting' do
         with_history('echo last') do
           wait_for { session.content }.to eq('echo last')
-          session.send_keys('enter')
-          sleep 0.5
+          session.send_keys('enter').settle
           expect(session.content).not_to include("\nlast")
         end
       end
@@ -70,8 +68,7 @@ describe 'ZSH_AUTOSUGGEST_EMPTY_BUFFER' do
         with_history('echo last') do
           session.run_command('bindkey "^T" autosuggest-clear').clear_screen
           wait_for { session.content }.to eq('bindkey "^T" autosuggest-clear')
-          session.send_keys('C-t').sync
-          sleep 0.3
+          session.send_keys('C-t').settle
           expect(session.content).to eq('')
         end
       end

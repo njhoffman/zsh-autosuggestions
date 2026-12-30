@@ -24,8 +24,7 @@ describe 'the `pipe` strategy' do
       it 'starts the typed command after the last real pipe, not a | in quotes' do
         with_history('cat f | yes please') do
           session.send_string('ls | grep "x|y')
-          session.sync
-          sleep 0.6
+          session.settle
           expect(session.content).to eq('ls | grep "x|y')
           session.send_string('" | y')
           wait_for { session.content }.to eq('ls | grep "x|y" | yes please')
@@ -35,16 +34,13 @@ describe 'the `pipe` strategy' do
       it 'suggests nothing after a ||, ; or & that follows the last pipe' do
         with_history('q | bar') do
           session.send_string('ls | grep foo || b')
-          session.sync
-          sleep 0.6
+          session.settle
           expect(session.content).to eq('ls | grep foo || b')
           session.send_keys('C-u').send_string('ls | grep foo & b')
-          session.sync
-          sleep 0.6
+          session.settle
           expect(session.content).to eq('ls | grep foo & b')
           session.send_keys('C-u').send_string('ls | grep foo; b')
-          session.sync
-          sleep 0.6
+          session.settle
           expect(session.content).to eq('ls | grep foo; b')
         end
       end
@@ -94,8 +90,7 @@ describe 'the `pipe` strategy' do
           wait_for { session.content }.to eq('ps aux | grep -i foo | wc -l')
           session.send_keys('C-u')
           session.send_string("echo '|' w")
-          session.sync
-          sleep 0.3
+          session.settle
           expect(session.content).to eq("echo '|' w")
         end
       end
@@ -105,8 +100,7 @@ describe 'the `pipe` strategy' do
           session.send_string('cat x | zz')
           sleep 0.3
           session.send_string('z')
-          session.sync
-          sleep 0.3
+          session.settle
           expect(session.content).to eq('cat x | zzz')
           session.send_keys('BSpace', 'BSpace', 'BSpace')
           session.send_string('w')

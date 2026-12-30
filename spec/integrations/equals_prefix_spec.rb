@@ -11,8 +11,7 @@ describe 'a buffer that starts with =' do
           session.send_string('=l')
           wait_for { session.content }.to eq('=ls -l')
           session.send_keys('C-u').send_string('=zz')
-          session.sync
-          sleep 0.3
+          session.settle
           expect(session.content).to eq('=zz')
           session.send_keys('C-u').send_string('y | =l')
           wait_for { session.content }.to eq('y | =ls')

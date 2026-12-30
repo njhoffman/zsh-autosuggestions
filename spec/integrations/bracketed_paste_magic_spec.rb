@@ -34,8 +34,7 @@ describe 'pasting using bracketed-paste-magic' do
         wait_for { session.content }.to eq('echo foo')
         session.paste_string('bar')
         wait_for { session.content }.to eq('echo bar')
-        session.send_keys('C-a') # Any cursor movement works
-        sleep 1
+        session.send_keys('C-a').settle # Any cursor movement works
         expect(session.content).to eq('echo bar')
       end
     end

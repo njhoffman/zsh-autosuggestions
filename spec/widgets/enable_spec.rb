@@ -20,8 +20,7 @@ describe 'the `autosuggest-enable` widget' do
   context 'invoked on an empty buffer' do
     it 'does not fetch a suggestion' do
       with_history('echo hello') do
-        session.send_keys('C-b')
-        sleep 1
+        session.send_keys('C-b').settle
         expect(session.content).to eq('')
       end
     end

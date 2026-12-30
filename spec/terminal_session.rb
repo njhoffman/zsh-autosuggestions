@@ -10,7 +10,9 @@ class TerminalSession
   # keymap to a key no terminal sends (see #sync). Its name starts with _, so
   # the plugin never wraps it.
   SENTINEL_KEY = %w[1b 5b 39 39 7e].freeze # ESC [ 9 9 ~
-  SENTINEL_SETUP = "_zas_sentinel() { print -rn . >>| $ZDOTDIR/.sentinel }; zle -N _zas_sentinel; " \
+  # It writes b while an async request is pending, else . (see #settle).
+  SENTINEL_SETUP = "_zas_sentinel() { print -rn ${${_ZSH_AUTOSUGGEST_ASYNC_FD-}:+b}${${_ZSH_AUTOSUGGEST_ASYNC_FD-}:-.} " \
+                   ">>| $ZDOTDIR/.sentinel }; zle -N _zas_sentinel; " \
                    "for m in emacs viins vicmd; do bindkey -M $m '\\e[99~' _zas_sentinel; done; unset m"
 
   def initialize(opts = {})
@@ -82,6 +84,20 @@ class TerminalSession
       sleep 0.1
     end
     raise 'the sentinel key was not handled within 5 s'
+  end
+
+  # Wait until zle has handled every key sent and no async request is
+  # pending, so a check that nothing changed can't pass on an answer still to
+  # come. The polls are spaced: zle runs the response handler only when no
+  # key is waiting.
+  def settle
+    25.times do
+      sync
+      return self if File.read(File.join(@state_dir, '.sentinel'))[-1] == '.'
+
+      sleep 0.2
+    end
+    raise 'an async request was still pending after 5 s'
   end
 
   # Clear the screen and wait until the prompt is on the top row (its line

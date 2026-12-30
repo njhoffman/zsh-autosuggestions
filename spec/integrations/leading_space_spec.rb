@@ -17,8 +17,7 @@ describe 'a command line that starts with whitespace' do
       session.clear_screen
       with_history(' echo secret') do
         session.send_string(' ec')
-        session.send_keys('C-t')
-        sleep 1
+        session.send_keys('C-t').settle
         expect(session.content).to eq('ec') # content strips the leading space
       end
     end

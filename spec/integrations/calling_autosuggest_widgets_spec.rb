@@ -14,8 +14,7 @@ describe 'a widget that calls autosuggest-clear' do
         session.send_string('echo h')
         wait_for { session.content }.to eq('echo hello')
         session.send_keys('C-t')
-        session.sync
-        sleep 0.3
+        session.settle
         expect(session.content).to eq('echo hello')
       end
     end
