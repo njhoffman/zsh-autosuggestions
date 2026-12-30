@@ -35,8 +35,8 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
   what they share, not the first of them.
 
 ### Fixed
-- Holding Enter no longer prints blank lines between prompts (#821). Fixed since 0.12.0, which re-binds widgets only
-  when they change: the re-bind at every prompt caused it, as a test in xterm confirmed.
+- Holding Enter printing blank lines between prompts (#821) was already fixed in 0.12.0, which re-binds widgets only
+  when they change: the re-bind at every prompt caused it, as a test in xterm confirmed. Noted here for searches.
 
 ## [0.21.0] - 2026-12-12
 

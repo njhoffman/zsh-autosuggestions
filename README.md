@@ -31,7 +31,7 @@ A command line that starts with a space gets no suggestion: the space marks a co
 
 ## Configuration
 
-You may want to override the default global config variables. Default values of these variables can be found [here](src/config.zsh), except `ZSH_AUTOSUGGEST_USE_ASYNC`, which [src/start.zsh](src/start.zsh) sets when the plugin is sourced (see [Asynchronous Mode](#asynchronous-mode)).
+You may want to override the default global config variables. Default values of these variables can be found [here](src/config.zsh), except `ZSH_AUTOSUGGEST_USE_ASYNC`, which [src/start.zsh](src/start.zsh) sets when the plugin is sourced (see [Asynchronous Mode](#asynchronous-mode)), and those of `ZSH_AUTOSUGGEST_RECORDER_SIZE`, `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS` and `ZSH_AUTOSUGGEST_COMMON_PREFIX`'s count, which their own sections give.
 
 **Note:** If you are using Oh My Zsh, you can put this configuration in a file in the `$ZSH_CUSTOM` directory. See their comments on [overriding internals](https://github.com/ohmyzsh/ohmyzsh/wiki/Customization#overriding-internals).
 
@@ -136,11 +136,11 @@ With or without this option, a line the prompt starts with (from `push-line` or 
 
 ### Suggesting only paths that exist
 
-Set `ZSH_AUTOSUGGEST_EXISTING_PATHS` (to any value) to skip suggestions whose last word is a path that no longer exists, relative to the current directory (and through `CDPATH` for `cd`). Only the last command of a list or pipeline is checked (`cd /tmp && ls` checks `ls`). A word counts as a path when it starts with `/`, `~` or `.`, when it holds a `/` and its first part exists (so a branch name like `origin/main` doesn't), or when it is the argument of `cd` or `pushd`. Trailing redirections are skipped (`ls ./x 2>/dev/null` checks `./x`). Words that can't be checked are kept: parameters (`$HOME/x`), globs, brace expansions, URLs, git ranges such as `..origin/main`, `cd -` and `cd +1`, `~user`. A path the command itself creates (`cp a ./new`) counts as missing once it's gone. `history` and `match_prev_cmd` then fall back to an older match (among the 200 most recent, or `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS` for `match_prev_cmd`), and the `histdb_*` strategies to the next of their 20 best rows; other strategies give way to the next one. `completion` is not checked.
+Set `ZSH_AUTOSUGGEST_EXISTING_PATHS` (to any value) to skip suggestions whose last word is a path that no longer exists, relative to the current directory (and through `CDPATH` for `cd`). Only the last command of a list or pipeline is checked (`cd /tmp && ls` checks `ls`). A word counts as a path when it starts with `/`, `~` or `.`, when it holds a `/` and its first part exists (so a branch name like `origin/main` doesn't), or when it is the argument of `cd` or `pushd`. Trailing redirections are skipped (`ls ./x 2>/dev/null` checks `./x`). Words that can't be checked are kept: parameters (`$HOME/x`), globs, brace expansions, URLs, git ranges such as `..origin/main`, `cd -` and `cd +1`, `~user`. A path the command itself creates (`cp a ./new`) counts as missing once it's gone. `history` and `match_prev_cmd` then fall back to an older match (among the 200 most recent, or `ZSH_AUTOSUGGEST_MATCH_PREV_MAX_CMDS` for `match_prev_cmd`), `directory` to an older match among its 200 most recent, `pipe` to an older entry (the 128 newest one by one, then 200 more), and the `histdb_*` strategies to the next of their 20 best rows; other strategies give way to the next one. `completion` is not checked.
 
 ### Suggesting only commands that exist
 
-Set `ZSH_AUTOSUGGEST_EXISTING_COMMANDS` (to any value) to skip suggestions that run a command that no longer exists: each command of a list or pipeline is checked (`ls | zasgone` is skipped), past assignments, precommand modifiers and the wrappers `sudo`, `doas`, `env`, `nice`, `nohup` and `time`. A command exists when it is an alias, function, builtin or reserved word, an executable in `$PATH` (checked on disk, so a removed command zsh still has hashed counts as gone), a path to an executable, a directory with `AUTO_CD`, or a file with a suffix alias. Words with parameters, substitutions or globs are kept. Suggestions fall back as with `ZSH_AUTOSUGGEST_EXISTING_PATHS`, and `completion` is not checked. A line costs well under 0.1 ms.
+Set `ZSH_AUTOSUGGEST_EXISTING_COMMANDS` (to any value) to skip suggestions that run a command that no longer exists: each command of a list or pipeline is checked (`ls | zasgone` is skipped), past assignments, precommand modifiers and the wrappers `sudo`, `doas`, `env`, `nice`, `nohup` and `time`. A command exists when it is an alias, function, builtin or reserved word, an executable in `$PATH` (checked on disk, so a removed command zsh still has hashed counts as gone), a path to an executable, a directory with `AUTO_CD`, or a file with a suffix alias. Words with parameters, substitutions or globs are kept. Suggestions fall back as with `ZSH_AUTOSUGGEST_EXISTING_PATHS`, and `completion` is not checked. A line costs 0.1 to 0.5 ms (more commands and a longer `$PATH` cost more).
 
 ### Recording directories and exit status
 
@@ -280,7 +280,7 @@ Pull requests are welcome! If you send a pull request, please:
 
 Tests are written in ruby using the [`rspec`](http://rspec.info/) framework. They use [`tmux`](https://tmux.github.io/) to drive a pseudoterminal, sending simulated keystrokes and making assertions on the terminal content.
 
-Test files live in `spec/`. To run the tests, run `make test` (Ruby 3.3 and tmux are required; the first run installs the gems into `vendor/bundle`). To run a specific test, run `TESTS=spec/some_spec.rb make test`. You can also specify a `zsh` binary to use by setting the `TEST_ZSH_BIN` environment variable (ex: `TEST_ZSH_BIN=/bin/zsh make test`).
+Test files live in `spec/`. To run the tests, run `make test` (Ruby 3.3, tmux and sqlite3 are required; the first run installs the gems into `vendor/bundle` and fetches the plugins the interop specs load into `vendor/plugins`, so it needs the network). With [just](https://github.com/casey/just) installed, `just` lists the tasks: `just test`, `just lint`, `just test-zsh VERSION`. Interop specs whose plugin is missing are skipped; set `REQUIRE_PLUGINS=1` (as CI does) to fail them instead. To run a specific test, run `TESTS=spec/some_spec.rb make test`. You can also specify a `zsh` binary to use by setting the `TEST_ZSH_BIN` environment variable (ex: `TEST_ZSH_BIN=/bin/zsh make test`).
 
 It's possible to run the tests for any supported version of zsh in a Docker image by building an image from the provided Dockerfile. To build the docker image for a specific version of zsh (where `<version>` below is substituted with the contents of a line from the [`ZSH_VERSIONS`](ZSH_VERSIONS) file), run:
 
@@ -291,8 +291,10 @@ docker build --build-arg TEST_ZSH_VERSION=<version> -t zsh-autosuggestions-test 
 After building the image, run the tests via:
 
 ```sh
-docker run -it -v $PWD:/zsh-autosuggestions zsh-autosuggestions-test make test
+docker run -it --user "$(id -u):$(id -g)" -e HOME=/tmp -v $PWD:/zsh-autosuggestions zsh-autosuggestions-test make test
 ```
+
+Running as your own user keeps the files it writes in `vendor/` yours. `just test-zsh VERSION` builds the image and runs the tests this way.
 
 
 ## License

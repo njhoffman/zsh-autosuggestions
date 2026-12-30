@@ -151,7 +151,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
 - [x] **CHANGELOG [0.8.0] compare link is a 404.** (p2) [docs] (added 2026-12-29) (done 2026-12-29 23:53) `compare/zsh-users:v0.7.1...v0.8.0`
     fails because GitHub does not treat the repo as a fork. Compare from the v0.7.1 commit instead:
     `compare/e52ee8ca55bcc56a17c828767a3f98f22a68d4eb...v0.8.0` (checked: 7 ahead).
-- [ ] **Docs corrections.** (p3) [docs] (added 2026-12-29)
+- [x] **Docs corrections.** (p3) [docs] (added 2026-12-29) (done 2026-12-29 23:53)
     README.md:34 says defaults live in `src/config.zsh` except USE_ASYNC; RECORDER_SIZE, MATCH_PREV_MAX_CMDS and the
     COMMON_PREFIX count live in their own files. README.md:155 omits `directory` and `pipe` from the strategies that
     fall back past rejected matches. The EXISTING_COMMANDS cost ("well under 0.1 ms") measured 0.2 to 1.4 ms per line:
@@ -538,7 +538,7 @@ neighbouring plugins.
     the directory strategy with CASE_INSENSITIVE and HISTORY_IGNORE.
 - [x] **CI hardening.** (p3) [ci] (added 2026-12-12) (done 2026-12-12 09:36) The ruby:3.3-alpine base stays floating: a pinned digest would need updating by hand for security fixes. `fail-fast: false` so one zsh failing doesn't hide the others;
     `timeout-minutes` and `permissions: contents: read`; `install_test_zsh.sh` curls api.github.com without `-f` (a
-    rate limit reaches tar as "not in gzip format"; use `-fsSL` and codeload, with a checksum); the floating
+    rate limit reaches tar as "not in gzip format"; use `-fsSL` and codeload, with retries; no checksum, since `master` has none to check); the floating
     `ruby:3.3-alpine` base and unpinned apk packages drift under a cache key that doesn't change; running `make test`
     in the image leaves root-owned files in vendor/plugins on the host (run as the host uid); shellcheck and
     `ruby -c` in `just lint`.
