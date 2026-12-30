@@ -122,7 +122,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
     sits above `ZSH_AUTOSUGGEST_COMPLETION_TIMEOUT`. `src/strategies/pipe.zsh:5-6`: a tail also ends at `&`, and starts
     at the last real pipe. `justfile`: multi-line and misplaced recipe comments, so `just --list` shows `lint` without
     one and others with only their second line. CI's `determine-versions` job has no `timeout-minutes`.
-- [ ] **check-changelog: fail when src changed since the last tag and [Unreleased] is empty.** (p3) [ci]
+- [x] **check-changelog: fail when src changed since the last tag and [Unreleased] is empty.** (p3) [ci]
     (added 2026-12-30) Optional; the release check only covers `VERSION`'s section.
 
 ## Completed

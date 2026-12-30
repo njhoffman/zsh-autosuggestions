@@ -35,6 +35,7 @@ check-built:
     make -s -B PLUGIN_TARGET="$tmp" "$tmp"
     cmp -s "$tmp" zsh-autosuggestions.zsh || { echo "zsh-autosuggestions.zsh is out of date: run make (and commit it)" >&2; exit 1; }
 
+# Also fails when the plugin changed since VERSION's tag and [Unreleased] is empty (skipped without the tag)
 # Fail when VERSION has no CHANGELOG.md section or compare link
 check-changelog:
     #!/usr/bin/env bash
@@ -42,6 +43,10 @@ check-changelog:
     v=$(sed 's/^v//' VERSION)
     grep -q "^## \[$v\] - " CHANGELOG.md || { echo "CHANGELOG.md has no ## [$v] section for VERSION" >&2; exit 1; }
     grep -q "^\[$v\]: .*\.\.\.v$v$" CHANGELOG.md || { echo "CHANGELOG.md has no [$v]: compare link" >&2; exit 1; }
+    if git rev-parse -q --verify "refs/tags/v$v" >/dev/null && ! git diff --quiet "v$v" -- src zsh-autosuggestions.plugin.zsh; then
+        awk '/^## \[Unreleased\]/ { on = 1; next } /^## \[/ { on = 0 } on && NF' CHANGELOG.md | grep -q . ||
+            { echo "src/ changed since v$v, but CHANGELOG.md's [Unreleased] is empty" >&2; exit 1; }
+    fi
 
 # Parse every zsh and Ruby file, shellcheck the scripts, check the built file and CHANGELOG
 lint: check-built check-changelog
