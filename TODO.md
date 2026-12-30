@@ -112,7 +112,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
 - [x] **The cancel spec half tests what it claims.** (p3) [test] (added 2026-12-30) (done 2026-12-30 05:52) `spec/async_spec.rb:184-189`:
     after `b`, the wait for one sleeper passes on the first request's before `b` is handled (sync first, or check the
     pid changed); the default MONITOR path has no spec.
-- [ ] **history_words and pipe spec gaps.** (p3) [test] (added 2026-12-30) history_words: the fallback past the 128
+- [x] **history_words and pipe spec gaps.** (p3) [test] (added 2026-12-30) (done 2026-12-30 05:53) history_words: the fallback past the 128
     newest (`with_history(..., size:)`), the sync miss cache, SKIP_FAILED. `pipe_spec.rb:35` is named for `;` too but
     tests `||` and `&`.
 - [x] **Completion timeout docs.** (p3) [docs] (added 2026-12-30) (done 2026-12-30 05:44) The paragraph sits under "Completion pseudo-terminal

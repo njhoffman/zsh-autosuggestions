@@ -1,3 +1,6 @@
+require 'fileutils'
+require 'tmpdir'
+
 describe 'the `history_words` strategy' do
   let(:history) { ['scp f prod-db-01.example.com:/tmp', 'echo "two words" prod-web', 'ls'] }
 
@@ -114,6 +117,33 @@ describe 'the `history_words` strategy' do
         sleep 0.3
         expect(session.content).to eq('ping prod-d')
       end
+    end
+  end
+
+  context 'with the word only past the 128 newest lines' do
+    let(:options) { ['ZSH_AUTOSUGGEST_STRATEGY=history_words'] }
+
+    it 'finds it further back' do
+      with_history('scp f old-host-07:/srv', *Array.new(200) { |n| "echo filler #{n}" }, size: 400) do
+        session.send_string('ssh old-h')
+        wait_for { session.content }.to eq('ssh old-host-07:/srv')
+      end
+    end
+  end
+
+  context 'with ZSH_AUTOSUGGEST_SKIP_FAILED' do
+    let(:dir) { Dir.mktmpdir }
+    let(:options) do
+      ["HISTFILE=#{dir}/hist", "ZSH_AUTOSUGGEST_RECORDER_FILE=#{dir}/commands", 'ZSH_AUTOSUGGEST_SKIP_FAILED=1',
+       'ZSH_AUTOSUGGEST_STRATEGY=history_words']
+    end
+
+    after { FileUtils.rm_rf(dir) }
+
+    it 'skips a word whose line with it failed last time' do
+      session.run_command(': zasw-good').run_command('ls zasw-bad').clear_screen
+      session.send_string('ls zasw-')
+      wait_for { session.content }.to eq('ls zasw-good')
     end
   end
 end

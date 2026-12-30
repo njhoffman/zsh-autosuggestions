@@ -42,6 +42,10 @@ describe 'the `pipe` strategy' do
           session.sync
           sleep 0.6
           expect(session.content).to eq('ls | grep foo & b')
+          session.send_keys('C-u').send_string('ls | grep foo; b')
+          session.sync
+          sleep 0.6
+          expect(session.content).to eq('ls | grep foo; b')
         end
       end
 
