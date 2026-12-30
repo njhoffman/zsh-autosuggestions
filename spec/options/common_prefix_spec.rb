@@ -40,6 +40,16 @@ describe 'ZSH_AUTOSUGGEST_COMMON_PREFIX' do
         end
       end
 
+      it 'suggests the newest match after a partial accept of the whole shared part' do
+        with_history(*history) do
+          session.send_string('git c')
+          wait_for { session.content }.to eq("git checkout -b '")
+          session.send_keys('M-f', 'M-f')
+          wait_for { session.cursor }.to eq([17, 0])
+          wait_for { session.content }.to eq("git checkout -b 'another-z'")
+        end
+      end
+
       it 'suggests a single match whole' do
         with_history(*history) do
           session.send_string('l')

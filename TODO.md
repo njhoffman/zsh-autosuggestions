@@ -45,7 +45,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     Repro: files `d/file1.txt`, `d/file2.txt`, history `cat ./d/file1.txt` and `cat ./d/file2.txt`: `cat ` suggests
     `cat ./d/file`, and nothing once `EXISTING_PATHS=1`. Each full match already passed the check, so skip the re-check
     for a shared-part result (mark it in `_zsh_autosuggest_history_common`).
-- [ ] **COMMON_PREFIX: a partial accept of the whole shared part does not refetch.** (p3) [bug] (added 2026-12-29)
+- [x] **COMMON_PREFIX: a partial accept of the whole shared part does not refetch.** (p3) [bug] (added 2026-12-29) (done 2026-12-30 03:11)
     `_zsh_autosuggest_partial_accept` lacks the refetch that 0.21.0 added to accept and to typing. Repro: history
     `: checkout -b 'branch-x'` and `: checkout -b 'fix-y'`, type `: c`, `M-f M-f`: no suggestion, though the README
     says the newest match follows once the shared part is accepted.

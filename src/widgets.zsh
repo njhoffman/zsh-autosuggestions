@@ -415,6 +415,13 @@ _zsh_autosuggest_partial_accept() {
 
 		# Clip the buffer at the cursor
 		BUFFER="${BUFFER[1,$cursor_loc]}"
+
+		# The whole suggestion was accepted: it may have been the shared part
+		# of longer matches (ZSH_AUTOSUGGEST_COMMON_PREFIX), so suggest the rest
+		if (( ${+ZSH_AUTOSUGGEST_COMMON_PREFIX} && ! ${+_ZSH_AUTOSUGGEST_DISABLED} )) &&
+			! _zsh_autosuggest_showing && _zsh_autosuggest_fetchable; then
+			_zsh_autosuggest_fetch
+		fi
 	else
 		# Restore the original buffer and suggestion
 		BUFFER="$original_buffer"
