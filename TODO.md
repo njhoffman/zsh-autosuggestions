@@ -159,7 +159,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     `REQUIRE_PLUGINS` or sqlite3. CLAUDE.md's lint line omits `check-src`, `ruby -c` and shellcheck. The ticked
     "CI hardening" item claims a checksum `install_test_zsh.sh` does not verify: add one or fix the wording.
     The 0.22.0 section lists #821, fixed in 0.12.0: reword it as a note.
-- [ ] **Source comments out of date.** (p3) [cleanup] (added 2026-12-29) `src/start.zsh:23-27` still says widgets are
+- [x] **Source comments out of date.** (p3) [cleanup] (added 2026-12-29) (done 2026-12-29 23:53) `src/start.zsh:23-27` still says widgets are
     re-bound on every precmd (only when the fingerprint changes, since 0.12.0). `src/fetch.zsh:102-106` puts
     `_zsh_autosuggest_usable`'s comment above `_zsh_autosuggest_commands_exist`.
 - [ ] **Spec housekeeping.** (p3) [cleanup] (added 2026-12-29) Rename `review_fixes_spec.rb`,

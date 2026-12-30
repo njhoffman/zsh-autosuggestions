@@ -163,9 +163,6 @@ _zsh_autosuggest_prefix_words() {
 	fi
 }
 
-# True if command line $1 may be suggested: its paths exist
-# (ZSH_AUTOSUGGEST_EXISTING_PATHS) and its last recorded run did not fail
-# (ZSH_AUTOSUGGEST_SKIP_FAILED)
 # Succeeds unless ZSH_AUTOSUGGEST_EXISTING_COMMANDS is set and a command of
 # $1 (each of a list or pipeline, past assignments and wrappers) is gone
 _zsh_autosuggest_commands_exist() {
@@ -222,6 +219,10 @@ _zsh_autosuggest_commands_exist() {
 	return 0
 }
 
+# True if command line $1 may be suggested: its commands exist
+# (ZSH_AUTOSUGGEST_EXISTING_COMMANDS), its paths exist
+# (ZSH_AUTOSUGGEST_EXISTING_PATHS) and its last recorded run did not fail
+# (ZSH_AUTOSUGGEST_SKIP_FAILED)
 _zsh_autosuggest_usable() {
 	_zsh_autosuggest_commands_exist "$1" || return 1
 	_zsh_autosuggest_paths_exist "$1" || return 1

@@ -1881,9 +1881,6 @@ _zsh_autosuggest_prefix_words() {
 	fi
 }
 
-# True if command line $1 may be suggested: its paths exist
-# (ZSH_AUTOSUGGEST_EXISTING_PATHS) and its last recorded run did not fail
-# (ZSH_AUTOSUGGEST_SKIP_FAILED)
 # Succeeds unless ZSH_AUTOSUGGEST_EXISTING_COMMANDS is set and a command of
 # $1 (each of a list or pipeline, past assignments and wrappers) is gone
 _zsh_autosuggest_commands_exist() {
@@ -1940,6 +1937,10 @@ _zsh_autosuggest_commands_exist() {
 	return 0
 }
 
+# True if command line $1 may be suggested: its commands exist
+# (ZSH_AUTOSUGGEST_EXISTING_COMMANDS), its paths exist
+# (ZSH_AUTOSUGGEST_EXISTING_PATHS) and its last recorded run did not fail
+# (ZSH_AUTOSUGGEST_SKIP_FAILED)
 _zsh_autosuggest_usable() {
 	_zsh_autosuggest_commands_exist "$1" || return 1
 	_zsh_autosuggest_paths_exist "$1" || return 1
@@ -2210,11 +2211,12 @@ _zsh_autosuggest_bind_fingerprint() {
 _zsh_autosuggest_start() {
 	emulate -L zsh +o xtrace
 
-	# By default we re-bind widgets on every precmd to ensure we wrap other
-	# wrappers. Specifically, highlighting breaks if our widgets are wrapped by
-	# zsh-syntax-highlighting widgets. This also allows modifications to the
-	# widget list variables to take effect on the next precmd. Users who bind
-	# by hand can set ZSH_AUTOSUGGEST_MANUAL_REBIND to disable it.
+	# By default this runs on every precmd and re-binds the widgets when they
+	# or the widget lists changed since the last bind (see the fingerprint
+	# above), to wrap other wrappers: highlighting breaks if our widgets are
+	# wrapped by zsh-syntax-highlighting's, and changes to the widget list
+	# variables take effect on the next precmd. Users who bind by hand can set
+	# ZSH_AUTOSUGGEST_MANUAL_REBIND to disable it.
 	if (( ${+ZSH_AUTOSUGGEST_MANUAL_REBIND} )); then
 		add-zsh-hook -d precmd _zsh_autosuggest_start
 	fi
