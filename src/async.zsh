@@ -23,8 +23,7 @@ _zsh_autosuggest_async_cancel() {
 		fi
 	fi
 
-	_ZSH_AUTOSUGGEST_ASYNC_FD=
-	_ZSH_AUTOSUGGEST_CHILD_PID=
+	typeset -g _ZSH_AUTOSUGGEST_ASYNC_FD= _ZSH_AUTOSUGGEST_CHILD_PID=
 }
 
 _zsh_autosuggest_async_request() {
@@ -57,7 +56,7 @@ _zsh_autosuggest_async_request() {
 	# cancelling, to also stop any processes the suggestion strategy forked;
 	# later zsh keeps the child in the shell's group (cancel falls back).
 	if [[ -o MONITOR ]]; then
-		_ZSH_AUTOSUGGEST_CHILD_PID=${_ZSH_AUTOSUGGEST_CHILD_PID:+-$_ZSH_AUTOSUGGEST_CHILD_PID}
+		typeset -g _ZSH_AUTOSUGGEST_CHILD_PID=${_ZSH_AUTOSUGGEST_CHILD_PID:+-$_ZSH_AUTOSUGGEST_CHILD_PID}
 	fi
 
 	# When the fd is readable, call the response handler
@@ -69,16 +68,15 @@ _zsh_autosuggest_async_request() {
 # output. sysread (zsh/system, loaded for $sysparams) reads the pipe without
 # touching the terminal. (From the samhvw8 fork.)
 _zsh_autosuggest_async_read_pid() {
+	local pid= char
 	if (( ! ${+builtins[sysread]} )); then
-		builtin read -r _ZSH_AUTOSUGGEST_CHILD_PID <&$_ZSH_AUTOSUGGEST_ASYNC_FD
-		return
+		builtin read -r pid <&$_ZSH_AUTOSUGGEST_ASYNC_FD
+	else
+		while sysread -s 1 -i $_ZSH_AUTOSUGGEST_ASYNC_FD char && [[ $char != $'\n' ]]; do
+			pid+=$char
+		done
 	fi
-
-	local char
-	_ZSH_AUTOSUGGEST_CHILD_PID=
-	while sysread -s 1 -i $_ZSH_AUTOSUGGEST_ASYNC_FD char && [[ $char != $'\n' ]]; do
-		_ZSH_AUTOSUGGEST_CHILD_PID+=$char
-	done
+	typeset -g _ZSH_AUTOSUGGEST_CHILD_PID=$pid
 }
 
 # REPLY: everything left to read from fd $1
@@ -132,7 +130,6 @@ _zsh_autosuggest_async_response() {
 
 	# Forget the request, unless a newer one has replaced it meanwhile
 	if [[ $1 == $_ZSH_AUTOSUGGEST_ASYNC_FD ]]; then
-		_ZSH_AUTOSUGGEST_ASYNC_FD=
-		_ZSH_AUTOSUGGEST_CHILD_PID=
+		typeset -g _ZSH_AUTOSUGGEST_ASYNC_FD= _ZSH_AUTOSUGGEST_CHILD_PID=
 	fi
 }

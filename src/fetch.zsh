@@ -316,17 +316,17 @@ _zsh_autosuggest_fetch_suggestion() {
 		_zsh_autosuggest_strategy_$strategy "$1"
 
 		# Ensure the suggestion matches the prefix
-		_zsh_autosuggest_starts_with "$suggestion" "$1" || suggestion=
+		_zsh_autosuggest_starts_with "$suggestion" "$1" || typeset -g suggestion=
 
 		# Drop one naming a missing path or command (ZSH_AUTOSUGGEST_EXISTING_*) or
 		# one that failed (ZSH_AUTOSUGGEST_SKIP_FAILED); completion offers
 		# only what exists
 		[[ $strategy != completion && -z $_zsh_autosuggest_suggestion_checked ]] &&
-			! _zsh_autosuggest_usable "$suggestion" && suggestion=
+			! _zsh_autosuggest_usable "$suggestion" && typeset -g suggestion=
 
 		# Break once we've found a valid suggestion
 		if [[ -n "$suggestion" ]]; then
-			suggestion_strategy=$strategy
+			typeset -g suggestion_strategy=$strategy
 			break
 		fi
 	done

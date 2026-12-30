@@ -28,8 +28,8 @@ _zsh_autosuggest_recorder_wanted() {
 # REPLY: $1 as it is stored (newlines and tabs as \x1e for a directory,
 # newlines only for a command, $2 = dir)
 _zsh_autosuggest_recorder_encode() {
-	REPLY=${1//$'\n'/$_ZSH_AUTOSUGGEST_RS}
-	[[ -n $2 ]] && REPLY=${REPLY//$'\t'/$_ZSH_AUTOSUGGEST_RS}
+	typeset -g REPLY=${1//$'\n'/$_ZSH_AUTOSUGGEST_RS}
+	[[ -n $2 ]] && typeset -g REPLY=${REPLY//$'\t'/$_ZSH_AUTOSUGGEST_RS}
 	return 0
 }
 

@@ -878,8 +878,8 @@ _zsh_autosuggest_recorder_wanted() {
 # REPLY: $1 as it is stored (newlines and tabs as \x1e for a directory,
 # newlines only for a command, $2 = dir)
 _zsh_autosuggest_recorder_encode() {
-	REPLY=${1//$'\n'/$_ZSH_AUTOSUGGEST_RS}
-	[[ -n $2 ]] && REPLY=${REPLY//$'\t'/$_ZSH_AUTOSUGGEST_RS}
+	typeset -g REPLY=${1//$'\n'/$_ZSH_AUTOSUGGEST_RS}
+	[[ -n $2 ]] && typeset -g REPLY=${REPLY//$'\t'/$_ZSH_AUTOSUGGEST_RS}
 	return 0
 }
 
@@ -2034,17 +2034,17 @@ _zsh_autosuggest_fetch_suggestion() {
 		_zsh_autosuggest_strategy_$strategy "$1"
 
 		# Ensure the suggestion matches the prefix
-		_zsh_autosuggest_starts_with "$suggestion" "$1" || suggestion=
+		_zsh_autosuggest_starts_with "$suggestion" "$1" || typeset -g suggestion=
 
 		# Drop one naming a missing path or command (ZSH_AUTOSUGGEST_EXISTING_*) or
 		# one that failed (ZSH_AUTOSUGGEST_SKIP_FAILED); completion offers
 		# only what exists
 		[[ $strategy != completion && -z $_zsh_autosuggest_suggestion_checked ]] &&
-			! _zsh_autosuggest_usable "$suggestion" && suggestion=
+			! _zsh_autosuggest_usable "$suggestion" && typeset -g suggestion=
 
 		# Break once we've found a valid suggestion
 		if [[ -n "$suggestion" ]]; then
-			suggestion_strategy=$strategy
+			typeset -g suggestion_strategy=$strategy
 			break
 		fi
 	done
@@ -2074,8 +2074,7 @@ _zsh_autosuggest_async_cancel() {
 		fi
 	fi
 
-	_ZSH_AUTOSUGGEST_ASYNC_FD=
-	_ZSH_AUTOSUGGEST_CHILD_PID=
+	typeset -g _ZSH_AUTOSUGGEST_ASYNC_FD= _ZSH_AUTOSUGGEST_CHILD_PID=
 }
 
 _zsh_autosuggest_async_request() {
@@ -2108,7 +2107,7 @@ _zsh_autosuggest_async_request() {
 	# cancelling, to also stop any processes the suggestion strategy forked;
 	# later zsh keeps the child in the shell's group (cancel falls back).
 	if [[ -o MONITOR ]]; then
-		_ZSH_AUTOSUGGEST_CHILD_PID=${_ZSH_AUTOSUGGEST_CHILD_PID:+-$_ZSH_AUTOSUGGEST_CHILD_PID}
+		typeset -g _ZSH_AUTOSUGGEST_CHILD_PID=${_ZSH_AUTOSUGGEST_CHILD_PID:+-$_ZSH_AUTOSUGGEST_CHILD_PID}
 	fi
 
 	# When the fd is readable, call the response handler
@@ -2120,16 +2119,15 @@ _zsh_autosuggest_async_request() {
 # output. sysread (zsh/system, loaded for $sysparams) reads the pipe without
 # touching the terminal. (From the samhvw8 fork.)
 _zsh_autosuggest_async_read_pid() {
+	local pid= char
 	if (( ! ${+builtins[sysread]} )); then
-		builtin read -r _ZSH_AUTOSUGGEST_CHILD_PID <&$_ZSH_AUTOSUGGEST_ASYNC_FD
-		return
+		builtin read -r pid <&$_ZSH_AUTOSUGGEST_ASYNC_FD
+	else
+		while sysread -s 1 -i $_ZSH_AUTOSUGGEST_ASYNC_FD char && [[ $char != $'\n' ]]; do
+			pid+=$char
+		done
 	fi
-
-	local char
-	_ZSH_AUTOSUGGEST_CHILD_PID=
-	while sysread -s 1 -i $_ZSH_AUTOSUGGEST_ASYNC_FD char && [[ $char != $'\n' ]]; do
-		_ZSH_AUTOSUGGEST_CHILD_PID+=$char
-	done
+	typeset -g _ZSH_AUTOSUGGEST_CHILD_PID=$pid
 }
 
 # REPLY: everything left to read from fd $1
@@ -2183,8 +2181,7 @@ _zsh_autosuggest_async_response() {
 
 	# Forget the request, unless a newer one has replaced it meanwhile
 	if [[ $1 == $_ZSH_AUTOSUGGEST_ASYNC_FD ]]; then
-		_ZSH_AUTOSUGGEST_ASYNC_FD=
-		_ZSH_AUTOSUGGEST_CHILD_PID=
+		typeset -g _ZSH_AUTOSUGGEST_ASYNC_FD= _ZSH_AUTOSUGGEST_CHILD_PID=
 	fi
 }
 

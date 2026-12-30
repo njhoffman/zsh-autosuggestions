@@ -65,7 +65,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     and `list-choices` (vi). Repro: `setopt ignore_eof`, ^D on an empty line: "do you wish to see all 7790
     possibilities". `ZSH_AUTOSUGGEST_IGNORE_WIDGETS+=(delete-char-or-list)` restores it. Add both to the default
     ignore list (neither changes the buffer with the cursor at the end), or special-case the empty buffer.
-- [ ] **WARN_NESTED_VAR prints warnings into the line while typing.** (p3) [compat] (added 2026-12-29)
+- [x] **WARN_NESTED_VAR prints warnings into the line while typing.** (p3) [compat] (added 2026-12-29) (done 2026-12-30 02:57)
     13 warnings per typing sequence in async mode, 2 in sync, e.g. `scalar parameter _ZSH_AUTOSUGGEST_ASYNC_FD set in
     enclosing scope in function _zsh_autosuggest_async_cancel`. Use `typeset -g` for the globals set in
     `src/async.zsh` and for `suggestion` / `suggestion_strategy` in `_zsh_autosuggest_fetch_suggestion`.
