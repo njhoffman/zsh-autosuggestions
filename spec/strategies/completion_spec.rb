@@ -3,7 +3,7 @@ describe 'the `completion` suggestion strategy' do
   let(:before_sourcing) do
     -> do
       session.
-        run_command('autoload compinit && compinit').
+        run_command('autoload compinit && compinit -D').
         run_command('_foo() { compadd bar; compadd bat }').
         run_command('_num() { compadd two; compadd three }').
         run_command('compdef _foo baz').
@@ -61,7 +61,7 @@ describe 'the `completion` suggestion strategy' do
     let(:before_sourcing) do
       -> do
         session.
-          run_command('autoload compinit && compinit').
+          run_command('autoload compinit && compinit -D').
           run_command('_foo() { compadd bar; compadd bat }').
           run_command('compdef _foo baz').
           run_command('alias _complete=_complete')

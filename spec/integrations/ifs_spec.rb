@@ -1,6 +1,6 @@
 describe 'with IFS set to a newline' do
   let(:before_sourcing) do
-    -> { session.run_command('autoload -Uz compinit && compinit -u') }
+    -> { session.run_command('autoload -Uz compinit && compinit -u -D') }
   end
 
   let(:options) { ['printf -v IFS "\n"'] }

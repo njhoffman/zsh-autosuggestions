@@ -4,7 +4,7 @@ describe 'with `AUTO_CD` option set' do
       # No commands on the PATH, so `sr` completes only to the src directory
       session.run_command('path=(); hash -r')
       session.run_command('setopt AUTO_CD')
-      session.run_command('autoload compinit && compinit')
+      session.run_command('autoload compinit && compinit -D')
     }
   end
 

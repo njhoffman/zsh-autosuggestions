@@ -118,7 +118,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
 
 ## Tests, docs and CI
 
-- [ ] **Specs overwrite the real ~/.zcompdump.** (p1) [test] (added 2026-12-29) `compinit` without `-d` or `-D` in
+- [x] **Specs overwrite the real ~/.zcompdump.** (p1) [test] (added 2026-12-29) (done 2026-12-29 23:45) `compinit` without `-d` or `-D` in
     `spec/strategies/completion_spec.rb:6, :64`, `spec/integrations/auto_cd_spec.rb:7` and `spec/integrations/ifs_spec.rb:3`
     writes `~/.zcompdump` from a `zsh -f` fpath (its mtime is 2026-12-11, when the fork work began). Give test shells a
     scratch `ZDOTDIR` / `HOME` in `spec/terminal_session.rb` (then no spec can do it again) and add `-D` to the calls.

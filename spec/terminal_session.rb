@@ -1,5 +1,7 @@
 require 'open3'
 require 'securerandom'
+require 'tmpdir'
+require 'fileutils'
 
 class TerminalSession
   ZSH_BIN = ENV['TEST_ZSH_BIN'] || 'zsh'
@@ -16,8 +18,11 @@ class TerminalSession
     @opts = opts
 
     # Keep test shells out of any history file inherited from the environment,
-    # and keep zle in the emacs keymap (zsh picks vi mode from EDITOR/VISUAL)
-    cmd="HISTFILE= SHELL_HISTORY=off EDITOR= VISUAL= PS1=\"#{opts[:prompt]}\" TERM=#{opts[:term]} #{ZSH_BIN} -f"
+    # and keep zle in the emacs keymap (zsh picks vi mode from EDITOR/VISUAL).
+    # ZDOTDIR and XDG_STATE_HOME point at a directory of the session's own, so
+    # compinit's dump (~/.zcompdump) and the recorder's file stay out of $HOME.
+    @state_dir = Dir.mktmpdir('zas-session-')
+    cmd="HISTFILE= SHELL_HISTORY=off EDITOR= VISUAL= ZDOTDIR=#{@state_dir} XDG_STATE_HOME=#{@state_dir} PS1=\"#{opts[:prompt]}\" TERM=#{opts[:term]} #{ZSH_BIN} -f"
     tmux('new-session', '-d', '-x', opts[:width].to_s, '-y', opts[:height].to_s, cmd)
   end
 
@@ -71,6 +76,7 @@ class TerminalSession
 
   def destroy
     tmux('kill-session')
+    FileUtils.rm_rf(@state_dir) if @state_dir
   end
 
   def cursor

@@ -30,7 +30,9 @@ Personal fork of [zsh-users/zsh-autosuggestions](https://github.com/zsh-users/zs
 - Full suite: `TEST_PROGRESS_MODE=pane just test` under Monitor. The suite passes in full on zsh 5.9;
   a failure is a regression.
 - Test shells must not touch real history or pick up the vi keymap: `spec/terminal_session.rb`
-  starts them with `HISTFILE= SHELL_HISTORY=off EDITOR= VISUAL=`. Keep it that way.
+  starts them with `HISTFILE= SHELL_HISTORY=off EDITOR= VISUAL=`, and with `ZDOTDIR` and `XDG_STATE_HOME`
+  set to a scratch directory per session, so `compinit` (which writes `$ZDOTDIR/.zcompdump`) and the recorder
+  never write into `$HOME`. Keep it that way; spec/integrations/test_shell_spec.rb checks it.
 
 ## Conventions
 
