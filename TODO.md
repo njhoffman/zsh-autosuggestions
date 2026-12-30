@@ -128,7 +128,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     full-history and 200-candidate fallbacks in `history.zsh:94-110`, `match_prev_cmd.zsh:83-118`, `pipe.zsh:97-104`
     and COMMON_PREFIX's window. Add a size argument (`fc -p /dev/null N 0`) and specs for each; the pipe fallback item
     above would have been caught.
-- [ ] **Test zsh 5.9.3.** (p2) [ci] (added 2026-12-29) `zsh-5.9.3` is tagged upstream (2026-12-18). Add it to
+- [x] **Test zsh 5.9.3.** (p2) [ci] (added 2026-12-29) (done 2026-12-30 00:07) `zsh-5.9.3` is tagged upstream (2026-12-18). Add it to
     `ZSH_VERSIONS`, build its image, run the suite, and update CLAUDE.md's matrix line.
 - [x] **Actions on Node 20 are deprecated.** (p2) [ci] (added 2026-12-29) (done 2026-12-29 23:54) Every job warns "Node.js 20 is deprecated".
     `actions/checkout@v4` and `actions/cache@v4` in `.github/workflows/integration.yml`: move to the current majors
