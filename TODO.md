@@ -29,14 +29,14 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     `_zsh_autosuggest_clear` (`src/widgets.zsh:87`) reads `$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` bare under the user's
     options: `_zsh_autosuggest_clear:13: ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE: parameter not set`, and no suggestion.
     Same fix as the ERR_RETURN item (`emulate -L zsh`, or `${...-}`).
-- [ ] **EXISTING_COMMANDS drops valid lines.** (p2) [bug] (added 2026-12-29) `_zsh_autosuggest_commands_exist`
+- [x] **EXISTING_COMMANDS drops valid lines.** (p2) [bug] (added 2026-12-29) (done 2026-12-29 23:45) `_zsh_autosuggest_commands_exist`
     (`src/fetch.zsh:122-152`) skips a wrapper's options but not their values, checks array-assignment elements as
     commands, and checks redirections. Dropped wrongly: `sudo -u root ls`, `doas -u root ls`, `nice -n 10 ls`,
     `env -u FOO ls`, `exec -a foo ls`, `arr=(foo bar)`, `path=(~/bin $path)`, `fpath+=(~/zfunc)`, `x=(a b) ls`,
     `exec 2>/dev/null`, `2>/dev/null ls`, `< in cat`, `f() { ls }`. Needs a table of wrapper options that take a
     value (sudo `-u -g -C -D -h -p -r -t -U`, nice `-n`, env `-u -C -S`, exec `-a`, doas `-u -C`), skipping of the
     `( ... )` after `name=` / `name+=`, and of redirection words with their targets.
-- [ ] **COMMAND_STRATEGIES lookup has the same gaps.** (p3) [bug] (added 2026-12-29) `_zsh_autosuggest_command_name`
+- [x] **COMMAND_STRATEGIES lookup has the same gaps.** (p3) [bug] (added 2026-12-29) (done 2026-12-29 23:45) `_zsh_autosuggest_command_name`
     (`src/fetch.zsh:173-208`) returns no key for `sudo -u root git `, `nice -n 5 git `, `env -u FOO git `,
     `x=(a b) git `, and for quoted names `\git ` and `"git "` (the word is not `(Q)`-unquoted). Share the word walker
     with the EXISTING_COMMANDS fix. The README states that `sudo -u root` hides the command: update it with the fix.

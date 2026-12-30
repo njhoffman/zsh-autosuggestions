@@ -48,6 +48,12 @@ describe 'ZSH_AUTOSUGGEST_COMMAND_STRATEGIES past prefixes' do
     'FOO=1 git ' => 'FOO=1 git from gitty',
     'env -i A=1 git ' => 'env -i A=1 git from gitty',
     'command git ' => 'command git from gitty',
+    'sudo -u root git ' => 'sudo -u root git from gitty',
+    'nice -n 5 git ' => 'nice -n 5 git from gitty',
+    'x=(a b) git ' => 'x=(a b) git from gitty',
+    '2>/dev/null git ' => '2>/dev/null git from gitty',
+    '\\git ' => '\\git from gitty',
+    '"git" ' => '"git" from gitty',
     'g ' => 'g from gitty',
     'gp ' => 'gp from gitty'
   }.each do |typed, shown|

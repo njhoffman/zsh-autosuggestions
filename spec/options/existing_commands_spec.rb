@@ -36,6 +36,20 @@ describe 'ZSH_AUTOSUGGEST_EXISTING_COMMANDS' do
         end
       end
 
+      {
+        'a wrapper option that takes a value' => ['sudo -u root ls', 'sudo -u root zasgone', 'sudo -u'],
+        'an array assignment' => ['zasarr=(one two)', 'zasarr=(zasgone two) zasgone', 'zasarr='],
+        'a leading redirection' => ['2>/dev/null ls x', '2>/dev/null zasgone x', '2>/dev/null '],
+        'a function definition' => ['zasf() { ls }', 'zasf() zasgone', 'zasf()']
+      }.each do |what, (kept, gone, typed)|
+        it "keeps a line past #{what}" do
+          with_history(kept, gone) do
+            session.send_string(typed)
+            wait_for { session.content }.to eq(kept)
+          end
+        end
+      end
+
       it 'looks past assignments and wrappers' do
         with_history('FOO=1 command ls', 'FOO=1 command zasgone') do
           session.send_string('FOO=1 c')

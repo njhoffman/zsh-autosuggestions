@@ -1741,8 +1741,7 @@ _zsh_autosuggest_paths_exist() {
 
 	# Drop trailing redirections with their targets: the argument is the
 	# word before them (`ls ./x 2>/dev/null` checks ./x, `cmd > out` nothing)
-	local redirection='[0-9]#(<|>|>>|>[|!]|[<>]&|&>|&>>|<>|<<|<<-|<<<)'
-	while (( ${#words} > 2 )) && [[ ${words[-2]} == ${~redirection} ]]; do
+	while (( ${#words} > 2 )) && [[ ${words[-2]} == ${~_ZSH_AUTOSUGGEST_REDIRECTION} ]]; do
 		words[-2,-1]=()
 	done
 	(( ${#words} > 1 )) || return 0
@@ -1775,6 +1774,69 @@ _zsh_autosuggest_paths_exist() {
 	return 1
 }
 
+# Words before a command: an assignment, a redirection, and the precommand
+# modifiers and wrappers (whose options are skipped too, with the value of
+# those that take one)
+typeset -g _ZSH_AUTOSUGGEST_ASSIGNMENT='[[:alpha:]_][[:alnum:]_]#(|\[*\])(|+)=*'
+typeset -g _ZSH_AUTOSUGGEST_REDIRECTION='[0-9]#(<|>|>>|>[|!]|[<>]&|&>|&>>|<>|<<|<<-|<<<|>>[|!]|&>[|!]|&>>[|!])'
+typeset -g _ZSH_AUTOSUGGEST_WRAPPER='(-|builtin|command|exec|nocorrect|noglob|sudo|doas|env|nice|nohup|time)'
+typeset -gA _ZSH_AUTOSUGGEST_WRAPPER_VALUE_OPTIONS=(
+	sudo '-u -g -C -D -h -p -r -t -T -U --user --group --close-from --chdir --host --prompt --role --type --command-timeout --other-user'
+	doas '-u -C'
+	env '-u -C -S --unset --chdir --split-string'
+	nice '-n --adjustment'
+	exec '-a'
+)
+
+# How many words of the caller's $words, from its index $i, come before a
+# command: sets the caller's skip (0 when $words[i] is the command) and, past
+# a wrapper, wrapper to its name
+_zsh_autosuggest_prefix_words() {
+	local word=$words[i]
+	skip=0
+
+	# An assignment; an array one (name=( ... )) runs to its closing )
+	if [[ $word == ${~_ZSH_AUTOSUGGEST_ASSIGNMENT} ]]; then
+		skip=1
+		if [[ $word == *=\( ]]; then
+			local -i j=i+1
+			while (( j <= $#words )) && [[ $words[j] != \) ]]; do
+				(( j++ ))
+			done
+			skip=$(( j - i + 1 ))
+		fi
+		return
+	fi
+
+	# A redirection with its target ({fd}> names its fd first)
+	if [[ $word == \{[[:alpha:]_][[:alnum:]_]#\} && $words[i+1] == ${~_ZSH_AUTOSUGGEST_REDIRECTION} ]]; then
+		skip=3
+		return
+	fi
+	if [[ $word == ${~_ZSH_AUTOSUGGEST_REDIRECTION} ]]; then
+		skip=2
+		return
+	fi
+
+	if [[ $word == ${~_ZSH_AUTOSUGGEST_WRAPPER} ]]; then
+		wrapper=$word
+		skip=1
+		return
+	fi
+
+	# A wrapper's option, with its value if it takes one as the next word
+	if [[ -n $wrapper && $word == -?* ]]; then
+		skip=1
+		[[ " ${_ZSH_AUTOSUGGEST_WRAPPER_VALUE_OPTIONS[$wrapper]-} " == *" $word "* ]] && skip=2
+		return
+	fi
+
+	# A function definition: its name is no command
+	if [[ $words[i+1] == '()' ]]; then
+		skip=2
+	fi
+}
+
 # True if command line $1 may be suggested: its paths exist
 # (ZSH_AUTOSUGGEST_EXISTING_PATHS) and its last recorded run did not fail
 # (ZSH_AUTOSUGGEST_SKIP_FAILED)
@@ -1789,22 +1851,24 @@ _zsh_autosuggest_commands_exist() {
 	local -a words
 	words=(${(z)1})
 
-	local word dir
-	local -i at_start=1 wrapped=0
-	for word in "${words[@]}"; do
+	local word dir wrapper
+	local -i i=0 skip at_start=1
+	while (( i++ < $#words )); do
+		word=$words[i]
+
 		# A separator: a command follows
 		if [[ $word == (\;|\&\&|\|\||\||\&|\|\&|$'\n'|\(|\{|\!) ]]; then
-			at_start=1 wrapped=0
+			at_start=1 wrapper=
 			continue
 		fi
 		(( at_start )) || continue
 
-		[[ $word == ${~_ZSH_AUTOSUGGEST_ASSIGNMENT} ]] && continue
-		if [[ $word == ${~_ZSH_AUTOSUGGEST_WRAPPER} ]]; then
-			wrapped=1
+		# Assignments, redirections, wrappers with their options
+		_zsh_autosuggest_prefix_words
+		if (( skip )); then
+			(( i += skip - 1 ))
 			continue
 		fi
-		[[ $word == -* ]] && (( wrapped )) && continue
 		at_start=0
 
 		# Words it can't check: parameters, substitutions, globs
@@ -1844,10 +1908,6 @@ _zsh_autosuggest_filtering() {
 	(( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} || ${+ZSH_AUTOSUGGEST_EXISTING_COMMANDS} || ${+ZSH_AUTOSUGGEST_SKIP_FAILED} ))
 }
 
-# Words before a command: an assignment, and the precommand modifiers and
-# wrappers (whose options are skipped too)
-typeset -g _ZSH_AUTOSUGGEST_ASSIGNMENT='[[:alpha:]_][[:alnum:]_]#(|\[*\])(|+)=*'
-typeset -g _ZSH_AUTOSUGGEST_WRAPPER='(-|builtin|command|exec|nocorrect|noglob|sudo|doas|env|nice|nohup|time)'
 
 # Set REPLY to the key of ZSH_AUTOSUGGEST_COMMAND_STRATEGIES that applies to
 # buffer $1, or to nothing. Looks at the words typed in full: the first that
@@ -1862,22 +1922,28 @@ _zsh_autosuggest_command_name() {
 	words=(${(z)1})
 
 	# The last word is still being typed unless whitespace follows it
-	local -i i n=$#words depth=0 wrapped=0
+	local -i i n=$#words depth=0 skip
 	[[ $1 == *[[:space:]] ]] || (( n-- ))
 
-	local word
+	local word wrapper
 	for (( i = 1; i <= n; i++ )); do
 		word=$words[i]
 		if (( ${+ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[$word]} )); then
 			REPLY=$word
 			return
 		fi
-		[[ $word == ${~_ZSH_AUTOSUGGEST_ASSIGNMENT} ]] && continue
-		if [[ $word == ${~_ZSH_AUTOSUGGEST_WRAPPER} ]]; then
-			wrapped=1
+		# A quoted name (\git, "git") runs the same command
+		if [[ ${(Q)word} != $word ]] && (( ${+ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[${(Q)word}]} )); then
+			REPLY=${(Q)word}
+			return
+		fi
+
+		# Assignments, redirections, wrappers with their options
+		_zsh_autosuggest_prefix_words
+		if (( skip )); then
+			(( i += skip - 1 ))
 			continue
 		fi
-		[[ $word == -* ]] && (( wrapped )) && continue
 
 		# An alias: walk its words in its place (a few levels, so that a loop
 		# of aliases ends)
