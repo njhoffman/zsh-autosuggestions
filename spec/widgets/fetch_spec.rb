@@ -22,3 +22,17 @@ describe 'the `autosuggest-fetch` widget' do
     end
   end
 end
+
+describe 'the autosuggest-fetch widget' do
+  let(:options) { ['ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=3', 'bindkey "^F" autosuggest-fetch'] }
+
+  it 'fetches past ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE' do
+    with_history('echo hello') do
+      session.send_string('echo h')
+      sleep 0.5
+      expect(session.content).to eq('echo h')
+      session.send_keys('C-f')
+      wait_for { session.content }.to eq('echo hello')
+    end
+  end
+end

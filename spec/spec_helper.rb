@@ -1,4 +1,5 @@
-require 'pry'
+# pry for debugging a spec (binding.pry): run with PRY=1
+require 'pry' if ENV['PRY']
 require 'rspec/wait'
 require 'terminal_session'
 require 'tempfile'

@@ -12,3 +12,10 @@ describe 'a test shell' do
     expect(after).to eq(before)
   end
 end
+
+describe 'the spec harness' do
+  it 'sends single quotes as typed' do
+    session.run_command("print -r -- 'it'\"'\"'s here'")
+    wait_for { session.content }.to end_with("\nit's here")
+  end
+end

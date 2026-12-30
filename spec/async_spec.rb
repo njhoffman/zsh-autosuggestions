@@ -1,3 +1,6 @@
+require 'fileutils'
+require 'tmpdir'
+
 context 'with asynchronous suggestions enabled' do
   let(:options) { ["ZSH_AUTOSUGGEST_USE_ASYNC="] }
 
@@ -81,6 +84,42 @@ context 'with asynchronous suggestions enabled' do
         session.send_string('-n')
         wait_for { session.content }.to eq('-n foo')
       end
+    end
+  end
+end
+
+describe 'a request still running when a line is accepted' do
+  let(:marker) { File.join(Dir.tmpdir, "zas-pending-#{Process.pid}-#{rand(1 << 30)}") }
+  let(:options) { ["_zsh_autosuggest_strategy_slow() { sleep 2; : >| #{marker} }", 'ZSH_AUTOSUGGEST_STRATEGY=(slow)'] }
+
+  after { FileUtils.rm_f(marker) }
+
+  it 'is cancelled rather than left running beside the command' do
+    session.send_string('true')
+    session.send_keys('enter')
+    sleep 3.5
+    expect(File.exist?(marker)).to be(false)
+  end
+end
+
+describe 'a suggestion that arrives while a widget reads keys (isearch)' do
+  let(:options) do
+    ['_zsh_autosuggest_strategy_slowhist() { sleep 1; _zsh_autosuggest_strategy_history "$1" }',
+     'ZSH_AUTOSUGGEST_STRATEGY=(slowhist)']
+  end
+
+  it 'is not accepted onto the line isearch found' do
+    with_history('ls /tmp', 'git status') do
+      session.send_string('g')
+      session.send_keys('C-r')
+      sleep 1.5
+      session.send_string('tmp')
+      session.send_keys('C-e', 'C-e')
+      sleep 1.5
+      session.send_keys('C-a')
+      session.send_string('print -r -- ')
+      session.send_keys('enter')
+      wait_for { session.content }.to end_with("\nls /tmp")
     end
   end
 end

@@ -100,3 +100,32 @@ describe 'ZSH_AUTOSUGGEST_COMMAND_STRATEGIES past prefixes' do
     end
   end
 end
+
+describe 'ZSH_AUTOSUGGEST_COMMAND_STRATEGIES' do
+  let(:options) do
+    ['_zsh_autosuggest_strategy_nothing() { }',
+     'typeset -gA ZSH_AUTOSUGGEST_COMMAND_STRATEGIES=(git "nothing history")']
+  end
+
+  it 'tries the strategies set for a command in order' do
+    with_history('git push', 'echo x') do
+      session.send_string('git p')
+      wait_for { session.content }.to eq('git push')
+    end
+  end
+
+  it 'warns about an unknown name once and uses the others' do
+    with_history('make test') do
+      session.run_command('ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[make]="nosuch history"')
+      session.send_keys('C-l')
+      session.send_string('make t')
+      wait_for { session.content }.to eq("make test\nzsh-autosuggestions: unknown strategy: nosuch")
+      session.send_keys('C-u')
+      session.send_keys('C-l')
+      session.send_string('make t')
+      wait_for { session.content }.to eq('make test')
+      sleep 0.5
+      expect(session.content).to eq('make test')
+    end
+  end
+end

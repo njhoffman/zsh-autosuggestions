@@ -59,3 +59,45 @@ describe 'ZSH_AUTOSUGGEST_EMPTY_BUFFER' do
     end
   end
 end
+
+describe 'an empty buffer in vi command mode with ZSH_AUTOSUGGEST_EMPTY_BUFFER' do
+  let(:options) { ['ZSH_AUTOSUGGEST_EMPTY_BUFFER=1', 'bindkey -v', 'KEYTIMEOUT=1'] }
+
+  it 'accepts the suggestion with l' do
+    with_history('echo last') do
+      wait_for { session.content }.to eq('echo last')
+      session.send_keys('escape')
+      sleep 0.3
+      session.send_keys('l')
+      session.send_keys('enter')
+      wait_for { session.content }.to match(/\Aecho last\nlast/)
+    end
+  end
+end
+
+describe 'ZSH_AUTOSUGGEST_EMPTY_BUFFER' do
+  context 'with ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE' do
+    let(:options) { ['ZSH_AUTOSUGGEST_EMPTY_BUFFER=1', 'ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE=2'] }
+
+    it 'suggests nothing on an empty line' do
+      with_history('echo last') do
+        session.run_command('true')
+        session.clear_screen
+        sleep 1
+        expect(session.content).to eq('')
+      end
+    end
+  end
+
+  context 'with (completion history)' do
+    let(:options) { ['ZSH_AUTOSUGGEST_EMPTY_BUFFER=1', 'ZSH_AUTOSUGGEST_STRATEGY=(completion history)'] }
+
+    it 'suggests from history, completion having nothing for an empty line' do
+      with_history('echo last') do
+        session.run_command('true')
+        session.clear_screen
+        wait_for { session.content }.to eq('true')
+      end
+    end
+  end
+end

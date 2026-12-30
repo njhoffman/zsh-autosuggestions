@@ -104,3 +104,26 @@ describe 'with options that act on a false status' do
     end
   end
 end
+
+describe 'with NO_UNSET set' do
+  context 'and ZSH_AUTOSUGGEST_EMPTY_BUFFER' do
+    let(:options) { ['setopt NO_UNSET', 'ZSH_AUTOSUGGEST_EMPTY_BUFFER=1'] }
+
+    it 'suggests at a new prompt without errors' do
+      with_history('echo last') do
+        wait_for { session.content }.to eq('echo last')
+      end
+    end
+  end
+
+  context 'and (completion history)' do
+    let(:options) { ['setopt NO_UNSET', 'unset ZSH_AUTOSUGGEST_USE_ASYNC', 'ZSH_AUTOSUGGEST_STRATEGY=(completion history)'] }
+
+    it 'falls back to history when completion has nothing' do
+      with_history('zas-nosuchcmd --flag') do
+        session.send_string('zas-nosuchcmd -')
+        wait_for { session.content }.to eq('zas-nosuchcmd --flag')
+      end
+    end
+  end
+end

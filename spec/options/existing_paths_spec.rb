@@ -106,3 +106,31 @@ describe 'ZSH_AUTOSUGGEST_EXISTING_PATHS in sync mode (the history miss cache)' 
     end
   end
 end
+
+describe 'ZSH_AUTOSUGGEST_EXISTING_PATHS with other strategies' do
+  context 'when a custom strategy names a missing path' do
+    let(:options) do
+      ['ZSH_AUTOSUGGEST_EXISTING_PATHS=1',
+       '_zsh_autosuggest_strategy_gone() { typeset -g suggestion="${1}/zas-gone/x" }',
+       'ZSH_AUTOSUGGEST_STRATEGY=(gone history)']
+    end
+
+    it 'gives way to the next strategy' do
+      with_history('cat /etc/hostname') do
+        session.send_string('cat ')
+        wait_for { session.content }.to eq('cat /etc/hostname')
+      end
+    end
+  end
+
+  context 'with ~ paths' do
+    let(:options) { ['ZSH_AUTOSUGGEST_EXISTING_PATHS=1'] }
+
+    it 'expands ~ and ~/ before checking' do
+      with_history('ls ~', 'ls ~/zas-gone-dir') do
+        session.send_string('ls ')
+        wait_for { session.content }.to eq('ls ~')
+      end
+    end
+  end
+end

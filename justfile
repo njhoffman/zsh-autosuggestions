@@ -36,7 +36,15 @@ check-built:
     cmp -s "$tmp" zsh-autosuggestions.zsh || { echo "zsh-autosuggestions.zsh is out of date: run make (and commit it)" >&2; exit 1; }
 
 # Parse every zsh and Ruby file, shellcheck the scripts, and check the built file
-lint: check-built
+# Fail when VERSION has no CHANGELOG.md section or compare link
+check-changelog:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    v=$(sed 's/^v//' VERSION)
+    grep -q "^## \[$v\] - " CHANGELOG.md || { echo "CHANGELOG.md has no ## [$v] section for VERSION" >&2; exit 1; }
+    grep -q "^\[$v\]: .*\.\.\.v$v$" CHANGELOG.md || { echo "CHANGELOG.md has no [$v]: compare link" >&2; exit 1; }
+
+lint: check-built check-changelog
     make -s check-src
     for f in src/*.zsh src/strategies/*.zsh zsh-autosuggestions.zsh zsh-autosuggestions.plugin.zsh; do zsh -n "$f"; done
     for f in spec/*.rb spec/*/*.rb; do ruby -c "$f" >/dev/null; done

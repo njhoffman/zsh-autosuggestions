@@ -26,3 +26,14 @@ describe 'an unknown name in ZSH_AUTOSUGGEST_STRATEGY' do
     it_behaves_like 'skipping it'
   end
 end
+
+describe 'an unknown name in ZSH_AUTOSUGGEST_COMMAND_STRATEGIES' do
+  it 'is warned about' do
+    with_history('git status') do
+      session.run_command('typeset -gA ZSH_AUTOSUGGEST_COMMAND_STRATEGIES=(git histry)')
+      session.send_keys('C-l')
+      session.send_string('e')
+      wait_for { session.content }.to include('zsh-autosuggestions: unknown strategy: histry')
+    end
+  end
+end

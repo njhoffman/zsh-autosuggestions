@@ -162,7 +162,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
 - [x] **Source comments out of date.** (p3) [cleanup] (added 2026-12-29) (done 2026-12-29 23:53) `src/start.zsh:23-27` still says widgets are
     re-bound on every precmd (only when the fingerprint changes, since 0.12.0). `src/fetch.zsh:102-106` puts
     `_zsh_autosuggest_usable`'s comment above `_zsh_autosuggest_commands_exist`.
-- [ ] **Spec housekeeping.** (p3) [cleanup] (added 2026-12-29) Rename `review_fixes_spec.rb`,
+- [x] **Spec housekeeping.** (p3) [cleanup] (added 2026-12-29) (done 2026-12-30 00:01) Rename `review_fixes_spec.rb`,
     `review_second_pass_spec.rb` and `spec_gaps_spec.rb` by feature, splitting where they cover several. Load `pry`
     only on demand (Gemfile group). Consider a check that `VERSION` has a CHANGELOG section and link reference.
 

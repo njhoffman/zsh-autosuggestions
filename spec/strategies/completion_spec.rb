@@ -1,3 +1,6 @@
+require 'fileutils'
+require 'tmpdir'
+
 describe 'the `completion` suggestion strategy' do
   let(:options) { ['ZSH_AUTOSUGGEST_STRATEGY=completion'] }
   let(:before_sourcing) do
@@ -126,3 +129,25 @@ describe 'the `completion` suggestion strategy' do
   end
 end
 
+describe 'the completion capture widget' do
+  it 'is not wrapped by the plugin' do
+    session.run_command('print -r -- ${widgets[_zsh_autosuggest_capture_completion]}')
+    wait_for { session.content }.to include('user:_zsh_autosuggest_capture_completion_widget')
+  end
+end
+
+describe 'ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME' do
+  let(:options) do
+    ['ZSH_AUTOSUGGEST_COMPLETIONS_PTY_NAME=zas_custom_pty', 'ZSH_AUTOSUGGEST_STRATEGY=completion',
+     'autoload -Uz compinit && compinit -u -d /dev/null']
+  end
+  let(:dir) { Dir.mktmpdir.tap { |d| FileUtils.mkdir_p(File.join(d, 'somedir_unique')) } }
+  let(:after_sourcing) { -> { session.run_command("cd #{dir}").clear_screen } }
+
+  after { FileUtils.rm_rf(dir) }
+
+  it 'names the completion pty and still completes' do
+    session.send_string('ls somedir_u')
+    wait_for { session.content }.to eq('ls somedir_unique/')
+  end
+end
