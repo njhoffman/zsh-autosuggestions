@@ -21,6 +21,48 @@ describe 'the `pipe` strategy' do
         end
       end
 
+      it 'starts the typed command after the last real pipe, not a | in quotes' do
+        with_history('cat f | yes please') do
+          session.send_string('ls | grep "x|y')
+          session.sync
+          sleep 0.6
+          expect(session.content).to eq('ls | grep "x|y')
+          session.send_string('" | y')
+          wait_for { session.content }.to eq('ls | grep "x|y" | yes please')
+        end
+      end
+
+      it 'suggests nothing after a ||, ; or & that follows the last pipe' do
+        with_history('q | bar') do
+          session.send_string('ls | grep foo || b')
+          session.sync
+          sleep 0.6
+          expect(session.content).to eq('ls | grep foo || b')
+          session.send_keys('C-u').send_string('ls | grep foo & b')
+          session.sync
+          sleep 0.6
+          expect(session.content).to eq('ls | grep foo & b')
+        end
+      end
+
+      it 'ends a tail at a &, and takes a |&' do
+        with_history('ls | grep x & echo bg', 'ls | sort |& tee log') do
+          session.send_string('cat | gr')
+          wait_for { session.content }.to eq('cat | grep x')
+          session.send_keys('C-u').send_string('cat |& t')
+          wait_for { session.content }.to eq('cat |& tee log')
+        end
+      end
+
+      it 'takes a newline after the pipe as a continuation' do
+        with_history('ps | wc -l') do
+          session.send_string('ls |')
+          session.send_keys('C-v', 'C-j')
+          session.send_string('w')
+          wait_for { session.content }.to end_with('wc -l')
+        end
+      end
+
       it 'stops at the end of that pipeline' do
         with_history(*history) do
           session.send_string('cat x | so')

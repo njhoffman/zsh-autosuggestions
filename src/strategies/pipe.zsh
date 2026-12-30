@@ -9,6 +9,40 @@
 # `history`: ZSH_AUTOSUGGEST_STRATEGY=(history pipe)
 #
 
+# The words that end a pipeline, as (z) gives them: ;, a newline (as ;),
+# &&, ||, and & (also &! and &|, which disown)
+typeset -g _ZSH_AUTOSUGGEST_PIPE_END='(;|&&|\|\||&|&!|&\|)'
+# A pipe word: | or |&
+typeset -g _ZSH_AUTOSUGGEST_PIPE_WORD='(\||\|&)'
+
+# Set REPLY to the text of $1 after its first $2 words, as (z) splits it
+# (blanks before the next word kept), or return 1 when the words can't be
+# found in the text that way
+_zsh_autosuggest_pipe_after() {
+	emulate -L zsh +o xtrace
+	setopt EXTENDED_GLOB
+
+	local text=$1 word
+	local -a words
+	words=(${(z)1})
+	local -i i
+	for (( i = 1; i <= $2; i++ )); do
+		word=$words[i]
+		text=${text##[[:blank:]]#}
+		# (z) gives a newline as ;, and &! as &|
+		if [[ $word == \; && $text == $'\n'* ]]; then
+			text=${text:1}
+		elif [[ $word == '&|' && $text == '&!'* ]]; then
+			text=${text:2}
+		elif [[ ${text:0:${#word}} == "$word" ]]; then
+			text=${text:${#word}}
+		else
+			return 1
+		fi
+	done
+	typeset -g REPLY=$text
+}
+
 # Set REPLY to the rest of the pipeline in history entry $1 that follows a
 # pipe and matches pattern $2 (the typed part with the options applied),
 # or to nothing
@@ -32,24 +66,15 @@ _zsh_autosuggest_pipe_tail() {
 		[[ $segment == ${~2} ]] || continue
 
 		# Up to the end of this pipeline, if the entry goes on after it: up to
-		# the first separator word ((z) gives a newline as ;), found by walking
-		# the words through the text, so a ; or && in quotes doesn't end it
-		local separator='(;|&&|\|\|)'
+		# the first word that ends it, found by walking the words through the
+		# text, so a ; or && in quotes doesn't end it
 		words=(${(z)segment})
-		local -i first=${words[(i)$~separator]}
+		local -i first=${words[(i)$~_ZSH_AUTOSUGGEST_PIPE_END]}
 		if (( first <= $#words )); then
-			local word text=$segment
-			local -i i
-			for (( i = 1; i < first; i++ )); do
-				word=$words[i]
-				text=${text##[[:space:]]#}
-				[[ ${text:0:${#word}} == "$word" ]] || break
-				text=${text:${#word}}
-			done
-			if (( i == first )); then
-				segment=${segment[1,$(( ${#segment} - ${#text} ))]}
+			if _zsh_autosuggest_pipe_after "$segment" $(( first - 1 )); then
+				segment=${segment[1,$(( ${#segment} - ${#REPLY} ))]}
 			else
-				segment=${segment%%${~separator}*}
+				segment=${segment%%(;|&|\|\|)*}
 			fi
 			segment=${segment%%[[:space:]]#}
 		fi
@@ -64,14 +89,28 @@ _zsh_autosuggest_strategy_pipe() {
 
 	typeset -g suggestion=
 
-	# Only after a pipe of the buffer itself, not one in quotes
+	# Only after a pipe of the buffer itself (not one in quotes), with no
+	# other separator after it (; && || &)
+	# (A newline right after a pipe, && or || continues the line: (z) gives
+	# it as a ; to skip)
 	local -a words
 	words=(${(z)1})
-	(( ${words[(I)(\||\|&)]} )) || return
+	local -i last
+	for (( last = $#words; last > 0; last-- )); do
+		[[ ${words[last]} == \; && ${words[last - 1]-} == ($~_ZSH_AUTOSUGGEST_PIPE_WORD|\&\&|\|\|) ]] && continue
+		[[ ${words[last]} == ($~_ZSH_AUTOSUGGEST_PIPE_WORD|$~_ZSH_AUTOSUGGEST_PIPE_END) ]] && break
+	done
+	(( last )) && [[ ${words[last]} == $~_ZSH_AUTOSUGGEST_PIPE_WORD ]] || return
 
-	# The command typed after the last pipe, without the blanks before it
-	local typed=${1##*\|}
-	typed=${typed#\&}
+	# The command typed after that pipe, without the blanks before it (none
+	# at all after a bare pipe: then the newest pipeline tail)
+	local REPLY typed
+	if _zsh_autosuggest_pipe_after "$1" $last; then
+		typed=$REPLY
+	else
+		typed=${1##*\|}
+		typed=${typed#\&}
+	fi
 	typed=${typed##[[:space:]]#}
 
 	local segment_pattern="${(b)typed}*"
@@ -99,7 +138,7 @@ _zsh_autosuggest_strategy_pipe() {
 	# The 128 most recent entries one by one, then the newest match in the
 	# whole history (see the history strategy)
 	local -i histnum stop=$(( HISTCMD - 128 ))
-	local entry REPLY
+	local entry
 	for (( histnum = HISTCMD; histnum > stop && histnum > 0; histnum-- )); do
 		entry="${history[$histnum]-}"
 		[[ -n "$entry" && "$entry" == $~pattern ]] || continue

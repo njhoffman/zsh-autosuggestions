@@ -82,14 +82,15 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     `(z)` finds that a real separator exists, but the cut is made at the first occurrence in the text
     (`src/strategies/pipe.zsh:33-38`). Repro: `ls | grep 'a;b' && echo done`; `ps | gr` suggests `ps | grep 'a`
     (checked). Cut at the `(z)` word boundary: join the words up to the separator token, or find its offset.
-- [ ] **pipe: the typed segment starts after the last `|` in the text, not the last real pipe.** (p3) [bug] (added 2026-12-29)
+- [x] **pipe: the typed segment starts after the last `|` in the text, not the last real pipe.** (p3) [bug] (added 2026-12-29) (done 2026-12-30 03:22)
     `ls | grep "x|y` with `cat f | yes please` in history suggests `ls | grep "x|yes please`
     (`src/strategies/pipe.zsh:56-58, 76`). Find the last pipe token with `(z)`, as `_zsh_autosuggest_pipe_tail` does.
-- [ ] **pipe: an empty segment, or one after `||`, gets a suggestion.** (p3) [bug] (added 2026-12-29)
+- [x] **pipe: an empty segment, or one after `||`, gets a suggestion.** (p3) [bug] (added 2026-12-29) (done 2026-12-30 03:22)
     `ls | grep foo | ` suggests `ls | grep foo | grep foo | sort -u` (the first segment of the newest entry), and
     `x | y || ` suggests `x | y || b`. Require at least one typed character, and a real `|` as the last separator.
-    `&` is not a separator either: `ls | grep x & echo bg` is suggested whole.
-- [ ] **pipe: a miss over a large history takes seconds in async mode.** (p3) [perf] (added 2026-12-29)
+    `&` is not a separator either: `ls | grep x & echo bg` is suggested whole. Decided 2026-12-30: a bare pipe keeps
+    suggesting the newest tail (documented now); a `||`, `;`, `&&` or `&` after the last pipe gives nothing.
+- [~] **pipe: a miss over a large history takes seconds in async mode.** (p3) [perf] (added 2026-12-29)
     On 100k entries with 4 pipes each, `history[(r)*\|*zzz*]` takes 2.0 s (the history strategy's miss: 0.2 s). The
     miss cache lives in the shell, so async mode (the strategy runs in a child) pays it on every keystroke until the
     next one cancels it. Options: carry the miss back from the child (as the response does), or skip the
