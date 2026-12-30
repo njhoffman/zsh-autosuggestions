@@ -425,6 +425,8 @@ _zsh_autosuggest_hide() {
 
 # Disable suggestions
 _zsh_autosuggest_disable() {
+	emulate -L zsh +o xtrace
+
 	typeset -g _ZSH_AUTOSUGGEST_DISABLED
 	(( ${+ZSH_AUTOSUGGEST_USE_ASYNC} )) && _zsh_autosuggest_async_cancel
 	_zsh_autosuggest_clear
@@ -432,6 +434,8 @@ _zsh_autosuggest_disable() {
 
 # Enable suggestions
 _zsh_autosuggest_enable() {
+	emulate -L zsh +o xtrace
+
 	unset _ZSH_AUTOSUGGEST_DISABLED
 
 	if (( ${#BUFFER} || ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} )); then
@@ -441,6 +445,8 @@ _zsh_autosuggest_enable() {
 
 # Toggle suggestions (enable/disable)
 _zsh_autosuggest_toggle() {
+	emulate -L zsh +o xtrace
+
 	if (( ${+_ZSH_AUTOSUGGEST_DISABLED} )); then
 		_zsh_autosuggest_enable
 	else
@@ -458,6 +464,9 @@ _zsh_autosuggest_clear() {
 
 	_zsh_autosuggest_invoke_original_widget "$@"
 	retval=$?
+
+	# The original widget ran with the user's options; ours run with zsh's
+	emulate -L zsh +o xtrace
 
 	# Back to an empty line (Down past the newest entry): suggest for it as a
 	# new prompt does with ZSH_AUTOSUGGEST_EMPTY_BUFFER
@@ -546,6 +555,8 @@ _zsh_autosuggest_modify() {
 
 # Fetch a new suggestion based on what's currently in the buffer
 _zsh_autosuggest_fetch() {
+	emulate -L zsh +o xtrace
+
 	# A leading space keeps a command out of history (HIST_IGNORE_SPACE):
 	# suggest nothing for such a line
 	# (and drop a request still running for the line before)
@@ -1680,6 +1691,7 @@ _zsh_autosuggest_warn_unknown_strategies() {
 	done
 
 	(( ${#unknown} )) && zle -M "zsh-autosuggestions: unknown strategy: ${(j:, :)unknown}"
+	return 0
 }
 
 # True if $1 starts with $2, ignoring case when ZSH_AUTOSUGGEST_CASE_INSENSITIVE

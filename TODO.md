@@ -20,12 +20,12 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     `ho hello world`), `C-y`: the screen shows `ecxyz` + `ho hello world`, and `C-e Enter` runs `ecxyzho hello world`.
     Typing after the yank keeps the stale text through the modify shortcut. Fix idea: wrap both as modify widgets and
     set `zle -f yank` after the original, as the kill wrappers set `zle -f kill`, so `yank-pop` still follows a yank.
-- [ ] **ERR_RETURN / ERR_EXIT: toggle and Down fetch nothing, or exit the shell.** (p1) [bug] (added 2026-12-29)
+- [x] **ERR_RETURN / ERR_EXIT: toggle and Down fetch nothing, or exit the shell.** (p1) [bug] (added 2026-12-29) (done 2026-12-29 23:45)
     `_zsh_autosuggest_warn_unknown_strategies` ends in `(( ${#unknown} )) && zle -M ...` and so returns 1 when every
     strategy is known (checked: `rc=1`). `fetch`, `clear`, `enable` and `toggle` run under the user's options, so with
     `ERR_RETURN` the fetch stops there, and with `ERR_EXIT` the shell exits (seen: the tmux session ended on `C-t C-t`).
     Fix: `return 0` at its end, and `emulate -L zsh` in those widgets after the original widget runs. Spec both options.
-- [ ] **NO_UNSET with EMPTY_BUFFER: Down to an empty line prints an error.** (p2) [bug] (added 2026-12-29)
+- [x] **NO_UNSET with EMPTY_BUFFER: Down to an empty line prints an error.** (p2) [bug] (added 2026-12-29) (done 2026-12-29 23:45)
     `_zsh_autosuggest_clear` (`src/widgets.zsh:87`) reads `$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE` bare under the user's
     options: `_zsh_autosuggest_clear:13: ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE: parameter not set`, and no suggestion.
     Same fix as the ERR_RETURN item (`emulate -L zsh`, or `${...-}`).

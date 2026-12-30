@@ -61,3 +61,46 @@ describe 'sourcing the plugin inside a function' do
     expect(out).to eq("history\n")
   end
 end
+
+# The widgets that fetch outside the modify path (toggle, Down back to an empty
+# line) ran with these options, and a helper's false status stopped them
+describe 'with options that act on a false status' do
+  shared_examples 'fetching outside typing' do
+    it 'suggests again when toggled back on' do
+      with_history('echo hello world') do
+        session.run_command('bindkey "^T" autosuggest-toggle')
+        session.clear_screen
+        session.send_string('echo h')
+        wait_for { session.content }.to eq('echo hello world')
+
+        session.send_keys('C-t')
+        wait_for { session.content }.to eq('echo h')
+        session.send_keys('C-t')
+        wait_for { session.content }.to eq('echo hello world')
+      end
+    end
+
+    context 'with ZSH_AUTOSUGGEST_EMPTY_BUFFER' do
+      let(:options) { super() + ['ZSH_AUTOSUGGEST_EMPTY_BUFFER='] }
+
+      it 'suggests again after Down back to the empty line' do
+        with_history('echo older', 'echo last') do
+          wait_for { session.content }.to eq('echo last')
+          session.send_keys('Up')
+          wait_for { session.cursor }.to eq([9, 0])
+          session.send_keys('Down')
+          wait_for { session.cursor }.to eq([0, 0])
+          wait_for { session.content }.to eq('echo last')
+        end
+      end
+    end
+  end
+
+  %w[ERR_RETURN ERR_EXIT NO_UNSET].each do |option|
+    context "when #{option} is set" do
+      let(:options) { ["setopt #{option}"] }
+
+      it_behaves_like 'fetching outside typing'
+    end
+  end
+end

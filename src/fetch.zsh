@@ -30,6 +30,7 @@ _zsh_autosuggest_warn_unknown_strategies() {
 	done
 
 	(( ${#unknown} )) && zle -M "zsh-autosuggestions: unknown strategy: ${(j:, :)unknown}"
+	return 0
 }
 
 # True if $1 starts with $2, ignoring case when ZSH_AUTOSUGGEST_CASE_INSENSITIVE
