@@ -52,7 +52,7 @@ _zsh_autosuggest_histdb_query() {
 	(( ${+functions[_histdb_query]} )) || return
 
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	# _histdb_query prints "error in <SQL>" on stdout when sqlite3 fails
 	# (a lock past its timeout, another schema): not a suggestion

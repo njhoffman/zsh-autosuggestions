@@ -25,7 +25,7 @@ _zsh_autosuggest_strategy_match_prev_cmd() {
 	emulate -L zsh +o xtrace
 
 	# Enable the (x~y) glob operator for the ignore pattern
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	# Quote the pattern characters in the prefix so it matches literally
 	local prefix="${(b)1}"

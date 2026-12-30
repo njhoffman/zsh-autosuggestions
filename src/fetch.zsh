@@ -53,7 +53,7 @@ _zsh_autosuggest_paths_exist() {
 	(( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} )) || return 0
 
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	local -a words
 	words=(${(z)1})
@@ -169,7 +169,7 @@ _zsh_autosuggest_commands_exist() {
 	(( ${+ZSH_AUTOSUGGEST_EXISTING_COMMANDS} )) || return 0
 
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	local -a words
 	words=(${(z)1})
@@ -242,7 +242,7 @@ _zsh_autosuggest_filtering() {
 # modifiers and wrappers (sudo, env, ...) with their options, and aliases.
 _zsh_autosuggest_command_name() {
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	REPLY=
 	local -a words

@@ -20,7 +20,7 @@ typeset -g _ZSH_AUTOSUGGEST_PIPE_WORD='(\||\|&)'
 # found in the text that way
 _zsh_autosuggest_pipe_after() {
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	local text=$1 word
 	local -a words
@@ -48,7 +48,7 @@ _zsh_autosuggest_pipe_after() {
 # or to nothing
 _zsh_autosuggest_pipe_tail() {
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	REPLY=
 	local rest=$1 head= segment
@@ -85,7 +85,7 @@ _zsh_autosuggest_pipe_tail() {
 
 _zsh_autosuggest_strategy_pipe() {
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	typeset -g suggestion=
 

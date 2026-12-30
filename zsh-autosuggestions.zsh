@@ -649,7 +649,7 @@ _zsh_autosuggest_full_line() {
 # suggestion shown. A changed buffer or a newly fetched suggestion starts over.
 _zsh_autosuggest_cycle() {
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	typeset -g _ZSH_AUTOSUGGEST_CYCLE_BUFFER
 	typeset -ga _ZSH_AUTOSUGGEST_CYCLE_LIST _ZSH_AUTOSUGGEST_CYCLE_STRATEGIES
@@ -1004,7 +1004,7 @@ _zsh_autosuggest_recorder_release() {
 # Remember the command about to run and where (preexec)
 _zsh_autosuggest_recorder_preexec() {
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 	local REPLY
 
 	typeset -g _ZSH_AUTOSUGGEST_RECORDER_PENDING=
@@ -1158,7 +1158,7 @@ _zsh_autosuggest_strategy_completion() {
 	emulate -L zsh +o xtrace
 
 	# Enable extended glob for completion ignore pattern
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	typeset -g suggestion
 	local line REPLY
@@ -1239,7 +1239,7 @@ _zsh_autosuggest_strategy_directory() {
 	emulate -L zsh +o xtrace
 
 	# Enable the (x~y) and # glob operators
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	typeset -g suggestion=
 
@@ -1341,7 +1341,7 @@ _zsh_autosuggest_histdb_query() {
 	(( ${+functions[_histdb_query]} )) || return
 
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	# _histdb_query prints "error in <SQL>" on stdout when sqlite3 fails
 	# (a lock past its timeout, another schema): not a suggestion
@@ -1465,7 +1465,7 @@ _zsh_autosuggest_strategy_history() {
 	emulate -L zsh +o xtrace
 
 	# Enable the (x~y) glob operator for the ignore pattern
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	# Quote the pattern characters in the prefix so it matches literally
 	local prefix="${(b)1}"
@@ -1562,7 +1562,7 @@ _zsh_autosuggest_strategy_history_words() {
 	emulate -L zsh +o xtrace
 
 	# Enable the (#i) glob flag
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	typeset -g suggestion=
 
@@ -1667,7 +1667,7 @@ _zsh_autosuggest_strategy_match_prev_cmd() {
 	emulate -L zsh +o xtrace
 
 	# Enable the (x~y) glob operator for the ignore pattern
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	# Quote the pattern characters in the prefix so it matches literally
 	local prefix="${(b)1}"
@@ -1783,7 +1783,7 @@ typeset -g _ZSH_AUTOSUGGEST_PIPE_WORD='(\||\|&)'
 # found in the text that way
 _zsh_autosuggest_pipe_after() {
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	local text=$1 word
 	local -a words
@@ -1811,7 +1811,7 @@ _zsh_autosuggest_pipe_after() {
 # or to nothing
 _zsh_autosuggest_pipe_tail() {
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	REPLY=
 	local rest=$1 head= segment
@@ -1848,7 +1848,7 @@ _zsh_autosuggest_pipe_tail() {
 
 _zsh_autosuggest_strategy_pipe() {
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	typeset -g suggestion=
 
@@ -1999,7 +1999,7 @@ _zsh_autosuggest_paths_exist() {
 	(( ${+ZSH_AUTOSUGGEST_EXISTING_PATHS} )) || return 0
 
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	local -a words
 	words=(${(z)1})
@@ -2115,7 +2115,7 @@ _zsh_autosuggest_commands_exist() {
 	(( ${+ZSH_AUTOSUGGEST_EXISTING_COMMANDS} )) || return 0
 
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	local -a words
 	words=(${(z)1})
@@ -2188,7 +2188,7 @@ _zsh_autosuggest_filtering() {
 # modifiers and wrappers (sudo, env, ...) with their options, and aliases.
 _zsh_autosuggest_command_name() {
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	REPLY=
 	local -a words
@@ -2439,7 +2439,7 @@ _zsh_autosuggest_async_misses() {
 # Set the misses from such a line
 _zsh_autosuggest_async_keep_misses() {
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	local -a words
 	words=(${(z)1})

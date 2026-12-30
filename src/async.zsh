@@ -160,7 +160,7 @@ _zsh_autosuggest_async_misses() {
 # Set the misses from such a line
 _zsh_autosuggest_async_keep_misses() {
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	local -a words
 	words=(${(z)1})

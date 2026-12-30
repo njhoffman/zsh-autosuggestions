@@ -15,7 +15,7 @@ _zsh_autosuggest_strategy_history_words() {
 	emulate -L zsh +o xtrace
 
 	# Enable the (#i) glob flag
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	typeset -g suggestion=
 

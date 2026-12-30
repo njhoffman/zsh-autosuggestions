@@ -58,7 +58,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
     README and the code comment say only commands history keeps are recorded. Record from a
     `zshaddhistory_functions` hook that runs last and skips refused lines, or at least apply `$HISTORY_IGNORE` and
     HIST_NO_STORE and document the rest.
-- [ ] **A buffer starting with `=` prints `zz* not found` on every key.** (p2) [bug] (added 2026-12-30)
+- [x] **A buffer starting with `=` prints `zz* not found` on every key.** (p2) [bug] (added 2026-12-30) (done 2026-12-30 04:20)
     `emulate -L zsh` leaves EQUALS on, so a pattern starting with `=` goes through `=cmd` expansion in
     `[[ $entry == $~pattern ]]` (`src/strategies/history.zsh:73`, the 128-entry loop from the samhvw8 port;
     also `match_prev_cmd.zsh:59`, `history_words.zsh:89`, `pipe.zsh:66`). The strategy aborts. `setopt NO_EQUALS`

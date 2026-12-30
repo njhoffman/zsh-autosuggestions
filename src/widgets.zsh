@@ -251,7 +251,7 @@ _zsh_autosuggest_full_line() {
 # suggestion shown. A changed buffer or a newly fetched suggestion starts over.
 _zsh_autosuggest_cycle() {
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	typeset -g _ZSH_AUTOSUGGEST_CYCLE_BUFFER
 	typeset -ga _ZSH_AUTOSUGGEST_CYCLE_LIST _ZSH_AUTOSUGGEST_CYCLE_STRATEGIES

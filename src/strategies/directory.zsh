@@ -12,7 +12,7 @@ _zsh_autosuggest_strategy_directory() {
 	emulate -L zsh +o xtrace
 
 	# Enable the (x~y) and # glob operators
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	typeset -g suggestion=
 

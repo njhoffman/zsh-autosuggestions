@@ -83,7 +83,7 @@ _zsh_autosuggest_strategy_completion() {
 	emulate -L zsh +o xtrace
 
 	# Enable extended glob for completion ignore pattern
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 
 	typeset -g suggestion
 	local line REPLY

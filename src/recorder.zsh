@@ -132,7 +132,7 @@ _zsh_autosuggest_recorder_release() {
 # Remember the command about to run and where (preexec)
 _zsh_autosuggest_recorder_preexec() {
 	emulate -L zsh +o xtrace
-	setopt EXTENDED_GLOB
+	setopt EXTENDED_GLOB NO_EQUALS
 	local REPLY
 
 	typeset -g _ZSH_AUTOSUGGEST_RECORDER_PENDING=
