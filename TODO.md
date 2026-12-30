@@ -67,7 +67,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
     (added 2026-12-30) The line pattern matches (`git commit -m 'fix foobar'`) but no `(z)` word does, so no miss is
     cached and every key repeats the `(r)`, the full `(R)` and 200 splits (518 ms on 100k entries). Cache the miss
     when no candidate gave a word and no filter rejected one; walk `(r)` matches down instead of building `(R)`.
-- [ ] **EXISTING_COMMANDS drops more valid lines.** (p3) [bug] (added 2026-12-30) `(( i++ )) && ls`,
+- [x] **EXISTING_COMMANDS drops more valid lines.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:39) `(( i++ )) && ls`,
     `ls; (( x = 1 ))`, `() { ls }`, `=ls -l` and `%1` each fail `_zsh_autosuggest_commands_exist`
     (`src/fetch.zsh:178-212`): `(( ... ))`, `()` and `%job` are checked as commands. Treat words starting `((`, `()`,
     `=` or `%` as uncheckable.

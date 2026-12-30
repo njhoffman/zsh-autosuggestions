@@ -2216,8 +2216,9 @@ _zsh_autosuggest_commands_exist() {
 		fi
 		at_start=0
 
-		# Words it can't check: parameters, substitutions, globs
-		[[ $word == *[\$\`*?\[]* ]] && continue
+		# Words it can't check: parameters, substitutions, globs, arithmetic
+		# ((...)), an anonymous function (), =cmd, a job (%1)
+		[[ $word == *[\$\`*?\[]* || $word == (\(\(*|\(\)|=*|%*) ]] && continue
 		word=${(Q)word}
 		[[ $word == \~ || $word == \~/* ]] && word=$HOME${word#\~}
 

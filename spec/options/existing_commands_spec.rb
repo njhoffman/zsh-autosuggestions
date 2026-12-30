@@ -29,6 +29,21 @@ describe 'ZSH_AUTOSUGGEST_EXISTING_COMMANDS' do
         end
       end
 
+      {
+        'arithmetic' => '(( zasn = 1 )) && ls',
+        'arithmetic after a command' => 'ls; (( zasn = 1 ))',
+        'an anonymous function' => '() { ls }',
+        'a =cmd word' => '=ls -l',
+        'a job' => '%zasjob'
+      }.each do |what, line|
+        it "keeps a line with #{what}" do
+          with_history(line) do
+            session.send_string(line[0, 2])
+            wait_for { session.content }.to eq(line)
+          end
+        end
+      end
+
       it 'checks each command of a pipeline or list' do
         with_history('ls | cat', 'ls | zasgone', 'ls && zasgone') do
           session.send_string('ls ')
