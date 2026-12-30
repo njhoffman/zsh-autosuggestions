@@ -8,6 +8,26 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-29
+
+### Fixed
+- A yank (`yank`, `yank-pop`, `vi-put-*`, bracketed paste) no longer leaves the suggestion shown before it on
+  screen, where accepting it ran a different line. These widgets are wrapped now: `yank` and `yank-pop` left the
+  default `ZSH_AUTOSUGGEST_IGNORE_WIDGETS` (if your config sets that list in full, drop them from it), and the
+  wrappers keep zle's yank flag, so `yank-pop` still cycles the kill ring, in async mode too.
+- With `ERR_RETURN`, toggling suggestions back on and Down back to an empty line fetched nothing, and with
+  `ERR_EXIT` they closed the shell; with `NO_UNSET`, Down to an empty line printed an error.
+- Ctrl-D on an empty line with `IGNORE_EOF` warns "use 'exit' to exit" again instead of listing completions (#139).
+- `ZSH_AUTOSUGGEST_EXISTING_COMMANDS` no longer drops lines with a wrapper option that takes a value
+  (`sudo -u root ls`, `nice -n 10 ls`), an array assignment (`path=(~/bin $path)`), a leading redirection
+  (`2>/dev/null ls`) or a function definition.
+- `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES` finds the command past those too, and through a quoted name (`\git`).
+- `ZSH_AUTOSUGGEST_COMMON_PREFIX` together with `ZSH_AUTOSUGGEST_EXISTING_PATHS` or
+  `ZSH_AUTOSUGGEST_EXISTING_COMMANDS` suggests the shared part again, not nothing.
+- The `pipe` strategy keeps a `;`, `&&` or `||` inside quotes in its suggestion, and finds a match older than the
+  128 newest entries when a newer one gives no suggestion.
+- The specs no longer write `~/.zcompdump`: test shells keep it in a directory of their own.
+
 ## [0.22.0] - 2026-12-12
 
 ### Added
@@ -597,7 +617,8 @@ documentation changes).
 ### Changed
 - Start of changelog.
 
-[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.22.0...HEAD
+[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.22.1...HEAD
+[0.22.1]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.22.0...v0.22.1
 [0.22.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.19.0...v0.20.0
