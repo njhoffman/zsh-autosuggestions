@@ -59,6 +59,22 @@ describe 'the `history_words` strategy' do
     end
   end
 
+  context 'with the text only inside a quoted word' do
+    let(:options) do
+      ['unset ZSH_AUTOSUGGEST_USE_ASYNC', 'ZSH_AUTOSUGGEST_STRATEGY=history_words',
+       'ZSH_AUTOSUGGEST_IGNORE_WIDGETS+=(show-miss)', 'show-miss() { zle -M "miss=$_ZSH_AUTOSUGGEST_HISTORY_WORDS_MISS_PREFIX" }',
+       'zle -N show-miss', 'bindkey "^T" show-miss']
+    end
+
+    it 'suggests nothing, and caches the miss for the longer word' do
+      with_history("git commit -m 'fix foobar'") do
+        session.send_string('grep foo').sync
+        session.send_keys('C-t')
+        wait_for { session.content }.to eq("grep foo\nmiss=foo")
+      end
+    end
+  end
+
   context 'with ZSH_AUTOSUGGEST_HISTORY_IGNORE' do
     let(:options) { ['ZSH_AUTOSUGGEST_STRATEGY=history_words', "ZSH_AUTOSUGGEST_HISTORY_IGNORE='*HUNTER2*'"] }
 

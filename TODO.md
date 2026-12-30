@@ -63,7 +63,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
     `[[ $entry == $~pattern ]]` (`src/strategies/history.zsh:73`, the 128-entry loop from the samhvw8 port;
     also `match_prev_cmd.zsh:59`, `history_words.zsh:89`, `pipe.zsh:66`). The strategy aborts. `setopt NO_EQUALS`
     beside EXTENDED_GLOB in every strategy and helper; spec: `=l` suggests `=ls -l` and prints nothing.
-- [ ] **history_words: 0.5 s per key for a word history holds only inside quoted strings.** (p2) [perf]
+- [x] **history_words: 0.5 s per key for a word history holds only inside quoted strings.** (p2) [perf]
     (added 2026-12-30) The line pattern matches (`git commit -m 'fix foobar'`) but no `(z)` word does, so no miss is
     cached and every key repeats the `(r)`, the full `(R)` and 200 splits (518 ms on 100k entries). Cache the miss
     when no candidate gave a word and no filter rejected one; walk `(r)` matches down instead of building `(R)`.

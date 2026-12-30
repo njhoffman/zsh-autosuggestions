@@ -1596,7 +1596,7 @@ _zsh_autosuggest_strategy_history_words() {
 	# The 128 most recent entries one by one, then the newest match in the
 	# whole history, then the 200 most recent matches beyond those (as the
 	# pipe strategy does)
-	local -i histnum stop=$(( HISTCMD - 128 )) seen=0
+	local -i histnum stop=$(( HISTCMD - 128 )) seen=0 rejected=0
 	local candidate
 	for (( histnum = HISTCMD; histnum > stop && histnum > 0; histnum-- )); do
 		_zsh_autosuggest_history_word "${history[$histnum]-}" || continue
@@ -1610,31 +1610,38 @@ _zsh_autosuggest_strategy_history_words() {
 		suggestion=$before$candidate
 		return
 	fi
-	if (( ! histnum )); then
-		# No line holds such a word (not one the filters rejected)
-		typeset -g _ZSH_AUTOSUGGEST_HISTORY_WORDS_MISS_PREFIX="$word" _ZSH_AUTOSUGGEST_HISTORY_WORDS_MISS_KEY="$miss_key"
-		return
+	if (( histnum )); then
+		older=(${(@k)history[(R)$~pattern]})
+		for histnum in $older; do
+			(( histnum > stop )) && continue
+			(( seen++ < 200 )) || break
+			_zsh_autosuggest_history_word "${history[$histnum]}" || continue
+			suggestion=$before$candidate
+			return
+		done
 	fi
-	older=(${(@k)history[(R)$~pattern]})
-	for histnum in $older; do
-		(( histnum > stop )) && continue
-		(( seen++ < 200 )) || break
-		_zsh_autosuggest_history_word "${history[$histnum]}" || continue
-		suggestion=$before$candidate
-		return
-	done
+
+	# Cache the miss when the lines looked at held no such word (the text only
+	# inside a quoted word, as in a commit message), not when the filters
+	# rejected one: a longer word's lines are among these
+	(( rejected )) ||
+		typeset -g _ZSH_AUTOSUGGEST_HISTORY_WORDS_MISS_PREFIX="$word" _ZSH_AUTOSUGGEST_HISTORY_WORDS_MISS_KEY="$miss_key"
 }
 
 # Set the caller's candidate to the first word of history line $1 that
 # matches the caller's word_pattern, if the line matches its pattern, and
-# the line with it is usable (ZSH_AUTOSUGGEST_EXISTING_*)
+# the line with it is usable (ZSH_AUTOSUGGEST_EXISTING_*); count a word the
+# filters rejected in the caller's rejected
 _zsh_autosuggest_history_word() {
 	[[ -n $1 && $1 == $~pattern ]] || return
 	local -a line_words
 	line_words=(${(z)1})
 	local match
 	for match in ${(M)line_words:#$~word_pattern}; do
-		_zsh_autosuggest_usable "$before$match" || continue
+		if ! _zsh_autosuggest_usable "$before$match"; then
+			rejected=1
+			continue
+		fi
 		candidate=$match
 		return 0
 	done
