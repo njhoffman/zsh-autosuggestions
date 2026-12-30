@@ -96,7 +96,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
     NO_MONITOR, `_zsh_autosuggest_async_stop_children` (`src/async.zsh:93`) needs `ps`; minimal containers lack it
     (8 keys left 8 sleeps). Fall back to `/proc/[0-9]*/stat`, and document the dependency. macOS `ps -A -o pid= -o
     ppid=` not checked.
-- [ ] **The plugin file overwrites the user's `$0` under NO_FUNCTION_ARGZERO.** (p3) [bug] (added 2026-12-30)
+- [x] **The plugin file overwrites the user's `$0` under NO_FUNCTION_ARGZERO.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:44)
     `zsh-autosuggestions.plugin.zsh:1` assigns `0=`; without FUNCTION_ARGZERO sourcing doesn't restore it. Source
     `${${(%):-%x}:A:h}/zsh-autosuggestions.zsh` instead; extend `spec/integrations/plugin_file_spec.rb`.
 
