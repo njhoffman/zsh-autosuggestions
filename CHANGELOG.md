@@ -8,6 +8,27 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+### Changed
+- `vi-repeat-find` (`;`) is in the default `ZSH_AUTOSUGGEST_PARTIAL_ACCEPT_WIDGETS`: after `f` accepted up to a
+  character, `;` accepts on to its next occurrence. If your config sets that list in full, add it.
+- With `ZSH_AUTOSUGGEST_COMMON_PREFIX`, `autosuggest-execute` on the shared part of the recent matches only accepts
+  it, then suggests the rest; running it ran half a command (an open quote).
+- README: a plain `zle -N zle-line-init` replaces the plugin's hooks (use `add-zle-hook-widget`); how a cancel stops
+  the commands a request started; history_words in the option notes; "Completion strategy limits" (a timeout that
+  isn't a plain number means no limit).
+
+### Fixed
+- A user widget that accepts the line through `.accept-line` no longer leaves the suggestion in the scrollback.
+- With `ZSH_AUTOSUGGEST_EMPTY_BUFFER`, `autosuggest-clear` clears the suggestion on an empty line.
+- `ZSH_AUTOSUGGEST_EXISTING_COMMANDS` keeps lines with arithmetic (`(( i++ )) && ls`), an anonymous function, a
+  `=cmd` word or a job (`%1`).
+- In sync mode, fetching no longer changes your `REPLY`, `MATCH`, `MBEGIN` or `MEND`.
+- In async mode, a strategy that prints no longer loses its suggestion, and one that starts a background job no
+  longer holds up the line until the job ends.
+- Without `ps` (minimal containers), cancelling a request on later zsh or with `NO_MONITOR` stops the commands it
+  started, found in `/proc`.
+- `zsh-autosuggestions.plugin.zsh` no longer overwrites the shell's `$0` under `NO_FUNCTION_ARGZERO`.
+
 ## [0.23.1] - 2026-12-30
 
 ### Changed
