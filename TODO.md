@@ -146,7 +146,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     `$LASTWIDGET` note; the completion strategy without compinit; EXISTING_PATHS with `cd`/CDPATH; the suffix-alias
     case of EXISTING_COMMANDS; the recorder reloading after another shell trims the file; `autosuggest-execute`
     bound directly; histdb_recent_here where count beats recency.
-- [ ] **README names the saved original widget wrongly.** (p2) [docs] (added 2026-12-29) README.md:101 says
+- [x] **README names the saved original widget wrongly.** (p2) [docs] (added 2026-12-29) (done 2026-12-29 23:53) README.md:101 says
     `autosuggest-orig-forward-char`; the code (`src/bind.zsh:41,48`) makes `autosuggest-orig-1-forward-char`.
 - [ ] **CHANGELOG [0.8.0] compare link is a 404.** (p2) [docs] (added 2026-12-29) `compare/zsh-users:v0.7.1...v0.8.0`
     fails because GitHub does not treat the repo as a fork. Compare from the v0.7.1 commit instead:

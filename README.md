@@ -98,7 +98,7 @@ Widgets that modify the buffer and are not found in any of these arrays will fet
 
 **Note:** A widget shouldn't belong to more than one of the above arrays.
 
-The original widget a wrapper calls is kept under the name `$ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX` followed by the widget's name (default prefix `autosuggest-orig-`, so `autosuggest-orig-forward-char`). Set the prefix before sourcing the plugin if those names clash with another plugin's.
+The original widget a wrapper calls is kept under the name `$ZSH_AUTOSUGGEST_ORIGINAL_WIDGET_PREFIX` followed by a number that counts the times it was wrapped, a dash and the widget's name (default prefix `autosuggest-orig-`, so `autosuggest-orig-1-forward-char`). Set the prefix before sourcing the plugin if those names clash with another plugin's.
 
 `ZSH_AUTOSUGGEST_ZLE_KILL_WIDGETS` lists widgets that kill text (by default `kill-*`, `backward-kill-*`, `vi-kill-*` and `copy-region-as-kill`). Their wrappers keep zle's kill flag, so consecutive kills append to the same cut buffer entry. Add any custom kill widgets you bind. In async mode no suggestion is fetched after these widgets (a suggestion arriving between two kills would end the kill sequence); it comes back with the next widget that is not a kill.
 
