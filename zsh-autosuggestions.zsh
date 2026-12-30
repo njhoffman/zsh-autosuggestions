@@ -492,11 +492,10 @@ _zsh_autosuggest_clear() {
 	# The original widget ran with the user's options; ours run with zsh's
 	emulate -L zsh +o xtrace
 
-	# Back to an empty line (Down past the newest entry): suggest for it as a
-	# new prompt does with ZSH_AUTOSUGGEST_EMPTY_BUFFER
-	if [[ -n $orig_buffer && -z $BUFFER ]] && (( ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} && ! ${+_ZSH_AUTOSUGGEST_DISABLED} )); then
-		[[ -z "$ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE" ]] || (( ZSH_AUTOSUGGEST_BUFFER_MIN_SIZE <= 0 )) || return $retval
-		_zsh_autosuggest_fetch
+	# On an empty line (Down past the newest entry, or Down already there):
+	# suggest for it as a new prompt does with ZSH_AUTOSUGGEST_EMPTY_BUFFER
+	if [[ -z $BUFFER ]] && (( ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} && ! ${+_ZSH_AUTOSUGGEST_DISABLED} )); then
+		_zsh_autosuggest_fetchable && _zsh_autosuggest_fetch
 	fi
 
 	return $retval

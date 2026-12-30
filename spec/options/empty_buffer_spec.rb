@@ -40,6 +40,15 @@ describe 'ZSH_AUTOSUGGEST_EMPTY_BUFFER' do
         end
       end
 
+      it 'keeps the suggestion on Down at the empty line' do
+        with_history('echo older', 'echo last') do
+          wait_for { session.content }.to eq('echo last')
+          session.send_keys('Down').sync
+          sleep 0.3
+          expect(session.content).to eq('echo last')
+        end
+      end
+
       it 'accepts the suggestion' do
         with_history('echo last') do
           wait_for { session.content }.to eq('echo last')

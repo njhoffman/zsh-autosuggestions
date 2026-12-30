@@ -49,7 +49,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     `_zsh_autosuggest_partial_accept` lacks the refetch that 0.21.0 added to accept and to typing. Repro: history
     `: checkout -b 'branch-x'` and `: checkout -b 'fix-y'`, type `: c`, `M-f M-f`: no suggestion, though the README
     says the newest match follows once the shared part is accepted.
-- [ ] **EMPTY_BUFFER: Down on the empty newest line removes the suggestion.** (p3) [bug] (added 2026-12-29)
+- [x] **EMPTY_BUFFER: Down on the empty newest line removes the suggestion.** (p3) [bug] (added 2026-12-29) (done 2026-12-30 03:11)
     `_zsh_autosuggest_clear` hides first and refetches only when the buffer was non-empty. Nothing changed, so keep it
     (refetch also when the original buffer was empty and still is).
 - [x] **enable and toggle ignore BUFFER_MIN_SIZE / BUFFER_MAX_SIZE.** (p3) [bug] (added 2026-12-29) (done 2026-12-30 03:11)
