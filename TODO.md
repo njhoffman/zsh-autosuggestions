@@ -22,7 +22,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
     `autosuggest-orig-0-my-bkw` doesn't exist, so ^X deletes nothing; `zle -A autosuggest-accept my-accept` doesn't
     accept (`src/bind.zsh:38-41, 65-68`). Leave alone a widget whose function is a `_zsh_autosuggest_bound_*` or
     `_zsh_autosuggest_widget_*`: it already behaves as wrapped.
-- [ ] **EMPTY_BUFFER: Enter on an empty line fetches again.** (p2) [bug] (added 2026-12-30) The empty-line refetch in
+- [x] **EMPTY_BUFFER: Enter on an empty line fetches again.** (p2) [bug] (added 2026-12-30) (done 2026-12-30 04:46) The empty-line refetch in
     `_zsh_autosuggest_clear` (`src/widgets.zsh:103-108`) also runs after `accept-line`, so in sync mode the
     suggestion stays drawn on the finished line, and in async mode each Enter starts a request line_finish cancels.
     Skip it after the accept widgets, and see the next item.

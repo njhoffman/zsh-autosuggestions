@@ -514,7 +514,6 @@ _zsh_autosuggest_toggle() {
 
 # Clear the suggestion
 _zsh_autosuggest_clear() {
-	local orig_buffer=$BUFFER
 	local -i retval
 
 	# Remove the suggestion
@@ -527,8 +526,10 @@ _zsh_autosuggest_clear() {
 	emulate -L zsh +o xtrace
 
 	# On an empty line (Down past the newest entry, or Down already there):
-	# suggest for it as a new prompt does with ZSH_AUTOSUGGEST_EMPTY_BUFFER
-	if [[ -z $BUFFER ]] && (( ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} && ! ${+_ZSH_AUTOSUGGEST_DISABLED} )); then
+	# suggest for it as a new prompt does with ZSH_AUTOSUGGEST_EMPTY_BUFFER;
+	# not on one the widget accepted, which the next prompt suggests for
+	if [[ -z $BUFFER ]] && (( ${+ZSH_AUTOSUGGEST_EMPTY_BUFFER} && ! ${+_ZSH_AUTOSUGGEST_DISABLED} )) &&
+		[[ ${(k)_ZSH_AUTOSUGGEST_ORIGINAL_WIDGETS[(r)${(b)1}]} != accept-(line|line-and-down-history|and-infer-next-history) ]]; then
 		_zsh_autosuggest_fetchable && _zsh_autosuggest_fetch
 	fi
 

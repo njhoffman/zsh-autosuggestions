@@ -65,6 +65,15 @@ describe 'ZSH_AUTOSUGGEST_EMPTY_BUFFER' do
           expect(session.content).not_to include("\nlast")
         end
       end
+
+      it 'leaves the line Enter finished empty' do
+        with_history('echo last') do
+          wait_for { session.content }.to eq('echo last')
+          session.send_keys('enter')
+          wait_for { session.cursor }.to eq([0, 1])
+          wait_for { session.content }.to eq('echo last')
+        end
+      end
     end
   end
 end
