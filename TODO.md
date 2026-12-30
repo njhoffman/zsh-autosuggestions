@@ -10,121 +10,6 @@ Reviewed: 2026-12-30
 
 Categories: bug feature refactor docs test chore perf compat ci cleanup improvement
 
-## Widgets and options
-
-- [x] **ERR_EXIT: a builtin widget that fails exits the shell; ERR_RETURN drops the suggestion.** (p2) [bug] (added 2026-12-30) (done 2026-12-30 04:36)
-    The original widget runs under the user's options in the builtin shim (`src/bind.zsh:52`) and the bound wrappers
-    (81-108). Repro: `setopt err_exit; bindkey '^X' history-search-backward`, type `zzzq`, ^X: the shell exits
-    (without the plugin it beeps). With `err_return`, `vi-backward-char` at column 0 makes modify return early and the
-    suggestion goes. Fix: `setopt localoptions no_err_exit no_err_return` in the shim and wrappers; specs for both.
-- [x] **A `zle -A` copy of a wrapped widget, or of an `autosuggest-*` widget, does nothing.** (p2) [bug] (added 2026-12-30) (done 2026-12-30 04:38)
-    `zle -A backward-kill-word my-bkw` after the first prompt: `widgets[my-bkw]` is the wrapper function, whose
-    `autosuggest-orig-0-my-bkw` doesn't exist, so ^X deletes nothing; `zle -A autosuggest-accept my-accept` doesn't
-    accept (`src/bind.zsh:38-41, 65-68`). Leave alone a widget whose function is a `_zsh_autosuggest_bound_*` or
-    `_zsh_autosuggest_widget_*`: it already behaves as wrapped.
-- [x] **EMPTY_BUFFER: Enter on an empty line fetches again.** (p2) [bug] (added 2026-12-30) (done 2026-12-30 04:46) The empty-line refetch in
-    `_zsh_autosuggest_clear` (`src/widgets.zsh:103-108`) also runs after `accept-line`, so in sync mode the
-    suggestion stays drawn on the finished line, and in async mode each Enter starts a request line_finish cancels.
-    Skip it after the accept widgets, and see the next item.
-- [x] **Custom accept widgets leave the suggestion in the scrollback.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:29)
-    `my-enter() { zle .accept-line }; zle -N my-enter; bindkey '^M' my-enter`: `echo h` + Enter shows
-    `echo hello world` above the output of `h`; the modify wrapper puts it back. line_finish (`src/start.zsh:51-64`)
-    hides only after IGNORE widgets: hide (and reset the highlight) whenever a suggestion shows.
-- [x] **`autosuggest-clear` can't clear an empty-line suggestion.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:27) With EMPTY_BUFFER,
-    the refetch brings it straight back. Skip the refetch when clear runs without an original widget.
-- [x] **COMMON_PREFIX: `autosuggest-execute` runs only the shared part.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:32) History
-    `: checkout -b 'branch-x'`, `: checkout -b 'fix-y'`, type `: c`, execute: runs `: checkout -b '` and leaves a
-    `quote>` prompt. Mark a shared-part suggestion; execute then runs the newest full match, or only accepts. Document.
-- [x] **`vi-repeat-find` (`;`) does not extend a partial accept.** (p3) [feature] (added 2026-12-30) (done 2026-12-30 05:36) After `fo`
-    accepts up to `hello` in `echo hello world`, `;` should accept on to the next `o`. Add it to the default
-    `ZSH_AUTOSUGGEST_PARTIAL_ACCEPT_WIDGETS`.
-- [x] **Widget code cleanups.** (p3) [cleanup] (added 2026-12-30) (done 2026-12-30 05:20) Unused `local orig_buffer` in `_zsh_autosuggest_clear`
-    (`src/widgets.zsh:92`); a comment line repeated in accept (321-322); `_zsh_autosuggest_line_init`
-    (`src/start.zsh:76-82`) re-implements `_zsh_autosuggest_fetchable`.
-- [x] **README: a plain `zle -N zle-line-init` replaces the plugin's hooks.** (p3) [docs] (added 2026-12-30) (done 2026-12-30 05:36) Defining
-    `zle-line-init`/`zle-line-finish` directly after sourcing replaces add-zle-hook-widget's dispatcher, which turns
-    off EMPTY_BUFFER at the prompt, the async cancel on accept and the run-help cleanup. Not verified; check, then a
-    common question (use `add-zle-hook-widget`).
-
-## Strategies
-
-- [x] **history_words ignores ZSH_AUTOSUGGEST_HISTORY_IGNORE, so ignored secrets come back as words.** (p1) [bug]
-    (added 2026-12-30) History `mysql -pHUNTER2secret db`, `HISTORY_IGNORE='*HUNTER2*'`: history suggests nothing,
-    `history_words` gives `echo -pHUNTER2secret`. Wrap its line pattern as `($pattern)~($ZSH_AUTOSUGGEST_HISTORY_IGNORE)`
-    (as pipe does), add the option to its miss key, add a spec, and list the strategy in the README's note.
-- [x] **The recorder saves commands zsh kept out of history.** (p1) [bug] (added 2026-12-30) (done 2026-12-30 04:19) preexec
-    (`src/recorder.zsh:115`) skips only a leading space: a line a `zshaddhistory` hook refused, or matching zsh's
-    `$HISTORY_IGNORE`, or under HIST_NO_STORE, is recorded, and `directory` suggests it (checked: `echo mysecret-token`).
-    README and the code comment say only commands history keeps are recorded. Record from a
-    `zshaddhistory_functions` hook that runs last and skips refused lines, or at least apply `$HISTORY_IGNORE` and
-    HIST_NO_STORE and document the rest.
-- [x] **A buffer starting with `=` prints `zz* not found` on every key.** (p2) [bug] (added 2026-12-30) (done 2026-12-30 04:20)
-    `emulate -L zsh` leaves EQUALS on, so a pattern starting with `=` goes through `=cmd` expansion in
-    `[[ $entry == $~pattern ]]` (`src/strategies/history.zsh:73`, the 128-entry loop from the samhvw8 port;
-    also `match_prev_cmd.zsh:59`, `history_words.zsh:89`, `pipe.zsh:66`). The strategy aborts. `setopt NO_EQUALS`
-    beside EXTENDED_GLOB in every strategy and helper; spec: `=l` suggests `=ls -l` and prints nothing.
-- [x] **history_words: 0.5 s per key for a word history holds only inside quoted strings.** (p2) [perf]
-    (added 2026-12-30) The line pattern matches (`git commit -m 'fix foobar'`) but no `(z)` word does, so no miss is
-    cached and every key repeats the `(r)`, the full `(R)` and 200 splits (518 ms on 100k entries). Cache the miss
-    when no candidate gave a word and no filter rejected one; walk `(r)` matches down instead of building `(R)`.
-- [x] **EXISTING_COMMANDS drops more valid lines.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:39) `(( i++ )) && ls`,
-    `ls; (( x = 1 ))`, `() { ls }`, `=ls -l` and `%1` each fail `_zsh_autosuggest_commands_exist`
-    (`src/fetch.zsh:178-212`): `(( ... ))`, `()` and `%job` are checked as commands. Treat words starting `((`, `()`,
-    `=` or `%` as uncheckable.
-- [x] **Sync mode overwrites the user's REPLY, MATCH and MBEGIN.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:40) The directory
-    strategy calls `_zsh_autosuggest_recorder_encode` (`typeset -g REPLY`) without a `local REPLY`; histdb's `(#m)`
-    (`src/strategies/histdb.zsh:67`) leaves MATCH/MBEGIN/MEND global. Declare them local (fetch_suggestion can make
-    REPLY local for every strategy).
-- [x] **README: history_words in the option notes.** (p3) [docs] (added 2026-12-30) (done 2026-12-30 05:41) The CASE_INSENSITIVE list and the
-    EXISTING_PATHS fallback list omit it; within a line it takes the first matching word, not the newest (reword, or
-    take the last).
-
-## Async and loading
-
-- [x] **The plugin kills the shell under ERR_EXIT when sourced, half-loads under ERR_RETURN, and fails to parse under
-    IGNORE_CLOSE_BRACES, SH_GLOB or CSH_JUNKIE_QUOTES.** (p2) [compat] (added 2026-12-30) `add-zle-hook-widget`
-    returns 1 inside (`src/start.zsh:105,107`): ERR_EXIT exits; ERR_RETURN leaves no line-init/finish hooks
-    (EMPTY_BUFFER, push-line and the cancel on accept stop working). `{ ... }` without `;` before `}`
-    (`src/async.zsh:15`, `src/recorder.zsh:70,99`) is a parse error under IGNORE_CLOSE_BRACES. Fix (checked in
-    scratch): the built file re-sources itself through `() { builtin emulate -L zsh; builtin source FILE }` and
-    returns, so the body loads under zsh's options and the user's are restored; add the `;`s.
-- [x] **Output from a strategy breaks async mode.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:42) The child's stdout is the response
-    pipe (`src/async.zsh:60`): a strategy that prints loses its suggestion (the line framing shifts), and one that
-    starts a background job (`sleep 3 &!`) blocks the response handler, and the line, until it ends. Run
-    `_zsh_autosuggest_fetch_suggestion "$1" >/dev/null` in the child (checked); specs for both.
-- [x] **The USR1 cancel leaves orphans without `ps`.** (p3) [compat] (added 2026-12-30) (done 2026-12-30 05:43) On zsh master or with
-    NO_MONITOR, `_zsh_autosuggest_async_stop_children` (`src/async.zsh:93`) needs `ps`; minimal containers lack it
-    (8 keys left 8 sleeps). Fall back to `/proc/[0-9]*/stat`, and document the dependency. macOS `ps -A -o pid= -o
-    ppid=` not checked.
-- [x] **The plugin file overwrites the user's `$0` under NO_FUNCTION_ARGZERO.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:44)
-    `zsh-autosuggestions.plugin.zsh:1` assigns `0=`; without FUNCTION_ARGZERO sourcing doesn't restore it. Source
-    `${${(%):-%x}:A:h}/zsh-autosuggestions.zsh` instead; extend `spec/integrations/plugin_file_spec.rb`.
-
-## Tests, docs and CI
-
-- [x] **Some "nothing changed" checks still don't sync.** (p3) [test] (added 2026-12-30) (done 2026-12-30 06:04) `spec/widgets/cycle_spec.rb`
-    (143-145, 151-155), `enable_spec.rb:23-25`, `integrations/leading_space_spec.rb:20-22`,
-    `bracketed_paste_magic_spec.rb:37-39`, `vi_mode_edge_spec.rb:55-57`, `options/empty_buffer_spec.rb:63-65`. In
-    async mode `sync` proves the keys ran, not that the response came: a sentinel that waits until
-    `$_ZSH_AUTOSUGGEST_ASYNC_FD` is empty would.
-- [x] **`clear_screen` still times out silently.** (p3) [test] (added 2026-12-30) (done 2026-12-30 05:51) `spec/terminal_session.rb:87-97`
-    returns after 2 s on a screen that never cleared. Raise, except where a suggestion for the empty line is expected.
-- [x] **The cancel spec half tests what it claims.** (p3) [test] (added 2026-12-30) (done 2026-12-30 05:52) `spec/async_spec.rb:184-189`:
-    after `b`, the wait for one sleeper passes on the first request's before `b` is handled (sync first, or check the
-    pid changed); the default MONITOR path has no spec.
-- [x] **history_words and pipe spec gaps.** (p3) [test] (added 2026-12-30) (done 2026-12-30 05:53) history_words: the fallback past the 128
-    newest (`with_history(..., size:)`), the sync miss cache, SKIP_FAILED. `pipe_spec.rb:35` is named for `;` too but
-    tests `||` and `&`.
-- [x] **Completion timeout docs.** (p3) [docs] (added 2026-12-30) (done 2026-12-30 05:44) The paragraph sits under "Completion pseudo-terminal
-    name" (rename to "Completion strategy limits"); a value that isn't a number (`1s`, `500ms`) silently means no
-    limit (`src/strategies/completion.zsh:115`): document, or warn once.
-- [x] **Stale and misplaced comments.** (p3) [cleanup] (added 2026-12-30) (done 2026-12-30 05:45) `src/config.zsh:113`: the pty-name comment
-    sits above `ZSH_AUTOSUGGEST_COMPLETION_TIMEOUT`. `src/strategies/pipe.zsh:5-6`: a tail also ends at `&`, and starts
-    at the last real pipe. `justfile`: multi-line and misplaced recipe comments, so `just --list` shows `lint` without
-    one and others with only their second line. CI's `determine-versions` job has no `timeout-minutes`.
-- [x] **check-changelog: fail when src changed since the last tag and [Unreleased] is empty.** (p3) [ci]
-    (added 2026-12-30) Optional; the release check only covers `VERSION`'s section.
-
 ## Completed
 
 ### Fork setup and tooling (completed 2026-12-12)
@@ -665,3 +550,118 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
 - [x] **Spec housekeeping.** (p3) [cleanup] (added 2026-12-29) (done 2026-12-30 00:01) Rename `review_fixes_spec.rb`,
     `review_second_pass_spec.rb` and `spec_gaps_spec.rb` by feature, splitting where they cover several. Load `pry`
     only on demand (Gemfile group). Consider a check that `VERSION` has a CHANGELOG section and link reference.
+
+### Widgets and options (completed 2026-12-30)
+
+- [x] **ERR_EXIT: a builtin widget that fails exits the shell; ERR_RETURN drops the suggestion.** (p2) [bug] (added 2026-12-30) (done 2026-12-30 04:36)
+    The original widget runs under the user's options in the builtin shim (`src/bind.zsh:52`) and the bound wrappers
+    (81-108). Repro: `setopt err_exit; bindkey '^X' history-search-backward`, type `zzzq`, ^X: the shell exits
+    (without the plugin it beeps). With `err_return`, `vi-backward-char` at column 0 makes modify return early and the
+    suggestion goes. Fix: `setopt localoptions no_err_exit no_err_return` in the shim and wrappers; specs for both.
+- [x] **A `zle -A` copy of a wrapped widget, or of an `autosuggest-*` widget, does nothing.** (p2) [bug] (added 2026-12-30) (done 2026-12-30 04:38)
+    `zle -A backward-kill-word my-bkw` after the first prompt: `widgets[my-bkw]` is the wrapper function, whose
+    `autosuggest-orig-0-my-bkw` doesn't exist, so ^X deletes nothing; `zle -A autosuggest-accept my-accept` doesn't
+    accept (`src/bind.zsh:38-41, 65-68`). Leave alone a widget whose function is a `_zsh_autosuggest_bound_*` or
+    `_zsh_autosuggest_widget_*`: it already behaves as wrapped.
+- [x] **EMPTY_BUFFER: Enter on an empty line fetches again.** (p2) [bug] (added 2026-12-30) (done 2026-12-30 04:46) The empty-line refetch in
+    `_zsh_autosuggest_clear` (`src/widgets.zsh:103-108`) also runs after `accept-line`, so in sync mode the
+    suggestion stays drawn on the finished line, and in async mode each Enter starts a request line_finish cancels.
+    Skip it after the accept widgets, and see the next item.
+- [x] **Custom accept widgets leave the suggestion in the scrollback.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:29)
+    `my-enter() { zle .accept-line }; zle -N my-enter; bindkey '^M' my-enter`: `echo h` + Enter shows
+    `echo hello world` above the output of `h`; the modify wrapper puts it back. line_finish (`src/start.zsh:51-64`)
+    hides only after IGNORE widgets: hide (and reset the highlight) whenever a suggestion shows.
+- [x] **`autosuggest-clear` can't clear an empty-line suggestion.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:27) With EMPTY_BUFFER,
+    the refetch brings it straight back. Skip the refetch when clear runs without an original widget.
+- [x] **COMMON_PREFIX: `autosuggest-execute` runs only the shared part.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:32) History
+    `: checkout -b 'branch-x'`, `: checkout -b 'fix-y'`, type `: c`, execute: runs `: checkout -b '` and leaves a
+    `quote>` prompt. Mark a shared-part suggestion; execute then runs the newest full match, or only accepts. Document.
+- [x] **`vi-repeat-find` (`;`) does not extend a partial accept.** (p3) [feature] (added 2026-12-30) (done 2026-12-30 05:36) After `fo`
+    accepts up to `hello` in `echo hello world`, `;` should accept on to the next `o`. Add it to the default
+    `ZSH_AUTOSUGGEST_PARTIAL_ACCEPT_WIDGETS`.
+- [x] **Widget code cleanups.** (p3) [cleanup] (added 2026-12-30) (done 2026-12-30 05:20) Unused `local orig_buffer` in `_zsh_autosuggest_clear`
+    (`src/widgets.zsh:92`); a comment line repeated in accept (321-322); `_zsh_autosuggest_line_init`
+    (`src/start.zsh:76-82`) re-implements `_zsh_autosuggest_fetchable`.
+- [x] **README: a plain `zle -N zle-line-init` replaces the plugin's hooks.** (p3) [docs] (added 2026-12-30) (done 2026-12-30 05:36) Defining
+    `zle-line-init`/`zle-line-finish` directly after sourcing replaces add-zle-hook-widget's dispatcher, which turns
+    off EMPTY_BUFFER at the prompt, the async cancel on accept and the run-help cleanup. Not verified; check, then a
+    common question (use `add-zle-hook-widget`).
+
+### Strategies (completed 2026-12-30)
+
+- [x] **history_words ignores ZSH_AUTOSUGGEST_HISTORY_IGNORE, so ignored secrets come back as words.** (p1) [bug]
+    (added 2026-12-30) History `mysql -pHUNTER2secret db`, `HISTORY_IGNORE='*HUNTER2*'`: history suggests nothing,
+    `history_words` gives `echo -pHUNTER2secret`. Wrap its line pattern as `($pattern)~($ZSH_AUTOSUGGEST_HISTORY_IGNORE)`
+    (as pipe does), add the option to its miss key, add a spec, and list the strategy in the README's note.
+- [x] **The recorder saves commands zsh kept out of history.** (p1) [bug] (added 2026-12-30) (done 2026-12-30 04:19) preexec
+    (`src/recorder.zsh:115`) skips only a leading space: a line a `zshaddhistory` hook refused, or matching zsh's
+    `$HISTORY_IGNORE`, or under HIST_NO_STORE, is recorded, and `directory` suggests it (checked: `echo mysecret-token`).
+    README and the code comment say only commands history keeps are recorded. Record from a
+    `zshaddhistory_functions` hook that runs last and skips refused lines, or at least apply `$HISTORY_IGNORE` and
+    HIST_NO_STORE and document the rest.
+- [x] **A buffer starting with `=` prints `zz* not found` on every key.** (p2) [bug] (added 2026-12-30) (done 2026-12-30 04:20)
+    `emulate -L zsh` leaves EQUALS on, so a pattern starting with `=` goes through `=cmd` expansion in
+    `[[ $entry == $~pattern ]]` (`src/strategies/history.zsh:73`, the 128-entry loop from the samhvw8 port;
+    also `match_prev_cmd.zsh:59`, `history_words.zsh:89`, `pipe.zsh:66`). The strategy aborts. `setopt NO_EQUALS`
+    beside EXTENDED_GLOB in every strategy and helper; spec: `=l` suggests `=ls -l` and prints nothing.
+- [x] **history_words: 0.5 s per key for a word history holds only inside quoted strings.** (p2) [perf]
+    (added 2026-12-30) The line pattern matches (`git commit -m 'fix foobar'`) but no `(z)` word does, so no miss is
+    cached and every key repeats the `(r)`, the full `(R)` and 200 splits (518 ms on 100k entries). Cache the miss
+    when no candidate gave a word and no filter rejected one; walk `(r)` matches down instead of building `(R)`.
+- [x] **EXISTING_COMMANDS drops more valid lines.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:39) `(( i++ )) && ls`,
+    `ls; (( x = 1 ))`, `() { ls }`, `=ls -l` and `%1` each fail `_zsh_autosuggest_commands_exist`
+    (`src/fetch.zsh:178-212`): `(( ... ))`, `()` and `%job` are checked as commands. Treat words starting `((`, `()`,
+    `=` or `%` as uncheckable.
+- [x] **Sync mode overwrites the user's REPLY, MATCH and MBEGIN.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:40) The directory
+    strategy calls `_zsh_autosuggest_recorder_encode` (`typeset -g REPLY`) without a `local REPLY`; histdb's `(#m)`
+    (`src/strategies/histdb.zsh:67`) leaves MATCH/MBEGIN/MEND global. Declare them local (fetch_suggestion can make
+    REPLY local for every strategy).
+- [x] **README: history_words in the option notes.** (p3) [docs] (added 2026-12-30) (done 2026-12-30 05:41) The CASE_INSENSITIVE list and the
+    EXISTING_PATHS fallback list omit it; within a line it takes the first matching word, not the newest (reword, or
+    take the last).
+
+### Async and loading (completed 2026-12-30)
+
+- [x] **The plugin kills the shell under ERR_EXIT when sourced, half-loads under ERR_RETURN, and fails to parse under
+    IGNORE_CLOSE_BRACES, SH_GLOB or CSH_JUNKIE_QUOTES.** (p2) [compat] (added 2026-12-30) `add-zle-hook-widget`
+    returns 1 inside (`src/start.zsh:105,107`): ERR_EXIT exits; ERR_RETURN leaves no line-init/finish hooks
+    (EMPTY_BUFFER, push-line and the cancel on accept stop working). `{ ... }` without `;` before `}`
+    (`src/async.zsh:15`, `src/recorder.zsh:70,99`) is a parse error under IGNORE_CLOSE_BRACES. Fix (checked in
+    scratch): the built file re-sources itself through `() { builtin emulate -L zsh; builtin source FILE }` and
+    returns, so the body loads under zsh's options and the user's are restored; add the `;`s.
+- [x] **Output from a strategy breaks async mode.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:42) The child's stdout is the response
+    pipe (`src/async.zsh:60`): a strategy that prints loses its suggestion (the line framing shifts), and one that
+    starts a background job (`sleep 3 &!`) blocks the response handler, and the line, until it ends. Run
+    `_zsh_autosuggest_fetch_suggestion "$1" >/dev/null` in the child (checked); specs for both.
+- [x] **The USR1 cancel leaves orphans without `ps`.** (p3) [compat] (added 2026-12-30) (done 2026-12-30 05:43) On zsh master or with
+    NO_MONITOR, `_zsh_autosuggest_async_stop_children` (`src/async.zsh:93`) needs `ps`; minimal containers lack it
+    (8 keys left 8 sleeps). Fall back to `/proc/[0-9]*/stat`, and document the dependency. macOS `ps -A -o pid= -o
+    ppid=` not checked.
+- [x] **The plugin file overwrites the user's `$0` under NO_FUNCTION_ARGZERO.** (p3) [bug] (added 2026-12-30) (done 2026-12-30 05:44)
+    `zsh-autosuggestions.plugin.zsh:1` assigns `0=`; without FUNCTION_ARGZERO sourcing doesn't restore it. Source
+    `${${(%):-%x}:A:h}/zsh-autosuggestions.zsh` instead; extend `spec/integrations/plugin_file_spec.rb`.
+
+### Tests, docs and CI (completed 2026-12-30)
+
+- [x] **Some "nothing changed" checks still don't sync.** (p3) [test] (added 2026-12-30) (done 2026-12-30 06:04) `spec/widgets/cycle_spec.rb`
+    (143-145, 151-155), `enable_spec.rb:23-25`, `integrations/leading_space_spec.rb:20-22`,
+    `bracketed_paste_magic_spec.rb:37-39`, `vi_mode_edge_spec.rb:55-57`, `options/empty_buffer_spec.rb:63-65`. In
+    async mode `sync` proves the keys ran, not that the response came: a sentinel that waits until
+    `$_ZSH_AUTOSUGGEST_ASYNC_FD` is empty would.
+- [x] **`clear_screen` still times out silently.** (p3) [test] (added 2026-12-30) (done 2026-12-30 05:51) `spec/terminal_session.rb:87-97`
+    returns after 2 s on a screen that never cleared. Raise, except where a suggestion for the empty line is expected.
+- [x] **The cancel spec half tests what it claims.** (p3) [test] (added 2026-12-30) (done 2026-12-30 05:52) `spec/async_spec.rb:184-189`:
+    after `b`, the wait for one sleeper passes on the first request's before `b` is handled (sync first, or check the
+    pid changed); the default MONITOR path has no spec.
+- [x] **history_words and pipe spec gaps.** (p3) [test] (added 2026-12-30) (done 2026-12-30 05:53) history_words: the fallback past the 128
+    newest (`with_history(..., size:)`), the sync miss cache, SKIP_FAILED. `pipe_spec.rb:35` is named for `;` too but
+    tests `||` and `&`.
+- [x] **Completion timeout docs.** (p3) [docs] (added 2026-12-30) (done 2026-12-30 05:44) The paragraph sits under "Completion pseudo-terminal
+    name" (rename to "Completion strategy limits"); a value that isn't a number (`1s`, `500ms`) silently means no
+    limit (`src/strategies/completion.zsh:115`): document, or warn once.
+- [x] **Stale and misplaced comments.** (p3) [cleanup] (added 2026-12-30) (done 2026-12-30 05:45) `src/config.zsh:113`: the pty-name comment
+    sits above `ZSH_AUTOSUGGEST_COMPLETION_TIMEOUT`. `src/strategies/pipe.zsh:5-6`: a tail also ends at `&`, and starts
+    at the last real pipe. `justfile`: multi-line and misplaced recipe comments, so `just --list` shows `lint` without
+    one and others with only their second line. CI's `determine-versions` job has no `timeout-minutes`.
+- [x] **check-changelog: fail when src changed since the last tag and [Unreleased] is empty.** (p3) [ci]
+    (added 2026-12-30) Optional; the release check only covers `VERSION`'s section.
