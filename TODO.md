@@ -10,9 +10,9 @@ Reviewed: 2026-12-29
 
 Categories: bug feature refactor docs test chore perf compat ci cleanup improvement
 
-## Review 2026-12-29: widgets and options
+## Widgets and options
 
-Found by a review of `src/` with every item run in a private `zsh -f` (zsh 5.9; strategy items also on 5.8.1).
+Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; strategy items also on 5.8.1).
 
 - [ ] **A yank leaves the old suggestion on screen, and accepting it runs the wrong line.** (p1) [bug] (added 2026-12-29)
     `yank` and `yank-pop` are in the default `ZSH_AUTOSUGGEST_IGNORE_WIDGETS` (`src/config.zsh:109`), so
@@ -70,7 +70,7 @@ Found by a review of `src/` with every item run in a private `zsh -f` (zsh 5.9; 
     enclosing scope in function _zsh_autosuggest_async_cancel`. Use `typeset -g` for the globals set in
     `src/async.zsh` and for `suggestion` / `suggestion_strategy` in `_zsh_autosuggest_fetch_suggestion`.
 
-## Review 2026-12-29: pipe strategy and async
+## Pipe strategy and async
 
 - [ ] **pipe: the whole-history fallback finds the same newest entry again.** (p2) [bug] (added 2026-12-29)
     The loop pattern `*\|*typed*` also matches entries where the typed text is inside a segment. When the 128-entry
@@ -105,7 +105,7 @@ Found by a review of `src/` with every item run in a private `zsh -f` (zsh 5.9; 
     Makefile) freezes the line in sync mode and keeps a child busy in async mode. Read with `zpty -rt` against an
     `EPOCHREALTIME` deadline (200 ms, an option), then delete the pty. Not reproduced here.
 
-## Review 2026-12-29: features
+## Features
 
 - [ ] **history_words strategy.** (p3) [feature] (added 2026-12-29) When no line matches, complete the current word
     from `$historywords`: a long path or host typed earlier in a different command. Upstream started it
@@ -116,7 +116,7 @@ Found by a review of `src/` with every item run in a private `zsh -f` (zsh 5.9; 
     an `atuin` strategy when it sees this plugin; it nearly always answers, so later strategies never run. A short
     note on ordering it, and on `ZSH_AUTOSUGGEST_COMMAND_STRATEGIES` as a way to mix them.
 
-## Review 2026-12-29: tests, docs and CI
+## Tests, docs and CI
 
 - [ ] **Specs overwrite the real ~/.zcompdump.** (p1) [test] (added 2026-12-29) `compinit` without `-d` or `-D` in
     `spec/strategies/completion_spec.rb:6, :64`, `spec/integrations/auto_cd_spec.rb:7` and `spec/integrations/ifs_spec.rb:3`
