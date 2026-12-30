@@ -2326,7 +2326,6 @@ _zsh_autosuggest_fetch_suggestion() {
 	# Once the command name is typed in full (whitespace follows it), its own
 	# strategies from ZSH_AUTOSUGGEST_COMMAND_STRATEGIES replace those
 	if [[ ${(t)ZSH_AUTOSUGGEST_COMMAND_STRATEGIES-} == association* ]]; then
-		local REPLY
 		_zsh_autosuggest_command_name "$1"
 		[[ -n $REPLY ]] && strategies=(${=ZSH_AUTOSUGGEST_COMMAND_STRATEGIES[$REPLY]})
 	fi
