@@ -319,7 +319,6 @@ _zsh_autosuggest_accept() {
 	local -i retval max_cursor_pos=${#BUFFER}
 
 	# When vicmd keymap is active, the cursor can't move all the way
-	# to the end of the buffer
 	# to the end of the buffer (on an empty one it stays at 0)
 	if [[ "$KEYMAP" = "vicmd" ]] && (( max_cursor_pos > 0 )); then
 		max_cursor_pos=$((max_cursor_pos - 1))

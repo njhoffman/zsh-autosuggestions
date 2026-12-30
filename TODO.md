@@ -38,7 +38,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
 - [ ] **`vi-repeat-find` (`;`) does not extend a partial accept.** (p3) [feature] (added 2026-12-30) After `fo`
     accepts up to `hello` in `echo hello world`, `;` should accept on to the next `o`. Add it to the default
     `ZSH_AUTOSUGGEST_PARTIAL_ACCEPT_WIDGETS`.
-- [ ] **Widget code cleanups.** (p3) [cleanup] (added 2026-12-30) Unused `local orig_buffer` in `_zsh_autosuggest_clear`
+- [x] **Widget code cleanups.** (p3) [cleanup] (added 2026-12-30) (done 2026-12-30 05:20) Unused `local orig_buffer` in `_zsh_autosuggest_clear`
     (`src/widgets.zsh:92`); a comment line repeated in accept (321-322); `_zsh_autosuggest_line_init`
     (`src/start.zsh:76-82`) re-implements `_zsh_autosuggest_fetchable`.
 - [ ] **README: a plain `zle -N zle-line-init` replaces the plugin's hooks.** (p3) [docs] (added 2026-12-30) Defining
