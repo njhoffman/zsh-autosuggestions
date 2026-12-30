@@ -153,7 +153,7 @@ Set `ZSH_AUTOSUGGEST_SKIP_FAILED` (to any value) to skip suggestions whose last 
 
 Set `ZSH_AUTOSUGGEST_HISTORY_IGNORE` to a [glob pattern](http://zsh.sourceforge.net/Doc/Release/Expansion.html#Glob-Operators) to prevent offering suggestions for history entries that match the pattern. For example, set it to `"cd *"` to never suggest any `cd` commands from history. Or set to `"?(#c50,)"` to never suggest anything 50 characters or longer.
 
-**Note:** This affects the `history`, `match_prev_cmd`, `directory`, `pipe` and `histdb_*` strategies, and `autosuggest-next`/`autosuggest-previous`.
+**Note:** This affects the `history`, `match_prev_cmd`, `directory`, `pipe`, `history_words` (no word from an ignored line) and `histdb_*` strategies, and `autosuggest-next`/`autosuggest-previous`.
 
 ### Skipping completion suggestions for certain cases
 

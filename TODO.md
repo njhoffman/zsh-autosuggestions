@@ -48,7 +48,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
 
 ## Strategies
 
-- [ ] **history_words ignores ZSH_AUTOSUGGEST_HISTORY_IGNORE, so ignored secrets come back as words.** (p1) [bug]
+- [x] **history_words ignores ZSH_AUTOSUGGEST_HISTORY_IGNORE, so ignored secrets come back as words.** (p1) [bug]
     (added 2026-12-30) History `mysql -pHUNTER2secret db`, `HISTORY_IGNORE='*HUNTER2*'`: history suggests nothing,
     `history_words` gives `echo -pHUNTER2secret`. Wrap its line pattern as `($pattern)~($ZSH_AUTOSUGGEST_HISTORY_IGNORE)`
     (as pipe does), add the option to its miss key, add a spec, and list the strategy in the README's note.

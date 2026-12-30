@@ -59,6 +59,17 @@ describe 'the `history_words` strategy' do
     end
   end
 
+  context 'with ZSH_AUTOSUGGEST_HISTORY_IGNORE' do
+    let(:options) { ['ZSH_AUTOSUGGEST_STRATEGY=history_words', "ZSH_AUTOSUGGEST_HISTORY_IGNORE='*HUNTER2*'"] }
+
+    it 'takes no word from an ignored line' do
+      with_history('echo -pOLDvalue', 'mysql -pHUNTER2secret db') do
+        session.send_string('echo -p')
+        wait_for { session.content }.to eq('echo -pOLDvalue')
+      end
+    end
+  end
+
   context 'with ZSH_AUTOSUGGEST_EXISTING_PATHS' do
     let(:options) { ['ZSH_AUTOSUGGEST_STRATEGY=history_words', 'ZSH_AUTOSUGGEST_EXISTING_PATHS=1'] }
 

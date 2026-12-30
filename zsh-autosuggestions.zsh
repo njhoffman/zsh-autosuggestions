@@ -1529,12 +1529,16 @@ _zsh_autosuggest_strategy_history_words() {
 	local word_pattern="${(b)word}?*"
 	(( ${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE} )) && word_pattern="(#i)$word_pattern"
 	local pattern="(|*[[:space:]])$word_pattern"
+	# Never a word from a line ZSH_AUTOSUGGEST_HISTORY_IGNORE hides
+	if [[ -n $ZSH_AUTOSUGGEST_HISTORY_IGNORE ]]; then
+		pattern="($pattern)~($ZSH_AUTOSUGGEST_HISTORY_IGNORE)"
+	fi
 
 	local before=${1[1,$(( ${#1} - ${#word} ))]}
 
 	# A word that starts with one no line held finds nothing either, in this
 	# same history (as in the history strategy)
-	local miss_key="$HISTCMD"$'\0'"${history[$(( HISTCMD - 1 ))]-}"$'\0'"${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE}"
+	local miss_key="$HISTCMD"$'\0'"${history[$(( HISTCMD - 1 ))]-}"$'\0'"$ZSH_AUTOSUGGEST_HISTORY_IGNORE"$'\0'"${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE}"
 	if [[ -n "${_ZSH_AUTOSUGGEST_HISTORY_WORDS_MISS_PREFIX-}" && "${_ZSH_AUTOSUGGEST_HISTORY_WORDS_MISS_KEY-}" == "$miss_key" &&
 		"$word" == "${(b)_ZSH_AUTOSUGGEST_HISTORY_WORDS_MISS_PREFIX}"* ]]; then
 		return
