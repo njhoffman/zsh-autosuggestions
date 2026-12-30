@@ -81,7 +81,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
 
 ## Async and loading
 
-- [ ] **The plugin kills the shell under ERR_EXIT when sourced, half-loads under ERR_RETURN, and fails to parse under
+- [x] **The plugin kills the shell under ERR_EXIT when sourced, half-loads under ERR_RETURN, and fails to parse under
     IGNORE_CLOSE_BRACES, SH_GLOB or CSH_JUNKIE_QUOTES.** (p2) [compat] (added 2026-12-30) `add-zle-hook-widget`
     returns 1 inside (`src/start.zsh:105,107`): ERR_EXIT exits; ERR_RETURN leaves no line-init/finish hooks
     (EMPTY_BUFFER, push-line and the cancel on accept stop working). `{ ... }` without `;` before `}`

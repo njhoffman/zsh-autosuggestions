@@ -26,6 +26,28 @@
 # OTHER DEALINGS IN THE SOFTWARE.
 
 #--------------------------------------------------------------------#
+# Loading Under zsh's Own Options                                    #
+#--------------------------------------------------------------------#
+
+# The user's options apply while this file is read: ERR_EXIT exits the
+# shell when a command here returns nonzero, ERR_RETURN stops loading
+# halfway, and IGNORE_CLOSE_BRACES, SH_GLOB or CSH_JUNKIE_QUOTES break its
+# parsing. So read it again from a function that sets zsh's options, which
+# are the user's again when it returns. This part has to parse and run
+# under any options.
+if [[ ${_ZSH_AUTOSUGGEST_LOADING-} != ${${(%):-%x}:A} ]]; then
+	() {
+		builtin emulate -L zsh
+		typeset -g _ZSH_AUTOSUGGEST_LOADING=$1
+		builtin source -- $1
+		local -i loaded=$?
+		builtin unset _ZSH_AUTOSUGGEST_LOADING
+		return loaded
+	} ${${(%):-%x}:A} || builtin return 1
+	builtin return 0
+fi
+
+#--------------------------------------------------------------------#
 # Version Check                                                      #
 #--------------------------------------------------------------------#
 
@@ -967,7 +989,7 @@ _zsh_autosuggest_recorder_sync() {
 
 	local -i fd
 	local data= chunk
-	{ builtin exec {fd}<$file } 2>/dev/null || return 0
+	{ builtin exec {fd}<$file; } 2>/dev/null || return 0
 	sysseek -u $fd $_ZSH_AUTOSUGGEST_RECORDER_OFFSET &&
 		while sysread -i $fd chunk; do
 			data+=$chunk
@@ -996,7 +1018,7 @@ _zsh_autosuggest_recorder_sync() {
 	local tmp=$file.$$.tmp
 	builtin print -rl -- "${(@)_ZSH_AUTOSUGGEST_RECORDS}" >| $tmp 2>/dev/null &&
 		{ zmodload -F zsh/files b:zf_mv 2>/dev/null && zf_mv -f -- $tmp $file 2>/dev/null ||
-			command mv -f -- $tmp $file 2>/dev/null } &&
+			command mv -f -- $tmp $file 2>/dev/null; } &&
 		zstat -H st -- "$file" 2>/dev/null &&
 		_ZSH_AUTOSUGGEST_RECORDER_INODE=${st[inode]} _ZSH_AUTOSUGGEST_RECORDER_OFFSET=${st[size]}
 	return 0
@@ -2326,7 +2348,7 @@ _zsh_autosuggest_async_cancel() {
 		zle -F $_ZSH_AUTOSUGGEST_ASYNC_FD 2>/dev/null
 
 		# The braces keep the stderr redirection from applying to the shell
-		{ builtin exec {_ZSH_AUTOSUGGEST_ASYNC_FD}<&- } 2>/dev/null
+		{ builtin exec {_ZSH_AUTOSUGGEST_ASYNC_FD}<&-; } 2>/dev/null
 
 		# We won't know the pid unless the user has zsh/system module
 		# installed. A negative pid is a process group (see below). When the

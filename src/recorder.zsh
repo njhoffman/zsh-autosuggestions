@@ -67,7 +67,7 @@ _zsh_autosuggest_recorder_sync() {
 
 	local -i fd
 	local data= chunk
-	{ builtin exec {fd}<$file } 2>/dev/null || return 0
+	{ builtin exec {fd}<$file; } 2>/dev/null || return 0
 	sysseek -u $fd $_ZSH_AUTOSUGGEST_RECORDER_OFFSET &&
 		while sysread -i $fd chunk; do
 			data+=$chunk
@@ -96,7 +96,7 @@ _zsh_autosuggest_recorder_sync() {
 	local tmp=$file.$$.tmp
 	builtin print -rl -- "${(@)_ZSH_AUTOSUGGEST_RECORDS}" >| $tmp 2>/dev/null &&
 		{ zmodload -F zsh/files b:zf_mv 2>/dev/null && zf_mv -f -- $tmp $file 2>/dev/null ||
-			command mv -f -- $tmp $file 2>/dev/null } &&
+			command mv -f -- $tmp $file 2>/dev/null; } &&
 		zstat -H st -- "$file" 2>/dev/null &&
 		_ZSH_AUTOSUGGEST_RECORDER_INODE=${st[inode]} _ZSH_AUTOSUGGEST_RECORDER_OFFSET=${st[size]}
 	return 0

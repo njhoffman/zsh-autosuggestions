@@ -12,7 +12,7 @@ _zsh_autosuggest_async_cancel() {
 		zle -F $_ZSH_AUTOSUGGEST_ASYNC_FD 2>/dev/null
 
 		# The braces keep the stderr redirection from applying to the shell
-		{ builtin exec {_ZSH_AUTOSUGGEST_ASYNC_FD}<&- } 2>/dev/null
+		{ builtin exec {_ZSH_AUTOSUGGEST_ASYNC_FD}<&-; } 2>/dev/null
 
 		# We won't know the pid unless the user has zsh/system module
 		# installed. A negative pid is a process group (see below). When the

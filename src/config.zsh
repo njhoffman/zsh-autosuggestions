@@ -1,5 +1,27 @@
 
 #--------------------------------------------------------------------#
+# Loading Under zsh's Own Options                                    #
+#--------------------------------------------------------------------#
+
+# The user's options apply while this file is read: ERR_EXIT exits the
+# shell when a command here returns nonzero, ERR_RETURN stops loading
+# halfway, and IGNORE_CLOSE_BRACES, SH_GLOB or CSH_JUNKIE_QUOTES break its
+# parsing. So read it again from a function that sets zsh's options, which
+# are the user's again when it returns. This part has to parse and run
+# under any options.
+if [[ ${_ZSH_AUTOSUGGEST_LOADING-} != ${${(%):-%x}:A} ]]; then
+	() {
+		builtin emulate -L zsh
+		typeset -g _ZSH_AUTOSUGGEST_LOADING=$1
+		builtin source -- $1
+		local -i loaded=$?
+		builtin unset _ZSH_AUTOSUGGEST_LOADING
+		return loaded
+	} ${${(%):-%x}:A} || builtin return 1
+	builtin return 0
+fi
+
+#--------------------------------------------------------------------#
 # Version Check                                                      #
 #--------------------------------------------------------------------#
 
