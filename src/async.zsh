@@ -40,11 +40,17 @@ _zsh_autosuggest_async_request() {
 		# Tell parent process our pid if we can
 		builtin print -r -- ${sysparams[pid]:-}
 
-		# Fetch and print the strategy that gave the suggestion (a line), then
-		# the suggestion
+		# Fetch and print the strategy that gave the suggestion (a line), the
+		# misses the strategies cached (a line, see below), then the suggestion
+		local REPLY misses_before
+		_zsh_autosuggest_async_misses
+		misses_before=$REPLY
 		local suggestion suggestion_strategy
 		_zsh_autosuggest_fetch_suggestion "$1"
+		_zsh_autosuggest_async_misses
+		[[ $REPLY == "$misses_before" ]] && REPLY=
 		builtin print -r -- "$suggestion_strategy"
+		builtin print -r -- "$REPLY"
 		builtin print -rn -- "$suggestion"
 	)
 
@@ -94,6 +100,38 @@ _zsh_autosuggest_async_read_all() {
 	return 0
 }
 
+# A strategy caches a miss (history, pipe: a prefix that found nothing in this
+# history) in globals, which a request's child sets for itself alone; when it
+# changed them it sends them back, so the next request starts with them.
+# Without that, every keystroke of a prefix that finds nothing in a large
+# history would scan it whole again.
+
+# REPLY: the misses cached, as a line of names and (qqqq)-quoted values
+_zsh_autosuggest_async_misses() {
+	emulate -L zsh +o xtrace
+
+	local -a misses
+	local name
+	for name in ${(ko)parameters[(I)_ZSH_AUTOSUGGEST_*_MISS_*]}; do
+		misses+=($name ${(qqqq)${(P)name}})
+	done
+	typeset -g REPLY=${(j: :)misses}
+}
+
+# Set the misses from such a line
+_zsh_autosuggest_async_keep_misses() {
+	emulate -L zsh +o xtrace
+	setopt EXTENDED_GLOB
+
+	local -a words
+	words=(${(z)1})
+	local -i i
+	for (( i = 1; i < $#words; i += 2 )); do
+		[[ ${words[i]} == _ZSH_AUTOSUGGEST_[A-Z]##_MISS_[A-Z]## ]] || continue
+		typeset -g ${words[i]}=${(Q)words[i + 1]}
+	done
+}
+
 # Called when new data is ready to be read from the pipe
 # First arg will be fd ready for reading
 # Second arg will be passed in case of error
@@ -107,10 +145,13 @@ _zsh_autosuggest_async_response() {
 	zle -F $1
 
 	if [[ $# == 1 || $2 == hup ]]; then
-		# Read the strategy's line, then everything else as the suggestion
+		# Read the strategy's line, the misses' line, then everything else as
+		# the suggestion
 		_zsh_autosuggest_async_read_all $1
-		if [[ $REPLY == *$'\n'* ]]; then
+		if [[ $REPLY == *$'\n'*$'\n'* ]]; then
 			strategy=${REPLY%%$'\n'*}
+			REPLY=${REPLY#*$'\n'}
+			_zsh_autosuggest_async_keep_misses "${REPLY%%$'\n'*}"
 			suggestion=${REPLY#*$'\n'}
 		fi
 

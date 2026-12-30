@@ -146,3 +146,20 @@ describe '$LASTWIDGET after an async response' do
     end
   end
 end
+
+# A strategy's miss cache is set in the request's child; the child sends it
+# back, so the next request for a longer prefix returns at once
+describe 'a miss found by an async request' do
+  let(:options) { ['ZSH_AUTOSUGGEST_STRATEGY=(history pipe)'] }
+
+  it 'is kept by the shell for the next request' do
+    with_history('ls | grep foo') do
+      session.send_string('ls | zqx')
+      session.sync
+      sleep 1
+      session.send_keys('C-u')
+      session.run_command('print -r -- "pipe=$_ZSH_AUTOSUGGEST_PIPE_MISS_PREFIX"')
+      wait_for { session.content }.to end_with("\npipe=zqx")
+    end
+  end
+end

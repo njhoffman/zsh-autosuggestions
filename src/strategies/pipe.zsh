@@ -122,7 +122,7 @@ _zsh_autosuggest_strategy_pipe() {
 	fi
 
 	# A segment that starts with one that found nothing in this same history
-	# finds nothing either (as in the history strategy; sync mode only)
+	# finds nothing either (as in the history strategy)
 	local miss_key="$HISTCMD"$'\0'"${history[$(( HISTCMD - 1 ))]-}"$'\0'"$ZSH_AUTOSUGGEST_HISTORY_IGNORE"$'\0'"${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE}"
 	if [[ "${_ZSH_AUTOSUGGEST_PIPE_MISS_KEY-}" == "$miss_key" &&
 		"$typed" == "${(b)_ZSH_AUTOSUGGEST_PIPE_MISS_PREFIX-}"* ]]; then

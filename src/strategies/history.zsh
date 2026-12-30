@@ -57,9 +57,8 @@ _zsh_autosuggest_strategy_history() {
 	# A longer prefix matches a subset of what a shorter one matched: if a
 	# shorter prefix found nothing in this same history (HISTCMD and the newest
 	# entry change with every entry added, and with fc -p/-P) under the same
-	# options, return at once. Kept only
-	# where the strategy runs in the shell itself (sync mode); an async
-	# child's cache dies with it. (From the samhvw8 fork.)
+	# options, return at once. An async request's child sends what it cached
+	# back to the shell (_zsh_autosuggest_async_misses). (From the samhvw8 fork.)
 	local miss_key="$HISTCMD"$'\0'"${history[$(( HISTCMD - 1 ))]-}"$'\0'"$ZSH_AUTOSUGGEST_HISTORY_IGNORE"$'\0'"${+ZSH_AUTOSUGGEST_CASE_INSENSITIVE}"
 	if [[ -n "${_ZSH_AUTOSUGGEST_HISTORY_MISS_PREFIX-}" && "${_ZSH_AUTOSUGGEST_HISTORY_MISS_KEY-}" == "$miss_key" &&
 		"$1" == "${(b)_ZSH_AUTOSUGGEST_HISTORY_MISS_PREFIX}"* ]]; then

@@ -90,7 +90,7 @@ Items from the 2026-12-29 review were each run in a private `zsh -f` (zsh 5.9; s
     `x | y || ` suggests `x | y || b`. Require at least one typed character, and a real `|` as the last separator.
     `&` is not a separator either: `ls | grep x & echo bg` is suggested whole. Decided 2026-12-30: a bare pipe keeps
     suggesting the newest tail (documented now); a `||`, `;`, `&&` or `&` after the last pipe gives nothing.
-- [~] **pipe: a miss over a large history takes seconds in async mode.** (p3) [perf] (added 2026-12-29)
+- [x] **pipe: a miss over a large history takes seconds in async mode.** (p3) [perf] (added 2026-12-29) (done 2026-12-30 03:26)
     On 100k entries with 4 pipes each, `history[(r)*\|*zzz*]` takes 2.0 s (the history strategy's miss: 0.2 s). The
     miss cache lives in the shell, so async mode (the strategy runs in a child) pays it on every keystroke until the
     next one cancels it. Options: carry the miss back from the child (as the response does), or skip the
