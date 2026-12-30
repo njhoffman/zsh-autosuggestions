@@ -109,7 +109,7 @@ Categories: bug feature refactor docs test chore perf compat ci cleanup improvem
     `$_ZSH_AUTOSUGGEST_ASYNC_FD` is empty would.
 - [x] **`clear_screen` still times out silently.** (p3) [test] (added 2026-12-30) (done 2026-12-30 05:51) `spec/terminal_session.rb:87-97`
     returns after 2 s on a screen that never cleared. Raise, except where a suggestion for the empty line is expected.
-- [ ] **The cancel spec half tests what it claims.** (p3) [test] (added 2026-12-30) `spec/async_spec.rb:184-189`:
+- [x] **The cancel spec half tests what it claims.** (p3) [test] (added 2026-12-30) (done 2026-12-30 05:52) `spec/async_spec.rb:184-189`:
     after `b`, the wait for one sleeper passes on the first request's before `b` is handled (sync first, or check the
     pid changed); the default MONITOR path has no spec.
 - [ ] **history_words and pipe spec gaps.** (p3) [test] (added 2026-12-30) history_words: the fallback past the 128

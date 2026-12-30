@@ -175,19 +175,41 @@ describe 'a cancelled request whose strategy runs a command' do
      'ZSH_AUTOSUGGEST_STRATEGY=(slow)']
   end
 
+  # The pids of our sleeps still running (not zombies)
+  def sleeper_pids
+    `ps -A -o pid= -o stat= -o args=`.lines.filter_map do |l|
+      l[/\A\s*(\d+)\s+[^Z]\S*\s+sleep #{Regexp.escape(seconds)}$/, 1]
+    end
+  end
+
   def sleepers
-    `ps -A -o stat= -o args=`.lines.count { |l| l =~ /\A[^Z]\S*\s+sleep #{Regexp.escape(seconds)}$/ }
+    sleeper_pids.size
   end
 
   after { system('pkill', '-f', "^sleep #{Regexp.escape(seconds)}$") }
 
-  it 'leaves no process running' do
-    session.send_string('a')
-    wait_for { sleepers }.to eq(1)
-    session.send_string('b')
-    wait_for { sleepers }.to eq(1)
-    session.send_keys('C-u')
-    wait_for { sleepers }.to eq(0)
+  shared_examples 'stopping its command' do
+    it 'leaves no process running' do
+      session.send_string('a')
+      wait_for { sleepers }.to eq(1)
+      first = sleeper_pids
+      # The next key cancels the first request, whose sleep is replaced
+      session.send_string('b')
+      wait_for { sleeper_pids }.not_to eq(first)
+      expect(sleepers).to eq(1)
+      session.send_keys('C-u')
+      wait_for { sleepers }.to eq(0)
+    end
+  end
+
+  include_examples 'stopping its command'
+
+  # Up to zsh 5.9 the request then has a process group of its own, which a
+  # cancel signals; later zsh signals the request, as without job control
+  context 'with job control' do
+    let(:options) { super().reject { |o| o == 'unsetopt monitor' } }
+
+    include_examples 'stopping its command'
   end
 
   # Minimal containers have no ps: the processes are found in /proc
