@@ -8,6 +8,23 @@ upstream releases; numbers in parentheses refer to upstream issues and pull requ
 
 ## [Unreleased]
 
+## [0.22.2] - 2026-12-30
+
+### Changed
+- Tested on zsh 5.9.3 as well.
+- CI moved to actions/checkout v7 and actions/cache v6 (Node 24), runs twice a week so its caches stay warm, and
+  caches the plugins the interop specs load.
+- Specs are grouped by feature, prove with a sentinel key that the keys before a "nothing changed" check were
+  handled, and cover behavior that had no spec (the version check, `$LASTWIDGET` on 5.8 and 5.9, the completion
+  strategy without compinit, CDPATH, suffix aliases, a recorder file replaced by another shell,
+  `autosuggest-execute` on a key, histdb ranking). `just lint` checks that `VERSION` has its CHANGELOG section.
+
+### Fixed
+- README: the saved original widget is `autosuggest-orig-1-forward-char` (the prefix, a count, the name); where the
+  defaults not in `src/config.zsh` are given; `directory` and `pipe` also fall back past rejected matches;
+  `ZSH_AUTOSUGGEST_EXISTING_COMMANDS` costs 0.1 to 0.5 ms a line; the Development section.
+- The CHANGELOG's 0.8.0 compare link.
+
 ## [0.22.1] - 2026-12-29
 
 ### Fixed
@@ -617,7 +634,8 @@ documentation changes).
 ### Changed
 - Start of changelog.
 
-[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.22.1...HEAD
+[Unreleased]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.22.2...HEAD
+[0.22.2]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.22.1...v0.22.2
 [0.22.1]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.22.0...v0.22.1
 [0.22.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/njhoffman/zsh-autosuggestions/compare/v0.20.0...v0.21.0
